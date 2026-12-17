@@ -22,7 +22,9 @@ import gg.alertoverlay.app.alerts.AlertCardFactory
 import gg.alertoverlay.app.alerts.AlertEvent
 import gg.alertoverlay.app.alerts.AlertHost
 import gg.alertoverlay.app.alerts.AlertScaleLayout
+import gg.alertoverlay.app.gaming.SafeAreaManager
 import gg.alertoverlay.app.storage.AlertSettings
+import gg.alertoverlay.app.storage.GamingSettings
 import gg.alertoverlay.app.storage.OverlayConfig
 import gg.alertoverlay.app.util.WindowGeometry
 import gg.alertoverlay.app.util.dpToPx
@@ -37,6 +39,8 @@ import kotlin.math.roundToInt
  * Flags usadas:
  *  - FLAG_NOT_FOCUSABLE: a janela nunca rouba foco/teclado do jogo ou de outro app.
  *  - FLAG_NOT_TOUCH_MODAL: toques fora da janela seguem para a camada de baixo.
+ *  - FLAG_NOT_TOUCHABLE (modo passivo do Modo Jogo): todos os toques atravessam a
+ *    janela e vao para o jogo.
  *  - FLAG_HARDWARE_ACCELERATED: composicao acelerada da WebView.
  */
 class OverlayWindowManager(
@@ -79,10 +83,13 @@ class OverlayWindowManager(
 
     private var config: OverlayConfig = OverlayConfig()
     private var url: String = gg.alertoverlay.app.storage.WIDGET_URL
+    private var gamingProfile: Boolean = false
+    private var gamingSettings: GamingSettings = GamingSettings()
     private var alertStyle: AlertSettings = AlertSettings()
 
     private var attached: Boolean = false
     private var destroyed: Boolean = false
+    private var gamingReveal: Boolean = false
     private var errorVisible: Boolean = false
 
     // estado de arraste/redimensionamento
@@ -100,14 +107,22 @@ class OverlayWindowManager(
     fun updateWindow(
         url: String,
         config: OverlayConfig,
+        gamingProfile: Boolean,
+        gamingSettings: GamingSettings,
         alertStyle: AlertSettings
     ) {
+        val profileChanged = this.gamingProfile != gamingProfile
         val urlChanged = this.url != url
         this.url = url
         this.config = config
+        this.gamingProfile = gamingProfile
+        this.gamingSettings = gamingSettings
         this.alertStyle = alertStyle
         webView?.setMessageScale(alertStyle.messageScale)
         webView?.setAlertScale(alertStyle.alertScale)
+        if ((profileChanged || urlChanged) && attached) {
+            gamingReveal = false
+        }
         if (urlChanged && attached) {
             errorVisible = false
             webView?.loadWidget(url)
@@ -211,8 +226,10 @@ class OverlayWindowManager(
 
         applyContainerStyle(r, cr)
 
-        val hiddenWindow = !config.visible
-        val showControls = config.showControls
+        val hiddenWindow = !config.visible ||
+            (gamingProfile && gamingSettings.showOnlyOnAlert && !gamingReveal)
+        val passiveEffective = hiddenWindow || (gamingProfile && gamingSettings.passive)
+        val showControls = config.showControls && !gamingProfile && !passiveEffective
         topBar?.visibility = if (showControls) View.VISIBLE else View.GONE
         resizeHandle?.visibility = if (showControls && !config.locked) View.VISIBLE else View.GONE
 
@@ -231,13 +248,27 @@ class OverlayWindowManager(
             val maxH = (screen.height - 2 * marginPx).coerceAtLeast(48)
             desiredW = context.dpToPx(config.effectiveWidthDp()).coerceIn(48, maxW)
             desiredH = context.dpToPx(config.effectiveHeightDp()).coerceIn(48, maxH)
-            val ix = if (config.x >= 0 && config.y >= 0) config.x else screen.width - desiredW - marginPx
-            val iy = if (config.x >= 0 && config.y >= 0) config.y else marginPx
-            val (cx, cy) = WindowGeometry.clampFree(
-                ix, iy, desiredW, desiredH, screen.width, screen.height, marginPx
-            )
-            desiredX = cx
-            desiredY = cy
+            if (gamingProfile) {
+                val placement = SafeAreaManager.place(
+                    overlayW = desiredW,
+                    overlayH = desiredH,
+                    screenW = screen.width,
+                    screenH = screen.height,
+                    marginPx = marginPx,
+                    preferred = gamingSettings.corner,
+                    forbidden = gamingSettings.forbidden
+                )
+                desiredX = placement.x
+                desiredY = placement.y
+            } else {
+                val ix = if (config.x >= 0 && config.y >= 0) config.x else screen.width - desiredW - marginPx
+                val iy = if (config.x >= 0 && config.y >= 0) config.y else marginPx
+                val (cx, cy) = WindowGeometry.clampFree(
+                    ix, iy, desiredW, desiredH, screen.width, screen.height, marginPx
+                )
+                desiredX = cx
+                desiredY = cy
+            }
         }
 
         p.width = desiredW
@@ -246,9 +277,13 @@ class OverlayWindowManager(
         p.y = desiredY
         p.alpha = if (hiddenWindow) 0f else 1f
 
-        p.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+        var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
             WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
+        if (passiveEffective) {
+            flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        }
+        p.flags = flags
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             p.layoutInDisplayCutoutMode =
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
@@ -260,6 +295,7 @@ class OverlayWindowManager(
             OverlayController.WindowUiState(
                 attached = attached,
                 visible = !hiddenWindow,
+                passive = passiveEffective,
                 rect = if (!hiddenWindow) {
                     Rect(desiredX, desiredY, desiredX + desiredW, desiredY + desiredH)
                 } else null,
@@ -458,7 +494,7 @@ class OverlayWindowManager(
     }
 
     private fun dragListener() = View.OnTouchListener { _, ev ->
-        if (config.locked) return@OnTouchListener false
+        if (config.locked || gamingProfile) return@OnTouchListener false
         val p = params ?: return@OnTouchListener false
         val r = root ?: return@OnTouchListener false
         when (ev.actionMasked) {
@@ -495,7 +531,7 @@ class OverlayWindowManager(
     }
 
     private fun resizeListener() = View.OnTouchListener { _, ev ->
-        if (config.locked) return@OnTouchListener false
+        if (config.locked || gamingProfile) return@OnTouchListener false
         val p = params ?: return@OnTouchListener false
         val r = root ?: return@OnTouchListener false
         when (ev.actionMasked) {
@@ -581,9 +617,19 @@ class OverlayWindowManager(
         }
     }
 
-    override fun revealForAlert() = Unit
+    override fun revealForAlert() {
+        if (gamingProfile && gamingSettings.showOnlyOnAlert && !gamingReveal) {
+            gamingReveal = true
+            render()
+        }
+    }
 
-    override fun hideAfterAlert() = Unit
+    override fun hideAfterAlert() {
+        if (gamingProfile && gamingSettings.showOnlyOnAlert && gamingReveal) {
+            gamingReveal = false
+            render()
+        }
+    }
 
     // ----------------------------------------------------------- WidgetEvents
 
@@ -600,6 +646,7 @@ class OverlayWindowManager(
     private fun showIdleHint() {
         val hint = idleHint ?: return
         if (!config.visible) return
+        if (gamingProfile && gamingSettings.showOnlyOnAlert && !gamingReveal) return
         hint.text = "Conectado — aguardando alertas"
         hint.visibility = View.VISIBLE
         uiHandler.removeCallbacks(hideHintRunnable)

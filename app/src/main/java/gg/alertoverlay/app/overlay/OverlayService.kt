@@ -80,9 +80,16 @@ class OverlayService : Service() {
                     ?: AlertSettings()
             },
             durationProvider = { id ->
-                val s = settings
-                (s.windows.firstOrNull { it.id == id } ?: s.windows.firstOrNull())
-                    ?.alerts?.durationMs ?: 6000
+                if (settings.gamingSettings.enabled) {
+                    settings.gamingSettings.alertDurationMs
+                } else {
+                    val s = settings
+                    (s.windows.firstOrNull { it.id == id } ?: s.windows.firstOrNull())
+                        ?.alerts?.durationMs ?: 6000
+                }
+            },
+            reduceMotionProvider = {
+                settings.gamingSettings.enabled && settings.gamingSettings.reduceMotion
             }
         )
 
@@ -97,12 +104,14 @@ class OverlayService : Service() {
                     val sa = a.first
                     val sb = b.first
                     sa.windowVisible == sb.windowVisible &&
+                        sa.gamingModeActive == sb.gamingModeActive &&
                         sa.widgetError == sb.widgetError &&
                         sa.widgetLoaded == sb.widgetLoaded &&
-                        sa.retryInSeconds == sb.retryInSeconds
+                        sa.retryInSeconds == sb.retryInSeconds &&
+                        a.second.gamingSettings.enabled == b.second.gamingSettings.enabled
                 }
-                .collect { (state, _) ->
-                    if (ready) updateNotification(state)
+                .collect { (state, s) ->
+                    if (ready) updateNotification(state, s.gamingSettings.enabled)
                 }
         }
     }
@@ -126,7 +135,7 @@ class OverlayService : Service() {
                 managers[w.id] = m
                 states.putIfAbsent(w.id, OverlayController.WindowUiState())
             }
-            m.updateWindow(w.url, w.config, w.alerts)
+            m.updateWindow(w.url, w.config, s.gamingSettings.enabled, s.gamingSettings, w.alerts)
         }
         syncController()
 
@@ -239,6 +248,8 @@ class OverlayService : Service() {
                 windowStates = active.toMap(),
                 windowAttached = anyAttached,
                 windowVisible = anyVisible,
+                passive = active.isNotEmpty() && active.values.all { w -> w.passive },
+                gamingModeActive = settings.gamingSettings.enabled,
                 widgetLoaded = active.isNotEmpty() && active.values.all { w -> w.widgetLoaded },
                 widgetError = active.values.firstNotNullOfOrNull { w -> w.widgetError },
                 retryInSeconds = active.values.maxOfOrNull { w -> w.retryInSeconds } ?: 0,
@@ -356,6 +367,7 @@ class OverlayService : Service() {
     private fun startAsForeground() {
         val notif = buildNotification(
             visible = true,
+            gaming = false,
             windows = 1,
             widgetLoaded = false,
             widgetError = null
@@ -367,10 +379,11 @@ class OverlayService : Service() {
         }
     }
 
-    private fun updateNotification(state: OverlayController.State) {
+    private fun updateNotification(state: OverlayController.State, gaming: Boolean) {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val notif = buildNotification(
             visible = state.windowVisible,
+            gaming = gaming,
             windows = state.windowStates.size.coerceAtLeast(1),
             widgetLoaded = state.widgetLoaded,
             widgetError = state.widgetError
@@ -380,6 +393,7 @@ class OverlayService : Service() {
 
     private fun buildNotification(
         visible: Boolean,
+        gaming: Boolean,
         windows: Int,
         widgetLoaded: Boolean,
         widgetError: String?
@@ -402,7 +416,13 @@ class OverlayService : Service() {
             windows > 1 -> "$windows janelas ativas"
             else -> "Conectado"
         }
-        val title = "Alert Overlay — ${if (visible) "Ativo" else "Oculto"}"
+        val modo = if (gaming) "Modo Jogo" else "Normal"
+        val estadoJanela = when {
+            visible -> "Ativo"
+            gaming -> "Aguardando alerta"
+            else -> "Oculto"
+        }
+        val title = "Alert Overlay — $estadoJanela ($modo)"
         val toggleLabel = if (visible) "Ocultar" else "Mostrar"
         val toggleAction = if (visible) ACTION_HIDE else ACTION_SHOW
         val toggleRequest = 1

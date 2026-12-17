@@ -9,6 +9,7 @@ import gg.alertoverlay.app.alerts.AlertEvent
 import gg.alertoverlay.app.overlay.OverlayController
 import gg.alertoverlay.app.storage.AlertSettings
 import gg.alertoverlay.app.storage.AppSettings
+import gg.alertoverlay.app.storage.GamingSettings
 import gg.alertoverlay.app.storage.MAX_WINDOWS
 import gg.alertoverlay.app.storage.OverlayConfig
 import gg.alertoverlay.app.storage.SettingsRepository
@@ -112,6 +113,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
         _selectedWindowId.value = remaining.first().id
     }
+
+    fun updateGamingMode(block: (GamingSettings) -> GamingSettings) =
+        update { it.copy(gamingSettings = block(it.gamingSettings)) }
 
     fun updateSystem(block: (SystemSettings) -> SystemSettings) =
         update { it.copy(system = block(it.system)) }

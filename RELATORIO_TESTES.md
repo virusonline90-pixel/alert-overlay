@@ -24,12 +24,36 @@ dependências).
 | Inspeção do conteúdo | `unzip -l` | OK — `AndroidManifest.xml`, `resources.arsc`, `classes.dex`, `assets/dom_observer.js`, `res/raw/alert_preview.wav`, layouts/drawables presentes |
 | Verificação de recursos referenciados | build falha se algum `@layout/@id/@string/@drawable` não existir | OK (link concluído) |
 
-APK final (build 10, versão 2.1.0): `AlertOverlay-debug.apk`, 7.006.440 bytes
-(6,7 MiB), SHA-256
-`b13f51ae88fdcaf6b9cd799c8d44cf4c7a137bee3cd37e4f88cb7f5e984d5d94`
+APK final (build 11, versão 2.1.1): `AlertOverlay-debug.apk`, 7.022.970 bytes,
+SHA-256
+`c27e8ef60b46c20bb464df277db205881a3e165e6896f0dc82bf5cd7424e8e13`
 (cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
-`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 3, versionName
-2.1.0), `apksigner verify` (v2 e v3 = true, v1 = false).
+`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 4, versionName
+2.1.1), `apksigner verify` (v2 e v3 = true).
+
+**Build 11 (2.1.1 — Modo Jogo genérico restaurado):**
+- O Modo Jogo foi mantido/restaurado como recurso global, porém **sem
+  exclusividade do MLBB**: removidas referências ao pacote `com.mobile.legends`
+  e ao nome do jogo no manifesto, código e textos. O modo funciona com qualquer
+  jogo; as regiões proibidas são apresentadas como áreas genéricas de layout de
+  controles (minimapa/canto superior esquerdo, botões de ação/inferior direito,
+  joystick/inferior esquerdo e faixa superior), configuráveis na aba **Jogo**.
+- Restaurados: aba **Jogo** (`GamingModeFragment`, layout `fragment_gaming`),
+  `SafeAreaManager`, `GamingSettings`/`GamingCorner`/`ForbiddenArea`,
+  `updateGamingMode`, canto preferido, posicionamento seguro, modo passivo no
+  jogo, "mostrar somente durante alertas", redução de animações, duração de
+  alerta no jogo, status de modo na tela Início e notificação, e atalho na tela
+  Início. Incluído no JSON (v4, com compatibilidade de leitura de dados antigos).
+- Mantidas as simplificações da 2.1.0: sliders de fonte/volume/opacidade em
+  percentuais inteiros, barra da janela apenas com arrastar/recarregar/fechar,
+  sem botões de bloquear/minimizar/ocultar nem bolha, sem modo compacto/passivo
+  por janela e sem presets de tamanho.
+- Compilação e validação estrutural executadas neste ciclo. Teste em aparelho
+  (crash da fonte, Modo Jogo sobre um jogo qualquer) permanece manual/pendente.
+
+**Histórico — Build 10 (versão 2.1.0):** `AlertOverlay-debug.apk`, 7.006.440
+bytes, SHA-256
+`b13f51ae88fdcaf6b9cd799c8d44cf4c7a137bee3cd37e4f88cb7f5e984d5d94`.
 
 **Build 10 (2.1.0 — simplificação e correção do crash da fonte):**
 - **Crash do tamanho da fonte corrigido:** o `logcat`/dropbox do aparelho
@@ -41,12 +65,12 @@ APK final (build 10, versão 2.1.0): `AlertOverlay-debug.apk`, 7.006.440 bytes
   5) e o de opacidade da janela 10–100 passo 5. O helper `setSlider` agora
   calcula o índice inteiro do passo e só atribui o valor quando ele difere o
   suficiente, evitando reentrância/loop de arredondamento.
-- **MLBB/Gaming removidos:** excluídas a aba e tela Gaming, `GamingModeFragment`,
-  `SafeAreaManager` (áreas proibidas minimapa/habilidades/joystick/HUD),
-  `GamingSettings`/`ForbiddenArea`/`GamingCorner`, `isMlbbInstalled()`, o
-  `<package com.mobile.legends>` do manifesto e os presets de tamanho da aba
-  Janelas. O JSON sobe para a versão 4 e ignora com segurança os campos antigos
-  (`gamingSettings`, `scale`, `passive`, `compact`) ao ler dados já salvos.
+- (Na 2.1.0 a aba Gaming/MLBB foi removida por engano; a 2.1.1 restaurou o Modo
+  Jogo genérico. Permanecem removidos: `isMlbbInstalled()`, o
+  `<package com.mobile.legends>` do manifesto, as referências ao MLBB e os
+  presets de tamanho da aba Janelas. Campos antigos `scale`, `passive` e
+  `compact` do perfil de janela são ignorados com segurança ao ler dados já
+  salvos.)
 - **Janela enxuta:** a barra de controles agora tem apenas arrastar (⠿),
   recarregar (⟳) e fechar (✕). Foram removidos os botões de bloquear, minimizar,
   ocultar e a bolha "A", a alça de redimensionar continua, e os switches de modo
@@ -141,6 +165,10 @@ Portanto **não** foram validados em execução real:
 - arrastar/redimensionar a janela na tela do aparelho;
 - ausência do crash ao arrastar o slider de fonte/volume/opacidade (corrigido
   na 2.1.0, pendente de confirmação em aparelho);
+- posicionamento seguro do Modo Jogo sobre o layout real de controles de um jogo
+  (o modo é genérico e as regiões são configuráveis);
+- modo passivo do Modo Jogo (`FLAG_NOT_TOUCHABLE`) e revelação automática durante
+  alertas reais;
 - fluxo de consentimento do `MediaProjection` e resultado do diagnóstico de
   captura;
 - se o overlay aparece na transmissão do app oficial da Twitch;
@@ -164,11 +192,16 @@ Portanto **não** foram validados em execução real:
    posição/tamanho foram persistidos. Conferir que não há presets de tamanho.
 5. **Alertas**: arrastar os sliders de fonte, volume, tamanho do alerta,
    tamanho da mensagem e tempo de exibição sem crash; testar fila/histórico/limpar.
-6. **Início/Notificação**: mostrar/ocultar overlay pela tela inicial e pela
-   notificação; confirmar que não existe mais aba/jogos ou opção de Gaming/MLBB.
-7. **Sistema → Testar captura do sistema**: aceitar o diálogo do Android; conferir
+6. **Jogo**: ativar **Modo Jogo**, testar canto preferido e regiões proibidas
+   (genéricas, sem exclusividade de MLBB); confirmar que a janela fica oculta até
+   um alerta (se "somente durante alertas") e que o modo passivo não intercepta
+   toques do jogo. Confirmar que as configurações são salvas separadamente do
+   modo normal.
+7. **Início/Notificação**: mostrar/ocultar overlay pela tela inicial e pela
+   notificação; conferir o status do modo (Normal/Jogo).
+8. **Sistema → Testar captura do sistema**: aceitar o diálogo do Android; conferir
    o veredito e o relatório em `filesDir/captures/`.
-8. **Twitch**: transmissão de teste privada pelo app oficial com o overlay
+9. **Twitch**: transmissão de teste privada pelo app oficial com o overlay
    visível; verificar em outro dispositivo se o widget/cartão de teste aparece.
    Se não aparecer, seguir as alternativas descritas no README (OBS etc.).
 

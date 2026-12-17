@@ -22,6 +22,7 @@ object OverlayController {
     data class WindowUiState(
         val attached: Boolean = false,
         val visible: Boolean = false,
+        val passive: Boolean = false,
         val rect: Rect? = null,
         val screenWidth: Int = 0,
         val screenHeight: Int = 0,
@@ -35,6 +36,8 @@ object OverlayController {
         val windowStates: Map<String, WindowUiState> = emptyMap(),
         val windowAttached: Boolean = false,
         val windowVisible: Boolean = false,
+        val passive: Boolean = false,
+        val gamingModeActive: Boolean = false,
         val widgetLoaded: Boolean = false,
         val widgetError: String? = null,
         val retryInSeconds: Int = 0,

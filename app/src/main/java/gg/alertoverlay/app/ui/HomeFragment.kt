@@ -21,6 +21,7 @@ import gg.alertoverlay.app.MainActivity
 import gg.alertoverlay.app.R
 import gg.alertoverlay.app.overlay.OverlayCommands
 import gg.alertoverlay.app.overlay.OverlayController
+import gg.alertoverlay.app.storage.GamingCorner
 import gg.alertoverlay.app.util.Permissions
 import kotlinx.coroutines.launch
 
@@ -61,6 +62,7 @@ class HomeFragment : Fragment() {
         val statusOverlay = view.findViewById<TextView>(R.id.statusOverlay)
         val statusWidget = view.findViewById<TextView>(R.id.statusWidget)
         val statusConnection = view.findViewById<TextView>(R.id.statusConnection)
+        val statusMode = view.findViewById<TextView>(R.id.statusMode)
         val btnToggle = view.findViewById<MaterialButton>(R.id.btnToggle)
         val btnTest = view.findViewById<MaterialButton>(R.id.btnTest)
         val btnShowHide = view.findViewById<MaterialButton>(R.id.btnShowHide)
@@ -100,6 +102,9 @@ class HomeFragment : Fragment() {
             } else {
                 OverlayCommands.reload(requireContext())
             }
+        }
+        view.findViewById<MaterialButton>(R.id.btnGoGaming).setOnClickListener {
+            (activity as? MainActivity)?.navigateTo(R.id.nav_gaming)
         }
         view.findViewById<MaterialButton>(R.id.btnGoDiagnostic).setOnClickListener {
             (activity as? MainActivity)?.navigateTo(R.id.nav_system)
@@ -144,6 +149,20 @@ class HomeFragment : Fragment() {
                         val nWindows = st.windowStates.size
                         if (nWindows > 1) {
                             statusOverlay.text = if (active) "Ativo · $nWindows janelas" else statusOverlay.text
+                        }
+                        val preferredCorner = vm.settings.value.gamingSettings.corner
+                        statusMode.text = if (!st.serviceRunning) {
+                            "Modo: —"
+                        } else if (st.gamingModeActive) {
+                            val cornerLabel = when (preferredCorner) {
+                                GamingCorner.TOP_START -> "sup. esq."
+                                GamingCorner.TOP_END -> "sup. dir."
+                                GamingCorner.BOTTOM_START -> "inf. esq."
+                                GamingCorner.BOTTOM_END -> "inf. dir."
+                            }
+                            "Modo: Jogo · canto preferido ${cornerLabel} · passivo=${if (st.passive) "sim" else "não"}"
+                        } else {
+                            "Modo: Normal · passivo=${if (st.passive) "sim" else "não"}"
                         }
                     }
                 }

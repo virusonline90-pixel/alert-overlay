@@ -15,6 +15,15 @@ const val MAX_WINDOWS = 3
 
 enum class AlertAnim { NONE, FADE, SLIDE_UP, SLIDE_SIDE, SCALE }
 
+enum class GamingCorner {
+    TOP_START, TOP_END, BOTTOM_START, BOTTOM_END;
+
+    companion object {
+        fun fromName(name: String?): GamingCorner =
+            entries.firstOrNull { it.name == name } ?: TOP_END
+    }
+}
+
 data class OverlayConfig(
     // O template oficial do widget ao vivo (notification/code) tem um cartao
     // fixo de 600x130 CSS px. O padrao 600x172dp mostra o cartao inteiro; o
@@ -67,6 +76,49 @@ data class AlertSettings(
     val historyLimit: Int = 100
 )
 
+data class ForbiddenArea(
+    val id: String,
+    val label: String,
+    val left: Float,
+    val top: Float,
+    val right: Float,
+    val bottom: Float
+) {
+    fun intersects(x: Int, y: Int, w: Int, h: Int, screenW: Int, screenH: Int): Boolean {
+        val al = (left * screenW).toInt()
+        val at = (top * screenH).toInt()
+        val ar = (right * screenW).toInt()
+        val ab = (bottom * screenH).toInt()
+        return x < ar && x + w > al && y < ab && y + h > at
+    }
+}
+
+/**
+ * Modo Jogo (global): funciona com qualquer jogo, sem depender de um titulo
+ * especifico. Quando ativo, todas as janelas usam posicionamento por canto
+ * seguro, modo passivo opcional, reducao de animacoes e duracao propria.
+ */
+data class GamingSettings(
+    val enabled: Boolean = false,
+    val showOnlyOnAlert: Boolean = true,
+    val corner: GamingCorner = GamingCorner.TOP_END,
+    val alertDurationMs: Int = 5000,
+    val reduceMotion: Boolean = true,
+    val passive: Boolean = true,
+    val forbidden: List<ForbiddenArea> = defaultForbidden()
+) {
+    companion object {
+        // Regioes genricas de layout de controles em tela de jogo (paisagem).
+        // O usuario pode ativar/desativar cada area na aba Modo Jogo.
+        fun defaultForbidden() = listOf(
+            ForbiddenArea("minimap", "Minimapa / canto superior esquerdo", 0f, 0f, 0.24f, 0.26f),
+            ForbiddenArea("skills", "Botões de ação / canto inferior direito", 0.58f, 0.58f, 1f, 1f),
+            ForbiddenArea("joystick", "Joystick / canto inferior esquerdo", 0f, 0.52f, 0.32f, 1f),
+            ForbiddenArea("top_hud", "HUD / faixa superior", 0f, 0f, 1f, 0.09f)
+        )
+    }
+}
+
 data class SystemSettings(
     val autoStart: Boolean = false
 )
@@ -82,6 +134,7 @@ data class WindowProfile(
 
 data class AppSettings(
     val windows: List<WindowProfile> = listOf(WindowProfile()),
+    val gamingSettings: GamingSettings = GamingSettings(),
     val system: SystemSettings = SystemSettings()
 )
 
@@ -124,6 +177,7 @@ object SettingsJson {
         return try {
             val o = JSONObject(raw)
             val version = o.optInt("version", 1)
+            val gamingSettings = gamingModeFromJson(o.optJSONObject("gamingSettings"))
             val system = SystemSettings(
                 autoStart = o.optJSONObject("system")?.optBoolean("autoStart", false) ?: false
             )
@@ -151,7 +205,7 @@ object SettingsJson {
                     )
                 }
                 if (list.isNotEmpty()) {
-                    return AppSettings(list, system)
+                    return AppSettings(list, gamingSettings, system)
                 }
             }
             // Migracao v1/v2: um unico overlay (normal) + alertas globais.
@@ -172,6 +226,7 @@ object SettingsJson {
                         alerts = alertFromJson(o.optJSONObject("alerts"))
                     )
                 ),
+                gamingSettings = gamingSettings,
                 system = system
             )
         } catch (t: Throwable) {
@@ -263,6 +318,59 @@ object SettingsJson {
             volume = o.optFloat("volume", def.volume),
             queueLimit = o.optInt("queueLimit", def.queueLimit),
             historyLimit = o.optInt("historyLimit", def.historyLimit)
+        )
+    }
+
+    private fun gamingModeToJson(g: GamingSettings) = JSONObject().apply {
+        put("enabled", g.enabled)
+        put("showOnlyOnAlert", g.showOnlyOnAlert)
+        put("corner", g.corner.name)
+        put("alertDurationMs", g.alertDurationMs)
+        put("reduceMotion", g.reduceMotion)
+        put("passive", g.passive)
+        put("forbidden", JSONArray().apply {
+            g.forbidden.forEach { area ->
+                put(JSONObject().apply {
+                    put("id", area.id)
+                    put("label", area.label)
+                    put("left", area.left.toDouble())
+                    put("top", area.top.toDouble())
+                    put("right", area.right.toDouble())
+                    put("bottom", area.bottom.toDouble())
+                })
+            }
+        })
+    }
+
+    private fun gamingModeFromJson(o: JSONObject?): GamingSettings {
+        val def = GamingSettings()
+        if (o == null) return def
+        val areas = o.optJSONArray("forbidden")?.let { arr ->
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val a = arr.optJSONObject(i) ?: continue
+                    add(
+                        ForbiddenArea(
+                            id = a.optString("id", "area_$i"),
+                            label = a.optString("label", "Area $i"),
+                            left = a.optFloat("left", 0f),
+                            top = a.optFloat("top", 0f),
+                            right = a.optFloat("right", 1f),
+                            bottom = a.optFloat("bottom", 1f)
+                        )
+                    )
+                }
+            }
+        } ?: def.forbidden
+
+        return def.copy(
+            enabled = o.optBoolean("enabled", def.enabled),
+            showOnlyOnAlert = o.optBoolean("showOnlyOnAlert", def.showOnlyOnAlert),
+            corner = GamingCorner.fromName(o.optString("corner", def.corner.name)),
+            alertDurationMs = o.optInt("alertDurationMs", def.alertDurationMs),
+            reduceMotion = o.optBoolean("reduceMotion", def.reduceMotion),
+            passive = o.optBoolean("passive", def.passive),
+            forbidden = areas
         )
     }
 

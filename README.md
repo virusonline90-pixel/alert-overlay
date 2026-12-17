@@ -5,16 +5,17 @@ Aplicativo Android nativo (Kotlin, Views + Material 3, MVVM, DataStore, Coroutin
 (`SYSTEM_ALERT_WINDOW`) sobre outros aplicativos, cada uma com **URL própria**
 (http/https) e estilo de alerta próprio. A URL padrão é o widget oficial do
 LivePix, mas pode ser trocada por qualquer endereço de alertas em HTML. Inclui
-**diagnóstico de captura** via `MediaProjection`.
+**Modo Jogo** genérico (compatível com qualquer jogo, sem exclusividade de
+título) e **diagnóstico de captura** via `MediaProjection`.
 
-- **Pacote:** `gg.alertoverlay.app` (versão 2.1.0 / versionCode 3; pacote novo, instale
+- **Pacote:** `gg.alertoverlay.app` (versão 2.1.1 / versionCode 4; pacote novo, instale
   como app novo — não atualiza por cima do antigo `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL padrão (editável por janela):**
   `https://widget.livepix.gg/embed/291aae3a-f84f-47b9-bb43-0b35711486a2`
 - **Baixar o APK pronto (não precisa compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `b13f51ae88fdcaf6b9cd799c8d44cf4c7a137bee3cd37e4f88cb7f5e984d5d94`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `c27e8ef60b46c20bb464df277db205881a3e165e6896f0dc82bf5cd7424e8e13`)
 
 > Leia também [`LIMITACOES.md`](LIMITACOES.md) e [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md).
 > Em resumo: o APK foi compilado e verificado estruturalmente neste ambiente, mas
@@ -113,6 +114,26 @@ LivePix, mas pode ser trocada por qualquer endereço de alertas em HTML. Inclui
   alertas **reais** são definidos pelo próprio widget do LivePix — o app não
   consegue reestilizar o conteúdo interno dele (ver `LIMITACOES.md`).
 
+### Modo Jogo (genérico, para qualquer jogo)
+- O Modo Jogo é uma configuração global (não altera tamanhos/posições/estilos
+  individuais das janelas): quando ativado, todas as janelas usam posicionamento
+  por canto seguro, modo passivo, redução de animações e duração de alerta do
+  jogo. A aba **Janelas** continua editando a janela selecionada.
+- Funciona com qualquer jogo: não há detecção de pacote, presets ou referências
+  exclusivas de um título específico. O usuário configura o canto preferido e
+  quais regiões genéricas de controles (minimapa/canto superior esquerdo,
+  botões de ação/inferior direito, joystick/inferior esquerdo, faixa superior)
+  devem ser evitadas.
+- "Mostrar somente durante alertas": a janela fica colapsada (1×1 px, invisível,
+  não tocável, WebView continua carregada) e aparece só quando há alerta.
+- Modo passivo (`FLAG_NOT_TOUCHABLE`) no jogo: toques atravessam a janela e vão
+  para o jogo; nesse estado os controles ficam ocultos e o controle é feito pelo
+  app ou pela notificação.
+- Posicionamento seguro: o app tenta o canto preferido e, se colidir com uma
+  região proibida ativa, escolhe o próximo canto livre (`SafeAreaManager`).
+- Duração própria dos alertas no jogo e opção de reduzir animações para economizar
+  CPU/GPU.
+
 ### Diagnóstico de captura e Twitch
 - `CaptureDiagnosticService` (FGS `mediaProjection`, consentimento explícito via
   `createScreenCaptureIntent` a cada teste):
@@ -126,9 +147,10 @@ LivePix, mas pode ser trocada por qualquer endereço de alertas em HTML. Inclui
 
 ### Interface
 - Tema escuro com detalhes roxo/azul, Material 3, cantos arredondados, navegação
-  inferior com 4 telas: **Início**, **Janelas**, **Alertas**, **Sistema**.
-- Tela Início: status do overlay, estado do widget/conexão, ativar/desativar,
-  mostrar/ocultar, recarregar e testar alerta.
+  inferior com 5 telas: **Início**, **Janelas**, **Alertas**, **Jogo**, **Sistema**.
+- Tela Início: status do overlay, estado do widget/conexão, modo ativo
+  (Normal/Jogo) e passivo, ativar/desativar, mostrar/ocultar, recarregar, testar
+  alerta e atalho para o Modo Jogo.
 - Tela Sistema: permissões (sobreposição, notificações, otimização de bateria),
   início automático no boot, diagnóstico de captura, status Twitch instalado,
   informações do app e dicas de economia de recursos.
@@ -155,9 +177,11 @@ app/src/main/java/gg/alertoverlay/app/
     AlertJsBridge.kt            @JavascriptInterface -> AlertEvent (sanitizado)
   alerts/
     AlertEvent.kt / AlertCenter.kt  Modelo, histórico persistido, fila, presenter
-    AlertPresenter.kt           Exibição sequencial e animações
+    AlertPresenter.kt           Exibição sequencial, animações, revelar/ocultar no Modo Jogo
     AlertCardFactory.kt         Cartão nativo (teste/pré-visualização)
     AlertSound.kt               Som curto de teste (SoundPool + res/raw/alert_preview.wav)
+  gaming/
+    SafeAreaManager.kt          Canto seguro / regiões proibidas genéricas
   capture/
     CaptureDiagnosticService.kt FGS mediaProjection + ImageReader + VirtualDisplay
     CaptureAnalyzer.kt          Diff de quadros por região
@@ -165,7 +189,7 @@ app/src/main/java/gg/alertoverlay/app/
   ui/
     MainViewModel.kt            MVVM (StateFlows derivados do DataStore/Controlador)
     HomeFragment.kt / WindowSettingsFragment.kt / AlertSettingsFragment.kt
-    SystemFragment.kt / AlertHistoryAdapter.kt
+    GamingModeFragment.kt / SystemFragment.kt / AlertHistoryAdapter.kt
   util/
     Ui.kt (dp/px, tamanho de tela) / Permissions.kt / WindowGeometry.kt (clamp na tela)
 app/src/main/assets/dom_observer.js
@@ -229,8 +253,9 @@ que baixa AARs/JARs do Google Maven/Maven Central), compila recursos com `aapt2`
    http/https), adicione até 3 janelas e ajuste tamanho/posição/aparência de cada
    uma. Toque em **Testar alerta** na aba **Início** ou **Alertas** para confirmar
    que a janela selecionada e o cartão de teste aparecem.
-6. Para transmitir: inicie a transmissão no app oficial da Twitch e posicione a
-   janela onde preferir (arrastando pela barra ou pelos campos de posição).
+6. Para jogar: aba **Jogo** → ativar **Modo Jogo**, escolher canto preferido e
+   regiões de controles a evitar. Funciona com qualquer jogo. Inicie o jogo e,
+   se for transmitir, a transmissão no app oficial da Twitch.
 
 ---
 
@@ -276,7 +301,7 @@ Investigações técnicas resumidas (detalhes em `LIMITACOES.md`):
 Ver [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md). Em resumo:
 - Compilação completa validada (aapt2 compile/link, javac, kotlinc, d8, apksigner).
 - `aapt2 dump badging` e `apksigner verify` executados no APK final.
-- Testes em aparelho (abertura, widget, transmissão Twitch) **não
+- Testes em aparelho (abertura, widget, Modo Jogo, transmissão Twitch) **não
   puderam ser executados** neste ambiente e estão descritos como roteiro de
   validação manual no relatório.
 

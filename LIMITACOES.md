@@ -50,25 +50,39 @@ app da Twitch, e não bugs que possam ser corrigidos dentro deste projeto.
 
 ## 2. Detecção de alertas via DOM (best-effort)
 
-- A fila e o histórico dependem de um observador de DOM
+- A fila, o histórico e o botão "Mostrar overlay somente durante alertas" do
+  Modo Jogo dependem de um observador de DOM
   (`assets/dom_observer.js`) que procura novos elementos inseridos pelo widget.
   Isso é **best-effort**: se o LivePix mudar o HTML/CSS do widget ou renderizar
   os alertas dentro de um canvas/iframe/shadow DOM, a detecção pode falhar.
 - Quando a detecção falha, o widget continua sendo exibido normalmente (o objetivo
-  principal), mas a fila/histórico podem não registrar os alertas. O botão manual
-  **Testar alerta** serve para conferir a exibição.
+  principal), mas a fila/histórico podem não registrar os alertas e a revelação
+  automática no Modo Jogo pode não ocorrer. Como mitigação, existe a opção de
+  manter a janela visível e o botão manual **Testar alerta**.
 - O app **nunca** inventa alertas: o cartão de teste é explicitamente rotulado
   "ALERTA DE TESTE" e só é exibido por ação do usuário.
 
 ## 3. Janela flutuante e interação
 
+- No **Modo Jogo**, o modo passivo (`FLAG_NOT_TOUCHABLE`) é tudo-ou-nada no
+  Android: quando ativo, a janela inteira ignora toques, inclusive os controles
+  de arrastar, redimensionar, recarregar e fechar. Nesse estado os controles são
+  ocultados; use o app ou a notificação do serviço para controlar. Fora do Modo
+  Jogo a janela é interativa e não usa modo passivo.
 - `FLAG_NOT_FOCUSABLE` impede que o overlay roube o foco do jogo, mas também
   significa que campos de texto dentro do widget do LivePix (se existirem) não
   receberão teclado.
 - O overlay não consegue detectar o que está por baixo dele: ele não sabe se está
-  cobrindo um botão de outro app. Posicione e redimensione a janela manualmente
-  conforme necessário; a janela é interativa e recebe os toques na barra de
-  controles e na alça de redimensionar.
+  cobrindo um botão do jogo ou de outro app. O posicionamento seguro do Modo Jogo
+  usa regiões genéricas de layout de controles (minimapa/canto superior esquerdo,
+  botões de ação/inferior direito, joystick/inferior esquerdo e faixa superior),
+  aproximadas e ajustáveis na aba **Jogo**. Elas podem não corresponder ao layout
+  do jogo em uso; ative apenas as regiões necessárias e ajuste canto/tamanho
+  manualmente.
+- A detecção de "outros apps em primeiro plano" para ativar/desativar o overlay
+  automaticamente **não** foi implementada (evita permissão de acessibilidade/uso
+  de apps, conforme o requisito de permissões mínimas). O Modo Jogo é
+  ativado/desativado manualmente pelo usuário e não é exclusivo de nenhum jogo.
 - Em Android 12+ (incluindo 14), restrições de segundo plano do fabricante
   (Infinix/XOS, Xiaomi/MIUI, Samsung One UI etc.) podem encerrar o serviço ou
   impedir o início no boot mesmo com FGS e isenção de bateria. O app oferece
