@@ -1,0 +1,374 @@
+# Alert Overlay (Android)
+
+**Languages:** [Português (Brasil)](README.md) · **English** · [Español](README.es.md)
+
+A **universal** native Android app (Kotlin, Views + Material 3, MVVM, DataStore,
+Coroutines) that shows up to **3 simultaneous floating windows**
+(`SYSTEM_ALERT_WINDOW`) over other apps, each with its own **URL** (http/https)
+and alert style defined by the user. There is no built-in default URL. It
+includes a generic **Game Mode** (compatible with any game, with no
+title-specific exclusivity) and a **capture diagnostic** based on
+`MediaProjection`.
+
+- **Package:** `gg.alertoverlay.app` (version 2.1.7 / versionCode 10; new package,
+  install it as a new app — it does not update over the old `gg.livepix.overlay`)
+- **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
+- **URL:** set by the user for each window (**Windows** tab); the app ships with no default URL
+- **Download the ready-made APK (no build required):**
+  [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
+  (local build: `AlertOverlay-debug.apk`; SHA-256 `007c7d63c2c9292751f6eb426395cd88f442b33cd1ee1552ba2e2358bf7eebf0`)
+
+> Also read [`LIMITACOES.md`](LIMITACOES.md) and [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md)
+> (currently in Portuguese). In short: the APK was compiled and structurally
+> verified in this environment, but **it could not be run on a physical device**
+> during development. Compatibility with the official Twitch app **has not been
+> proven** and depends on a stream test performed by you (guide below).
+
+---
+
+## 1. Implemented features
+
+### Multiple windows and custom URL
+- Up to **3 simultaneous windows** (each one is its own WebView), with
+  **independent URL, name, size, position, opacity, border and alert style**
+  (saved per window in DataStore).
+- In the **Windows** tab: chips to select the active window, **Add window** /
+  **Remove window** buttons, and a **Window URL (http/https)** field with
+  **Apply URL and reload**. The URL is validated (`http://` or `https://` with a
+  host); when it changes, the window reloads the new page.
+- Each window has its own compact control bar (drag, reload, close) and can be
+  closed individually; closing the last one stops the service. The notification
+  and the Home screen show the consolidated state.
+- The native test alert is displayed in the **selected window** on the Windows tab.
+- Cleartext HTTP is enabled (`usesCleartextTraffic=true`) to accept http:// URLs
+  chosen by the user; HTTPS is still recommended.
+
+### Widget (transparent WebView)
+- **Important:** the official LivePix widget template (`notification` type) only
+  draws the card when an alert arrives. Between alerts the window stays
+  transparent/empty; this is the widget's normal behavior, not a failure. Use
+  **Test alert** to confirm that the window is working.
+- The LivePix widget card is **600×130 CSS px**. That is why the window starts at
+  **600×172 dp** (the whole card fits in landscape). `dom_observer.js` only
+  applies LivePix-specific adjustments (`#app` and `fit` on the
+  `.livepix--widget--animation-container` container) when the host is
+  `livepix.gg`; on other URLs the script only tries to make the background
+  transparent and observe alerts.
+- On connection, the message "Connected — waiting for alerts" appears for 8 s.
+- No address bar, tabs, zoom or browser controls; transparent background;
+  JavaScript/DOM storage enabled; audio allowed without a user gesture
+  (`mediaPlaybackRequiresUserGesture = false`); `allowFileAccess = false`.
+- Navigation is restricted to the configured URL's host and its subdomains
+  (ignoring `www.`); any other link is blocked inside the overlay and opened in
+  the external browser. The JS bridge only receives events from pages within
+  the configured domain.
+- SSL errors are **not** ignored (the handler cancels the connection).
+- Load error handling (network/HTTP/SSL/renderer errors) with a message in the
+  window and **automatic reconnection with backoff** (2 s, 4 s, 8 s, 16 s, 32 s,
+  60 s) plus a countdown in the notification and on the Home screen.
+- Best-effort script injection in `assets/dom_observer.js`:
+  1. tries to make the document background transparent;
+  2. observes DOM insertions to **detect** alerts displayed by the widget and
+     feed the app's queue/history. It does not forge or replace real alerts.
+- No personal data is collected; alert history and captures stay only in the
+  app's private storage (`filesDir`).
+
+### Floating window (`WindowManager`)
+- `TYPE_APPLICATION_OVERLAY` with:
+  - `FLAG_NOT_FOCUSABLE` — never steals focus/keyboard from the game;
+  - `FLAG_NOT_TOUCH_MODAL` — touches outside the window go to the layer below;
+  - `FLAG_HARDWARE_ACCELERATED`.
+- Customization: width, height, opacity, rounded corners, border, margin,
+  position lock, show/hide controls, show/hide window and close overlay.
+- The window is **interactive by default** (drag, buttons and the resize handle
+  work). Drag by the top bar; resize with the handle in the bottom-right corner
+  (respecting minimum/maximum size and margins). Position and size are saved
+  automatically (DataStore) and restored when reopening.
+- Coordinate positioning (X/Y in pixels) and restoration of the default position.
+
+### Alerts
+- FIFO queue with a configurable limit, a **clear queue** button, and persisted
+  history (max. 100 by default) with a **clear history** button.
+- **Test alert** button: displays a native test card inside the overlay (labeled
+  "TEST ALERT"; it is **not** a real LivePix alert).
+- Style configurable **per window** (font, **separate message size**, colors,
+  background, opacity, padding, spacing, corners, show name/amount/message,
+  display time, enter/exit animation, sound and volume) applied to the **native
+  test/preview alerts** and to the scale of that window's real alert. The Alerts
+  tab always edits the window selected on the Windows tab.
+- The **"Alert size"** control (Alerts tab, **10%–200%**) scales the whole card
+  (text, spacing, padding, corners) without changing the window size or the
+  control bar. On the native test/preview card the scale is exact; on real
+  alerts the app measures the WebView with a minimum width of 600 CSS px (the
+  widget's native card), centers it and scales the WebView itself (browser-style
+  visual zoom), which captures everything the widget draws — including iframe
+  content. At 100% the alert fills the window width without side clipping, even
+  in windows smaller than 600 dp; below 100% there are transparent margins on
+  the sides. Above 100% the alert may exceed the window bounds and be clipped;
+  resize the window if you want to see it larger.
+- The **"Message size"** control (Alerts tab, **10%–200%**) changes only the
+  message text, without changing the window size or the name/amount. On test
+  alerts it acts on the native card; on real alerts it injects CSS into the
+  widget (best-effort) to shrink/enlarge the message text. The appearance and
+  audio of **real** alerts are defined by the LivePix widget itself — the app
+  cannot restyle its internal content (see `LIMITACOES.md`).
+
+### Game Mode (generic, for any game)
+- Game Mode is a global setting (it does not change each window's
+  size/position/style): when enabled, all windows use safe-corner positioning,
+  passive mode, reduced animations and the in-game alert duration. The
+  **Windows** tab still edits the selected window.
+- It works with any game: there is no package detection, presets or references
+  exclusive to a specific title. The user configures the preferred corner and
+  which generic control regions (minimap/top-left, action buttons/bottom-right,
+  joystick/bottom-left, top HUD strip) should be avoided.
+- "Show only during alerts": the window collapses (1×1 px, invisible, not
+  touchable, WebView stays loaded) and appears only when there is an alert.
+- Passive mode (`FLAG_NOT_TOUCHABLE`) in game: touches pass through the window
+  to the game; in this state the controls are hidden and control is done through
+  the app or the notification.
+- Safe positioning: the app tries the preferred corner and, if it collides with
+  an active blocked region, picks the next free corner (`SafeAreaManager`).
+- Separate in-game alert duration and an option to reduce animations to save
+  CPU/GPU.
+
+### In-app mandatory update
+- On launch (or when returning to the app after 1 h), the app checks the latest
+  public GitHub release (`releases/latest`) over HTTPS. If a newer version than
+  the installed one exists, it shows a **non-cancelable** mandatory update
+  dialog, blocking use of the app.
+- The APK is **downloaded inside the app itself** (with a progress bar and
+  SHA-256 verification when the release provides the digest) and saved to the
+  private cache. The app never opens GitHub or the browser to update.
+- If Android does not yet allow "install unknown apps" for Alert Overlay, the
+  dialog explains it and offers the permission shortcut; on return, the system
+  installer opens automatically. Final confirmation is done on the standard
+  Android screen (an action required by the system).
+- Without internet or if the API fails, the app opens normally and tries again
+  later; the check does not interfere with offline use.
+
+### Capture and Twitch diagnostic
+- `CaptureDiagnosticService` (FGS `mediaProjection`, explicit consent via
+  `createScreenCaptureIntent` on every test):
+  1. hides the overlay and captures frame A;
+  2. shows the overlay and captures frame B;
+  3. compares pixels inside the overlay area vs. outside it.
+- The result is saved to `filesDir/captures/` (PNGs + `.txt` report) and shown
+  on the **System** screen, with a copy-report button.
+- The test answers **only** whether Android's own screen projection includes the
+  `SYSTEM_ALERT_WINDOW` window. It **does not** access or evaluate the Twitch
+  app.
+
+### App languages
+- Interface available in **Portuguese (Brazil)** (default), **English** and
+  **Spanish**, with a **Follow system** option in **System → App language**.
+  The choice is persisted and applied immediately (the Activity is recreated),
+  without restarting the app.
+- All visible app text comes from Android resources (`res/values`,
+  `res/values-en`, `res/values-es`): tabs, screens, buttons, tips, toasts,
+  dialogs, notification states, widget loading/SSL/network errors, capture
+  diagnostic report and verdicts, and the mandatory update dialog.
+- The bottom navigation, default window names ("Janela 1" / "Window 1" /
+  "Ventana 1") and Game Mode area labels are also translated; custom window
+  names are preserved. Translation applies to the app interface, not to the
+  content loaded from each site/URL. `locales_config.xml` declares pt-BR, en and
+  es for the Android 13+ per-app language picker.
+
+### Interface
+- Dark theme with purple/blue accents, Material 3, rounded corners, bottom
+  navigation with 5 screens: **Home**, **Windows**, **Alerts**, **Game**,
+  **System**.
+- Window bar: drag `⠿`, **move mode `✥`** (small button that enables a drag layer
+  over the whole window, so you can reposition it from any point), reload `⟳`
+  and close `✕`.
+- Home screen: overlay status, widget/connection state, active mode
+  (Normal/Game) and passive state, enable/disable, show/hide, reload, test alert
+  and a shortcut to Game Mode.
+- System screen: permissions (overlay, notifications, battery optimization),
+  auto-start on boot, capture diagnostic, Twitch installed status, app
+  information and resource-saving tips.
+
+---
+
+## 2. Architecture
+
+```
+app/src/main/java/gg/alertoverlay/app/
+  AlertOverlayApp.kt            Application (initializes DataStore/AlertCenter)
+  MainActivity.kt               Single Activity + BottomNavigationView
+  BootReceiver.kt               Optional auto-start (BOOT_COMPLETED)
+  storage/
+    AppSettings.kt              Models + manual JSON (org.json); windows, URL and per-window styles
+    SettingsRepository.kt       DataStore Preferences (versioned JSON document)
+  overlay/
+    OverlayController.kt        State StateFlow + OverlayCommands (Intents)
+    OverlayService.kt           specialUse FGS; orchestrates up to 3 windows, URLs, queue, notification
+    OverlayWindowManager.kt     Per-window WindowManager, flags, layout, drag/resize
+  web/
+    WidgetWebView.kt            Transparent per-window WebView, configurable URL + reconnect backoff
+    WidgetWebClient.kt          Configured-host restriction, errors, script injection
+    AlertJsBridge.kt            @JavascriptInterface -> AlertEvent (sanitized)
+  alerts/
+    AlertEvent.kt / AlertCenter.kt  Model, persisted history, queue, presenter
+    AlertPresenter.kt           Sequential display, animations, reveal/hide in Game Mode
+    AlertCardFactory.kt         Native card (test/preview)
+    AlertSound.kt               Short test sound (SoundPool + res/raw/alert_preview.wav)
+  gaming/
+    SafeAreaManager.kt          Safe corner / generic blocked regions
+  capture/
+    CaptureDiagnosticService.kt mediaProjection FGS + ImageReader + VirtualDisplay
+    CaptureAnalyzer.kt          Per-region frame diff
+    CaptureReport.kt            Report/verdict
+  ui/
+    MainViewModel.kt            MVVM (StateFlows derived from DataStore/Controller)
+    HomeFragment.kt / WindowSettingsFragment.kt / AlertSettingsFragment.kt
+    GamingModeFragment.kt / SystemFragment.kt / AlertHistoryAdapter.kt
+  util/
+    Ui.kt (dp/px, screen size) / Permissions.kt / WindowGeometry.kt (on-screen clamp)
+    Localization.kt             saved language (AppCompat), localized context and default window names
+app/src/main/assets/dom_observer.js
+app/src/main/res/              layouts, Material 3 theme, vector icons, menu
+app/src/main/res/values*/       strings.xml in pt (default), en and es; locales_config.xml (pt-BR, en, es)
+```
+
+- Kotlin + AndroidX + Material 3 + ConstraintLayout + RecyclerView +
+  Lifecycle/ViewModel + DataStore Preferences + Coroutines. No unnecessary
+  libraries.
+- Permissions: `INTERNET`, `ACCESS_NETWORK_STATE`, `SYSTEM_ALERT_WINDOW`,
+  `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`,
+  `FOREGROUND_SERVICE_MEDIA_PROJECTION`, `POST_NOTIFICATIONS`,
+  `RECEIVE_BOOT_COMPLETED`. It does not use root, ADB, accessibility, location,
+  camera, microphone or contacts.
+
+---
+
+## 3. How to build
+
+### Option A — Android Studio (recommended)
+1. Open the `LivePixOverlay` folder in Android Studio (Ladybug/2024.2+; AGP
+   8.7.3, Kotlin 2.0.21, Gradle 8.9 via wrapper).
+2. Accept the Android SDK 35 / build-tools download.
+3. `Build > Build Bundle(s)/APK(s) > Build APK(s)` or `./gradlew assembleDebug`
+   (on Windows `gradlew.bat assembleDebug`).
+4. The APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
+
+### Option B — Manual script in Termux (how the delivered APK was generated)
+The development environment was an Infinix X6531 (Android 14, arm64) with
+Termux, without an x86_64 Android SDK. The script uses Termux's native tools:
+
+```bash
+pkg install openjdk-17 gradle kotlin aapt2 d8 apksigner zip unzip python
+mkdir -p ~/sdk && cd ~/sdk
+curl -L -o platform-35.zip https://dl.google.com/android/repository/platform-35_r02.zip
+unzip -q platform-35.zip -d .
+cd ~/LivePixOverlay
+./scripts/build-apk.sh            # generates AlertOverlay-debug.apk
+# Optional variables: ANDROID_JAR=... KOTLIN_LIB=...
+```
+The script: resolves the Android dependencies through Gradle (`tools/deps`, a
+helper project that downloads AARs/JARs from Google Maven/Maven Central),
+compiles resources with `aapt2` (including AAR resources), compiles `R.java` and
+the Kotlin code, generates the DEX with `d8`, packages it and signs it with
+`apksigner` using its own debug keystore (`debug.keystore`, password `android`,
+alias `androiddebugkey`).
+
+---
+
+## 4. Installation and first use
+
+1. Copy the APK to the device and install it (allow "install unknown apps" for
+   the file manager). Requires Android 8.0+.
+2. Open **Alert Overlay** (install it as a new app; the package changed to
+   `gg.alertoverlay.app`).
+3. **System** tab → **Grant overlay** (Android opens "Display over other apps" →
+   allow it). Also grant notifications (Android 13+). Optional: disable battery
+   optimization for the app and enable "Start overlay when the device boots".
+4. **Home** tab → **Enable overlay**. The persistent "Alert Overlay — Active"
+   notification appears; the floating window loads the URL you set on the
+   **Windows** tab. With no URL set, it shows a message asking you to configure
+   the address.
+5. **Windows** tab: choose the window in the chips, edit the **URL** (any
+   http/https), add up to 3 windows and adjust each one's size/position/
+   appearance. Tap **Test alert** on the **Home** or **Alerts** tab to confirm
+   that the selected window and the test card appear.
+6. To play: **Game** tab → enable **Game Mode**, choose the preferred corner and
+   the control regions to avoid. It works with any game. Start the game and, if
+   you are streaming, start the stream in the official Twitch app.
+
+---
+
+## 5. Twitch compatibility validation (guide)
+
+The app **cannot** claim that the overlay appears in the Twitch stream, because
+the app that creates the screen projection is Twitch, not Alert Overlay.
+
+1. **Local test (Android):** **System** tab → **Test system capture**, with the
+   overlay active and visible, preferably with a still screen. Accept the Android
+   prompt. Expected verdict with standard Android projection:
+   *"Overlay CAPTURED in local projection"*. This proves that
+   `SYSTEM_ALERT_WINDOW` windows are included in the composition captured by
+   `MediaProjection`.
+2. **Twitch test:** start a **private** test stream in the official Twitch app,
+   with the overlay visible over the game. Open the stream on another
+   device/browser and trigger **Test alert** (or wait for a real alert). If the
+   card appears in the stream, the Twitch app is including the floating window.
+3. **If it does not appear:** the Twitch app probably captures only the game
+   surface/its own composition, or the manufacturer applies a restriction.
+   Technically viable alternatives (without abandoning the project):
+   - stream through **OBS Studio** (PC or Android) with device screen capture
+     (USB/ADB or Android screen capture) and send it to Twitch through OBS;
+   - use a camera app/OBS Connect as an intermediate source;
+   - use a second device/camera pointed at the screen (lower quality, but it
+     always works).
+   Alert Overlay **does not** implement its own Twitch streaming (the project
+   requires a separate architecture before that).
+
+Technical findings in short (details in `LIMITACOES.md`, in Portuguese):
+- `MediaProjection` captures the screen composition, including
+  `TYPE_APPLICATION_OVERLAY` overlays (verifiable in step 1); `FLAG_SECURE`/DRM
+  windows stay out of the capture — we do not use `FLAG_SECURE`, so that is not
+  the problem.
+- Android 14: the capturing app needs a `mediaProjection` FGS started before
+  `getMediaProjection`, one-time consent per session, and `registerCallback`
+  before `createVirtualDisplay`. The diagnostic implements exactly that.
+- Manufacturer (Infinix/XOS): may restrict FGS/background execution (battery).
+  That is why there is a shortcut to the battery settings.
+
+---
+
+## 6. Tests performed
+
+See [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md) (in Portuguese). In short:
+- Full compilation validated (aapt2 compile/link, javac, kotlinc, d8,
+  apksigner).
+- `aapt2 dump badging` and `apksigner verify` run on the final APK.
+- Device tests (launch, widget, Game Mode, Twitch streaming) **could not be
+  executed** in this environment and are described as a manual validation guide
+  in the report.
+
+## 7. Open source and contributing
+- **MIT** license (see [`LICENSE`](LICENSE)) — use, modify, distribute and
+  contribute freely, keeping the copyright notice.
+- Contribution guide in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- The `.github/workflows/android.yml` workflow builds the debug APK on GitHub
+  Actions on every push/PR to `main`.
+- To publish on GitHub:
+  ```bash
+  git init -b main
+  git add .
+  git commit -m "Initial commit: Alert Overlay"
+  git remote add origin https://github.com/YOUR_USERNAME/alert-overlay.git
+  git push -u origin main
+  ```
+- **Never** commit `debug.keystore`, `*.jks`, `*.apk`, `local.properties`,
+  `build/` or `tools/deps/out/` — `.gitignore` already excludes them. For
+  releases, generate your own keystore and keep it outside the repository.
+
+## 8. Privacy and security
+- No data collection, no analytics, no root/ADB/accessibility.
+- `allowBackup=false`; invalid SSL is rejected. Cleartext HTTP is allowed only
+  because the user can configure their own http:// URLs; prefer https://.
+- Each WebView only navigates within the configured URL's domain; external links
+  open in the browser. The JS bridge only receives events from that domain.
+- The JS bridge accepts only sanitized, size-limited text (no HTML).
+- Alert history and diagnostic captures stay in the app's `filesDir`.

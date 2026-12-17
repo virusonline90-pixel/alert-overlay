@@ -1,5 +1,7 @@
 # Alert Overlay (Android)
 
+**Idiomas:** **Português (Brasil)** · [English](README.en.md) · [Español](README.es.md)
+
 Aplicativo Android nativo (Kotlin, Views + Material 3, MVVM, DataStore, Coroutines)
 **universal**: exibe até **3 janelas flutuantes simultâneas**
 (`SYSTEM_ALERT_WINDOW`) sobre outros aplicativos, cada uma com **URL própria**
