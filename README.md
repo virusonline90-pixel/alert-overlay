@@ -319,6 +319,13 @@ Investigações técnicas resumidas (detalhes em `LIMITACOES.md`):
 - Fabricante (Infinix/XOS): pode restringir FGS/segundo plano (bateria). Por isso há
   atalho para as configurações de bateria.
 
+### Roteiro rápido — teste real na Twitch
+
+1. Abra a sua live na Twitch pelo celular.
+2. Ative o overlay e toque em **Testar alerta**.
+3. Veja no chat da live, por outro aparelho, se o alerta aparece.
+4. Anote o resultado (**apareceu** / **não apareceu**) em `RELATORIO_TESTES.md`.
+
 ---
 
 ## 6. Testes realizados

@@ -314,6 +314,13 @@ Portanto **não** foram validados em execução real:
     padrão de janelas, notificação do overlay e relatório de captura. Fechar e
     reabrir o app para confirmar que o idioma foi salvo.
 
+### Resultado do teste real na Twitch (preencher após o teste)
+
+- **Data:**
+- **Aparelho / versão do app:**
+- **Resultado:** ( ) apareceu  ( ) não apareceu
+- **Observações:**
+
 ## 4. Riscos conhecidos que só o teste em aparelho pode confirmar
 
 - O widget do LivePix pode não renderizar dentro de WebView ou pode não emitir os

@@ -356,6 +356,13 @@ Investigaciones técnicas resumidas (detalles en `LIMITACOES.md`, en portugués)
 - Fabricante (Infinix/XOS): puede restringir FGS/segundo plano (batería). Por eso
   hay un atajo a los ajustes de batería.
 
+### Guía rápida — prueba real en Twitch
+
+1. Abre tu directo de Twitch desde el celular.
+2. Activa el overlay y toca **Probar alerta**.
+3. Desde otro dispositivo, mira en el chat del directo si aparece la alerta.
+4. Anota el resultado (**apareció** / **no apareció**) en `RELATORIO_TESTES.md`.
+
 ---
 
 ## 6. Pruebas realizadas

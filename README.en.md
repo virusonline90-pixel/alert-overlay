@@ -334,6 +334,13 @@ Technical findings in short (details in `LIMITACOES.md`, in Portuguese):
 - Manufacturer (Infinix/XOS): may restrict FGS/background execution (battery).
   That is why there is a shortcut to the battery settings.
 
+### Quick guide — real Twitch test
+
+1. Open your Twitch live stream on the phone.
+2. Enable the overlay and tap **Test alert**.
+3. On another device, check the live chat to see whether the alert appears.
+4. Record the result (**appeared** / **did not appear**) in `RELATORIO_TESTES.md`.
+
 ---
 
 ## 6. Tests performed
