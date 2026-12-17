@@ -36,7 +36,9 @@ class WidgetWebView(
     private var messageScale: Float = 1f
     private var alertScale: Float = 1f
     private var pageUrl: String = WIDGET_URL
-    private var pageHost: String? = runCatching { android.net.Uri.parse(WIDGET_URL).host }.getOrNull()
+    private var pageHost: String? =
+        WIDGET_URL.takeIf { it.isNotBlank() }
+            ?.let { runCatching { android.net.Uri.parse(it).host }.getOrNull() }
 
     private val retryRunnable = Runnable {
         if (destroyed) return@Runnable
@@ -131,12 +133,25 @@ class WidgetWebView(
 
     /**
      * Carrega a URL configurada para esta janela. Qualquer endereco http/https
-     * e' aceito; a URL padrao continua sendo o widget oficial do LivePix.
+     * e' aceito. Sem URL configurada, nada e' carregado e a janela orienta o
+     * usuario a informar uma URL na aba Janelas (nao ha link padrao embutido).
      */
     fun loadWidget(url: String = pageUrl) {
         if (destroyed) return
-        val target = url.trim().ifEmpty { WIDGET_URL }
+        val target = url.trim()
         pageUrl = target
+        attempt = 0
+        cancelRetry()
+        if (target.isEmpty()) {
+            pageHost = null
+            lastError = null
+            runCatching {
+                stopLoading()
+                loadUrl("about:blank")
+            }
+            events.onWidgetError("Defina a URL desta janela na aba Janelas.")
+            return
+        }
         pageHost = runCatching { android.net.Uri.parse(target).host }.getOrNull()
         runCatching { loadUrl(target) }
             .onFailure { handleLoadError("Nao foi possivel iniciar o carregamento da URL.") }

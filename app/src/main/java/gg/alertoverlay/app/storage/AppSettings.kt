@@ -4,11 +4,10 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * URL padrao de exemplo (widget oficial do LivePix). O usuario pode trocar
- * livremente por qualquer URL http/https que gere alertas em HTML.
+ * Nao ha URL padrao embutida: cada janela comeca sem URL e o usuario define
+ * livremente qualquer endereco http/https que gere alertas em HTML.
  */
-const val WIDGET_URL =
-    "https://widget.livepix.gg/embed/291aae3a-f84f-47b9-bb43-0b35711486a2"
+const val WIDGET_URL = ""
 
 /** Limite de janelas simultaneas (cada uma cria uma WebView). */
 const val MAX_WINDOWS = 3
@@ -152,7 +151,7 @@ fun normalizeUrl(raw: String): String? {
 /** Serializacao manual em JSON (org.json, sem dependencias externas). */
 object SettingsJson {
 
-    private const val CURRENT_VERSION = 4
+    private const val CURRENT_VERSION = 5
 
     fun encode(s: AppSettings): String = JSONObject().apply {
         put("version", CURRENT_VERSION)
@@ -194,7 +193,13 @@ object SettingsJson {
                         id = "w${i + 1}_${list.size}"
                         usedIds.add(id)
                     }
-                    val url = normalizeUrl(w.optString("url", "")) ?: WIDGET_URL
+                    var url = normalizeUrl(w.optString("url", "")) ?: ""
+                    // Migracao: builds antigas gravavam uma URL pessoal do LivePix
+                    // como padrao. A partir da v5 nenhum link vem embutido e URLs
+                    // antigas de widget do LivePix sao limpas para o usuario definir.
+                    if (version < 5 && url.contains("widget.livepix.gg/embed/")) {
+                        url = ""
+                    }
                     list.add(
                         WindowProfile(
                             id = id,
@@ -222,7 +227,7 @@ object SettingsJson {
                     WindowProfile(
                         id = "w1",
                         name = "Janela 1",
-                        url = WIDGET_URL,
+                        url = "",
                         config = normal,
                         alerts = alertFromJson(o.optJSONObject("alerts"))
                     )

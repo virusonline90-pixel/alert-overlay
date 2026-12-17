@@ -24,12 +24,28 @@ dependências).
 | Inspeção do conteúdo | `unzip -l` | OK — `AndroidManifest.xml`, `resources.arsc`, `classes.dex`, `assets/dom_observer.js`, `res/raw/alert_preview.wav`, layouts/drawables presentes |
 | Verificação de recursos referenciados | build falha se algum `@layout/@id/@string/@drawable` não existir | OK (link concluído) |
 
-APK final (build 14, versão 2.1.4): `AlertOverlay-debug.apk`, 7027066 bytes,
+APK final (build 15, versão 2.1.5): `AlertOverlay-debug.apk`, 7027066 bytes,
 SHA-256
-`90b497d9a83ae71fd54f36ae68ac4eb8d36bcfa099791781770e9a02685f5950`
+`0a8fbd2d83b33135ec59f2052a087a13d0dfd26fe128bb61ec856ad2146d6b69`
 (cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
-`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 7, versionName
-2.1.4), `apksigner verify` (v2 e v3 = true).
+`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 8, versionName
+2.1.5), `apksigner verify` (v2 e v3 = true), APK descompactado sem ocorrências
+do link pessoal removido.
+
+**Build 15 (2.1.5 — remoção do link pessoal padrão):**
+- Removido o link pessoal do LivePix que era usado como URL padrão embutida no
+  código, na tela Sistema e na documentação. O app não traz mais nenhuma URL
+  padrão: cada janela nasce com o campo de URL vazio e o usuário define um
+  endereço `http://`/`https://` na aba **Janelas**.
+- Sem URL configurada, a janela não carrega página externa e exibe o aviso
+  "Defina a URL desta janela na aba Janelas."; a tela Início mostra o erro
+  correspondente. O botão recarregar repete o aviso até a URL ser definida.
+- Migração do JSON para a versão 5: configurações antigas (até v4) que ainda
+  guardavam a URL de widget do LivePix como padrão têm esse campo limpo ao
+  carregar, sem manter o link pessoal salvo no aparelho. Demais URLs
+  configuradas pelo usuário permanecem.
+- Compilação e verificação estrutural neste ciclo; teste em aparelho (janela
+  sem URL, definir URL e recarregar) depende do teste manual.
 
 **Build 14 (2.1.4 — botão de modo mover na janela):**
 - Adicionado um botão pequeno `✥` na barra de ferramentas da janela. Ao tocar,

@@ -86,7 +86,7 @@ class OverlayWindowManager(
     private val hideHintRunnable = Runnable { idleHint?.visibility = View.GONE }
 
     private var config: OverlayConfig = OverlayConfig()
-    private var url: String = gg.alertoverlay.app.storage.WIDGET_URL
+    private var url: String = ""
     private var gamingProfile: Boolean = false
     private var gamingSettings: GamingSettings = GamingSettings()
     private var alertStyle: AlertSettings = AlertSettings()

@@ -6,11 +6,9 @@ app da Twitch, e não bugs que possam ser corrigidos dentro deste projeto.
 
 ## 1. URL configurável e conteúdo de terceiros (inclui o widget padrão do LivePix)
 
-- Cada janela carrega a URL configurada na aba **Janelas**. A URL padrão é o
-  widget oficial do LivePix
-  (`https://widget.livepix.gg/embed/291aae3a-f84f-47b9-bb43-0b35711486a2`), mas
-  o usuário pode trocar por qualquer endereço `http://` ou `https://`. O app não
-  oferece catálogo de sites, temas ou idiomas.
+- Cada janela carrega a URL configurada na aba **Janelas**. Não há URL padrão
+  embutida: o usuário informa qualquer endereço `http://` ou `https://`. O app
+  não oferece catálogo de sites, temas ou idiomas.
 - **A compatibilidade com URLs de outros serviços não é garantida.** Muitas
   páginas de alertas não são feitas para ficar transparentes, ocupar só uma
   janela pequena ou rodar dentro de uma WebView sem login/cookies de terceiros.

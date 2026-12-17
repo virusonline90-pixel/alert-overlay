@@ -211,14 +211,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Alert Overlay 2.1.4" />
+                    android:text="Alert Overlay 2.1.5" />
 
                 <TextView
                     style="@style/TextAppearance.LivePix.Label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="URL padrão (editável em Janelas): https://widget.livepix.gg/embed/291aae3a-f84f-47b9-bb43-0b35711486a2" />
+                    android:text="Cada janela carrega a URL http/https que você definir na aba Janelas. Não há URL padrão embutida." />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

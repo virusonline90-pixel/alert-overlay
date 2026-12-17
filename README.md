@@ -3,19 +3,18 @@
 Aplicativo Android nativo (Kotlin, Views + Material 3, MVVM, DataStore, Coroutines)
 **universal**: exibe até **3 janelas flutuantes simultâneas**
 (`SYSTEM_ALERT_WINDOW`) sobre outros aplicativos, cada uma com **URL própria**
-(http/https) e estilo de alerta próprio. A URL padrão é o widget oficial do
-LivePix, mas pode ser trocada por qualquer endereço de alertas em HTML. Inclui
+(http/https) e estilo de alerta próprio, definida pelo usuário. Não há URL
+padrão embutida. Inclui
 **Modo Jogo** genérico (compatível com qualquer jogo, sem exclusividade de
 título) e **diagnóstico de captura** via `MediaProjection`.
 
-- **Pacote:** `gg.alertoverlay.app` (versão 2.1.4 / versionCode 7; pacote novo, instale
+- **Pacote:** `gg.alertoverlay.app` (versão 2.1.5 / versionCode 8; pacote novo, instale
   como app novo — não atualiza por cima do antigo `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
-- **URL padrão (editável por janela):**
-  `https://widget.livepix.gg/embed/291aae3a-f84f-47b9-bb43-0b35711486a2`
+- **URL:** definida pelo usuário em cada janela (aba **Janelas**); o app não traz URL padrão embutida
 - **Baixar o APK pronto (não precisa compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `90b497d9a83ae71fd54f36ae68ac4eb8d36bcfa099791781770e9a02685f5950`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `0a8fbd2d83b33135ec59f2052a087a13d0dfd26fe128bb61ec856ad2146d6b69`)
 
 > Leia também [`LIMITACOES.md`](LIMITACOES.md) e [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md).
 > Em resumo: o APK foi compilado e verificado estruturalmente neste ambiente, mas
