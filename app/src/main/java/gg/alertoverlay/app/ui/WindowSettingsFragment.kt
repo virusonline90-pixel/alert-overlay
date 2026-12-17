@@ -68,6 +68,7 @@ class WindowSettingsFragment : Fragment() {
         val lblMargin = view.findViewById<TextView>(R.id.lblMargin)
         val switchLocked = view.findViewById<MaterialSwitch>(R.id.switchLocked)
         val switchControls = view.findViewById<MaterialSwitch>(R.id.switchControls)
+        val switchKeepVisibleGame = view.findViewById<MaterialSwitch>(R.id.switchKeepVisibleGame)
         val editX = view.findViewById<TextInputEditText>(R.id.editX)
         val editY = view.findViewById<TextInputEditText>(R.id.editY)
         val txtGeometry = view.findViewById<TextView>(R.id.txtGeometry)
@@ -96,6 +97,9 @@ class WindowSettingsFragment : Fragment() {
         }
         switchControls.setOnCheckedChangeListener { _, checked ->
             if (!syncing) edit { it.copy(showControls = checked) }
+        }
+        switchKeepVisibleGame.setOnCheckedChangeListener { _, checked ->
+            if (!syncing) edit { it.copy(keepVisibleInGame = checked) }
         }
 
         btnAddWindow.setOnClickListener {
@@ -209,6 +213,7 @@ class WindowSettingsFragment : Fragment() {
                             setSlider(sliderMargin, c.marginDp.toFloat())
                             switchLocked.isChecked = c.locked
                             switchControls.isChecked = c.showControls
+                            switchKeepVisibleGame.isChecked = c.keepVisibleInGame
                             if (!editX.hasFocus()) editX.setText(if (c.x >= 0) c.x.toString() else "")
                             if (!editY.hasFocus()) editY.setText(if (c.y >= 0) c.y.toString() else "")
                             syncing = false

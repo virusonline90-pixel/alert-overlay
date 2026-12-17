@@ -39,7 +39,11 @@ data class OverlayConfig(
     val locked: Boolean = false,
     val showControls: Boolean = true,
     val visible: Boolean = true,
-    val marginDp: Int = 8
+    val marginDp: Int = 8,
+    // Janelas de conteudo estatico (ex.: QR code de doacao) nao recebem
+    // alertas. Com isto ligado, a janela continua visivel mesmo com o Modo
+    // Jogo em "mostrar overlay somente durante alertas".
+    val keepVisibleInGame: Boolean = false
 ) {
     /** Tamanho efetivo, ja limitado por MIN/MAX. */
     fun effectiveWidthDp(): Int = widthDp.coerceIn(MIN_SIZE_DP, MAX_SIZE_DP)
@@ -298,6 +302,7 @@ object SettingsJson {
         put("showControls", c.showControls)
         put("visible", c.visible)
         put("marginDp", c.marginDp)
+        put("keepVisibleInGame", c.keepVisibleInGame)
     }
 
     private fun overlayFromJson(o: JSONObject?, def: OverlayConfig): OverlayConfig {
@@ -315,7 +320,8 @@ object SettingsJson {
             locked = o.optBoolean("locked", def.locked),
             showControls = o.optBoolean("showControls", def.showControls),
             visible = o.optBoolean("visible", def.visible),
-            marginDp = o.optInt("marginDp", def.marginDp)
+            marginDp = o.optInt("marginDp", def.marginDp),
+            keepVisibleInGame = o.optBoolean("keepVisibleInGame", def.keepVisibleInGame)
         )
     }
 

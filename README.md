@@ -11,6 +11,7 @@ padrão embutida. Inclui
 título) e **diagnóstico de captura** via `MediaProjection`.
 
 ### Novidades da versão 2.2.0
+- **Correção 2.2.2:** janelas de conteúdo estático (ex.: QR code de doação) podem ser mantidas visíveis no Modo Jogo, mesmo com “Mostrar overlay somente durante alertas” ligado. Ative “Manter visível no Modo Jogo” na aba Janelas.
 - **Correção 2.2.1:** no Modo Jogo o alerta não é mais encurtado; a duração configurada prevalece e a duração do jogo serve como piso.
 - **Cartão nativo para doações reais** (opcional, por janela): usa o mesmo cartão de teste no lugar do visual do widget; a WebView continua carregada para detectar doações.
 - **Leitura em voz (TTS)** da mensagem, com volume, limite de caracteres e lista de palavras bloqueadas.
@@ -19,13 +20,13 @@ título) e **diagnóstico de captura** via `MediaProjection`.
 - **Atualização obrigatória** com aviso de 2 dias antes do bloqueio, notas da release no diálogo e verificação SHA-256 obrigatória.
 - **Wrapper do Gradle 8.9** incluído no projeto para compilar com `./gradlew assembleDebug`.
 
-- **Pacote:** `gg.alertoverlay.app` (versão 2.2.1 / versionCode 12; pacote novo, instale
+- **Pacote:** `gg.alertoverlay.app` (versão 2.2.2 / versionCode 13; pacote novo, instale
   como app novo — não atualiza por cima do antigo `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL:** definida pelo usuário em cada janela (aba **Janelas**); o app não traz URL padrão embutida
 - **Baixar o APK pronto (não precisa compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `45e351fee4835a91fd5c726cc493b0321ebceda1e7b1be0cfa8c7cf280e720e6`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `20710fd884ecd90d8afc873f9cd8db0d9af7fe7a8a2c1629438dc17309860f22`)
 
 > Leia também [`LIMITACOES.md`](LIMITACOES.md) e [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md).
 > Em resumo: o APK foi compilado e verificado estruturalmente neste ambiente, mas

@@ -24,13 +24,23 @@ dependências).
 | Inspeção do conteúdo | `unzip -l` | OK — `AndroidManifest.xml`, `resources.arsc`, `classes.dex`, `assets/dom_observer.js`, `res/raw/alert_preview.wav`, layouts/drawables presentes |
 | Verificação de recursos referenciados | build falha se algum `@layout/@id/@string/@drawable` não existir | OK (link concluído) |
 
-APK final (build 19, versão 2.2.1): `AlertOverlay-debug.apk`, 7326355 bytes,
+APK final (build 20, versão 2.2.2): `AlertOverlay-debug.apk`, 7330451 bytes,
 SHA-256
-`45e351fee4835a91fd5c726cc493b0321ebceda1e7b1be0cfa8c7cf280e720e6`
+`20710fd884ecd90d8afc873f9cd8db0d9af7fe7a8a2c1629438dc17309860f22`
 (cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
-`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 12, versionName
-2.2.1, permissão `REQUEST_INSTALL_PACKAGES`), `apksigner verify` (v2 e v3 =
+`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 13, versionName
+2.2.2, permissão `REQUEST_INSTALL_PACKAGES`), `apksigner verify` (v2 e v3 =
 true).
+
+**Build 20 (2.2.2 — janela estática no Modo Jogo):**
+- Janelas com conteúdo estático (ex.: QR code de doação) não recebem alertas;
+  com “Mostrar overlay somente durante alertas” ligado elas eram ocultadas
+  para sempre. Agora cada janela tem a opção **“Manter visível no Modo Jogo”**
+  (aba Janelas), que a mantém na tela mesmo sem alertas.
+- Nesse modo o aviso “Conectado — aguardando alertas” não aparece sobre o
+  conteúdo estático.
+- Compilação estrutural; validação em aparelho (QR code visível com Modo Jogo
+  ativo) depende de teste manual.
 
 **Build 19 (2.2.1 — correção da duração no Modo Jogo):**
 - O Modo Jogo não substitui mais a duração configurada do alerta por

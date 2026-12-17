@@ -238,7 +238,8 @@ class OverlayWindowManager(
         applyContainerStyle(r, cr)
 
         val hiddenWindow = !config.visible ||
-            (gamingProfile && gamingSettings.showOnlyOnAlert && !gamingReveal)
+            (gamingProfile && gamingSettings.showOnlyOnAlert && !gamingReveal &&
+                !config.keepVisibleInGame)
         val passiveEffective = hiddenWindow || (gamingProfile && gamingSettings.passive)
         val showControls = config.showControls && !gamingProfile && !passiveEffective
         if (config.locked || gamingProfile) moveMode = false
@@ -779,6 +780,11 @@ class OverlayWindowManager(
             return
         }
         if (gamingProfile && gamingSettings.showOnlyOnAlert && !gamingReveal) return
+        // Janela estatica (ex.: QR code) nao deve receber o aviso de espera.
+        if (config.keepVisibleInGame) {
+            hint.visibility = View.GONE
+            return
+        }
         hint.text = context.locString(R.string.overlay_connected_waiting)
         hint.visibility = View.VISIBLE
         uiHandler.removeCallbacks(hideHintRunnable)

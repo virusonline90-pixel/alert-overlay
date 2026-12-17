@@ -262,6 +262,13 @@
                     android:layout_height="wrap_content"
                     android:text="@string/window_show_controls" />
 
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchKeepVisibleGame"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/window_keep_visible_game" />
+
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
