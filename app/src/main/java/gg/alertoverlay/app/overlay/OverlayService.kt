@@ -21,6 +21,7 @@ import gg.alertoverlay.app.alerts.AlertCenter
 import gg.alertoverlay.app.alerts.AlertEvent
 import gg.alertoverlay.app.alerts.AlertPresenter
 import gg.alertoverlay.app.alerts.AlertSound
+import gg.alertoverlay.app.alerts.AlertSpeaker
 import gg.alertoverlay.app.storage.AlertSettings
 import gg.alertoverlay.app.storage.AppSettings
 import gg.alertoverlay.app.storage.SettingsRepository
@@ -46,6 +47,7 @@ class OverlayService : Service() {
     private val managers = LinkedHashMap<String, OverlayWindowManager>()
     private val states = LinkedHashMap<String, OverlayController.WindowUiState>()
     private lateinit var sound: AlertSound
+    private lateinit var speaker: AlertSpeaker
     private lateinit var presenter: AlertPresenter
 
     private var settings: AppSettings = AppSettings()
@@ -69,9 +71,11 @@ class OverlayService : Service() {
         OverlayController.update { it.copy(serviceRunning = true) }
 
         sound = AlertSound(this)
+        speaker = AlertSpeaker(this)
         presenter = AlertPresenter(
             scope = scope,
             sound = sound,
+            speaker = speaker,
             hostProvider = { id ->
                 managers[id] ?: managers.values.firstOrNull()
             },
@@ -342,6 +346,7 @@ class OverlayService : Service() {
         managers.values.forEach { runCatching { it.detach() } }
         managers.clear()
         states.clear()
+        if (::speaker.isInitialized) speaker.shutdown()
         if (::sound.isInitialized) sound.release()
         OverlayController.reset()
         scope.cancel()

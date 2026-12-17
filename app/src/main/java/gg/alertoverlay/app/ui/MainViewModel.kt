@@ -123,6 +123,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun updateSystem(block: (SystemSettings) -> SystemSettings) =
         update { it.copy(system = block(it.system)) }
 
+    fun replaceSettings(newSettings: AppSettings) {
+        _selectedWindowId.value = newSettings.windows.firstOrNull()?.id ?: ""
+        viewModelScope.launch { repository.update { newSettings } }
+    }
+
     fun clearQueue() = AlertCenter.clearQueue()
     fun clearHistory() = AlertCenter.clearHistory()
 

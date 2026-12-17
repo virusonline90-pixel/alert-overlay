@@ -32,7 +32,8 @@ object UpdateManager {
         val version: String,
         val downloadUrl: String,
         val size: Long,
-        val sha256: String?
+        val sha256: String?,
+        val body: String
     )
 
     suspend fun fetchLatest(): UpdateInfo? = withContext(Dispatchers.IO) {
@@ -71,7 +72,8 @@ object UpdateManager {
                 version = tag.removePrefix("v").removePrefix("V"),
                 downloadUrl = url,
                 size = asset.optLong("size", -1L),
-                sha256 = digest
+                sha256 = digest,
+                body = o.optString("body", "").trim()
             )
         } catch (_: Throwable) {
             null
@@ -144,11 +146,12 @@ object UpdateManager {
                 }
             }
             if (written <= 0L) throw IOException(context.getString(R.string.update_err_empty))
-            if (info.sha256 != null) {
-                val actual = sha256(part)
-                if (!actual.equals(info.sha256, ignoreCase = true)) {
-                    throw IOException(context.getString(R.string.update_err_integrity))
-                }
+            val expected = info.sha256
+                ?: throw IOException(context.getString(R.string.update_err_digest_missing))
+            val actual = sha256(part)
+            if (!actual.equals(expected, ignoreCase = true)) {
+                part.delete()
+                throw IOException(context.getString(R.string.update_err_integrity))
             }
             if (target.exists()) target.delete()
             if (!part.renameTo(target)) {

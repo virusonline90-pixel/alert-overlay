@@ -24,13 +24,45 @@ dependências).
 | Inspeção do conteúdo | `unzip -l` | OK — `AndroidManifest.xml`, `resources.arsc`, `classes.dex`, `assets/dom_observer.js`, `res/raw/alert_preview.wav`, layouts/drawables presentes |
 | Verificação de recursos referenciados | build falha se algum `@layout/@id/@string/@drawable` não existir | OK (link concluído) |
 
-APK final (build 17, versão 2.1.7): `AlertOverlay-debug.apk`, 7268872 bytes,
+APK final (build 18, versão 2.2.0): `AlertOverlay-debug.apk`, 7326355 bytes,
 SHA-256
-`007c7d63c2c9292751f6eb426395cd88f442b33cd1ee1552ba2e2358bf7eebf0`
+`9a881db3d29cd72dba19f514f5189e8a5fbd29a98e220db3bd42de0039bfcfed`
 (cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
-`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 10, versionName
-2.1.7, permissão `REQUEST_INSTALL_PACKAGES`), `apksigner verify` (v2 e v3 =
+`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 11, versionName
+2.2.0, permissão `REQUEST_INSTALL_PACKAGES`), `apksigner verify` (v2 e v3 =
 true).
+
+**Build 18 (2.2.0 — doações reais, TTS, faixas, backup e atualização):**
+- **Cartão nativo para doações reais:** nova opção por janela em Alertas
+  (`nativeForReal`, padrão desligado). Quando ligada, alertas reais usam o
+  `AlertCardFactory` (mesmo cartão do teste) e a WebView do widget fica
+  invisível, mas continua carregada para detectar eventos. Campos vazios são
+  omitidos.
+- **TTS:** nova classe `AlertSpeaker` com `TextToSpeech`; opção liga/desliga,
+  volume (0–100%), limite de caracteres (padrão 120, faixa 40–300) e lista de
+  palavras bloqueadas editável. Mensagem bloqueada aparece como
+  `[mensagem bloqueada]` e não é lida. Leitura sequencial, um alerta por vez.
+- **Faixas por valor:** pequena até R$ 5, média até R$ 20 e grande acima disso
+  (configuráveis), cada uma com duração, escala do cartão e som próprio. Valor
+  ilegível cai na faixa pequena. O som/ tamanho próprios são aplicados ao cartão
+  nativo; o parser aceita formatos comuns de moeda.
+- **Backup:** botões Exportar/Importar em Sistema usando o seletor de arquivos
+  do Android (`ACTION_CREATE_DOCUMENT`/`ACTION_OPEN_DOCUMENT`), sem permissão
+  extra. Importação usa validação estrita da lista de janelas; JSON inválido não
+  altera nada. Nenhuma senha/token é incluído.
+- **Atualização obrigatória:** mantém o bloqueio. Antes do prazo, mostra aviso
+  cancelável de 2 dias (constante `GRACE_DAYS`); depois, volta ao diálogo
+  bloqueante. O diálogo mostra as notas da release e o download agora exige
+  SHA-256 (release sem digest é recusada e o arquivo parcial é apagado).
+- **Gradle/testes:** wrapper do Gradle 8.9 incluído (`gradlew`, `gradlew.bat`,
+  `gradle/wrapper/`) e testes unitários para `SafeAreaManager`, leitura/validação
+  do JSON e faixas por valor. Os testes não foram executados no Termux por falta
+  de Android SDK/AGP; rodar `./gradlew test` no Android Studio.
+- O medidor de estresse (tema “stressdl”) foi removido a pedido do usuário; não
+  faz parte da 2.2.0.
+- Compilação e verificação estrutural neste ciclo; testes em aparelho das novas
+  funções (TTS, faixas, backup, cartão nativo e prazo da atualização) dependem de
+  validação manual.
 
 **Build 17 (2.1.7 — suporte a idiomas: Português, English, Español):**
 - Textos visíveis migrados de layouts XML e do código Kotlin para recursos
@@ -281,6 +313,13 @@ Portanto **não** foram validados em execução real:
 - troca de idioma pelo diálogo **Sistema → Idioma do app** (Português/English/
   Español/Seguir o sistema), recriação da tela, persistência após fechar e
   reabrir o app, e tradução da notificação/overlay/relatório de captura.
+- cartão nativo para doações reais, incluindo ocultação do widget e campos
+  ausentes;
+- TTS (voz instalada, volume, corte em 120 caracteres e filtro de palavras);
+- faixas por valor, incluindo leitura de `R$ 5,00`, `R$ 20,00` e valor ilegível;
+- backup JSON (exportar, importar, arquivo inválido e ausência de senha/token);
+- aviso de 2 dias, bloqueio após o prazo, notas da release e SHA-256 obrigatório;
+- testes unitários via `./gradlew test` (não executados no Termux).
 
 ## 3. Roteiro de validação manual (recomendado ao instalar)
 

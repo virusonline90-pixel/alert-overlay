@@ -1,12 +1,16 @@
 package gg.alertoverlay.app.ui
 
 import android.os.Bundle
+import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
@@ -19,12 +23,14 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.ChipGroup
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.slider.Slider
 import gg.alertoverlay.app.R
 import gg.alertoverlay.app.alerts.AlertCardFactory
 import gg.alertoverlay.app.alerts.AlertEvent
 import gg.alertoverlay.app.alerts.AlertScaleLayout
+import gg.alertoverlay.app.alerts.AlertSpeaker
 import gg.alertoverlay.app.overlay.OverlayCommands
 import gg.alertoverlay.app.storage.AlertAnim
 import gg.alertoverlay.app.storage.AlertSettings
@@ -80,7 +86,16 @@ class AlertSettingsFragment : Fragment() {
         val switchShowName = view.findViewById<MaterialSwitch>(R.id.switchShowName)
         val switchShowAmount = view.findViewById<MaterialSwitch>(R.id.switchShowAmount)
         val switchShowMessage = view.findViewById<MaterialSwitch>(R.id.switchShowMessage)
+        val switchNativeForReal = view.findViewById<MaterialSwitch>(R.id.switchNativeForReal)
         val switchSound = view.findViewById<MaterialSwitch>(R.id.switchSound)
+        val switchTts = view.findViewById<MaterialSwitch>(R.id.switchTts)
+        val sliderTtsVolume = view.findViewById<Slider>(R.id.sliderTtsVolume)
+        val sliderTtsMaxChars = view.findViewById<Slider>(R.id.sliderTtsMaxChars)
+        val lblTtsVolume = view.findViewById<TextView>(R.id.lblTtsVolume)
+        val lblTtsMaxChars = view.findViewById<TextView>(R.id.lblTtsMaxChars)
+        val txtBlockedWords = view.findViewById<TextView>(R.id.txtBlockedWords)
+        val btnBlockedWords = view.findViewById<MaterialButton>(R.id.btnBlockedWords)
+        val btnDonationTiers = view.findViewById<MaterialButton>(R.id.btnDonationTiers)
         val spinnerEnter = view.findViewById<Spinner>(R.id.spinnerEnter)
         val spinnerExit = view.findViewById<Spinner>(R.id.spinnerExit)
 
@@ -139,9 +154,23 @@ class AlertSettingsFragment : Fragment() {
         switchShowMessage.setOnCheckedChangeListener { _, c ->
             if (!syncing) editAlerts { it.copy(showMessage = c) }
         }
+        switchNativeForReal.setOnCheckedChangeListener { _, c ->
+            if (!syncing) editAlerts { it.copy(nativeForReal = c) }
+        }
         switchSound.setOnCheckedChangeListener { _, c ->
             if (!syncing) editAlerts { it.copy(sound = c) }
         }
+        switchTts.setOnCheckedChangeListener { _, c ->
+            if (!syncing) editAlerts { it.copy(ttsEnabled = c) }
+        }
+        sliderTtsVolume.addOnChangeListener { _, v, fromUser ->
+            if (fromUser) editAlerts { it.copy(ttsVolume = (v / 100f * 20).roundToInt() / 20f) }
+        }
+        sliderTtsMaxChars.addOnChangeListener { _, v, fromUser ->
+            if (fromUser) editAlerts { it.copy(ttsMaxChars = v.roundToInt()) }
+        }
+        btnBlockedWords.setOnClickListener { showBlockedWordsDialog(currentAlerts()) }
+        btnDonationTiers.setOnClickListener { showDonationTiersDialog(currentAlerts()) }
 
         // Cores (paletas pre-definidas)
         bindColorGroup(
@@ -220,7 +249,11 @@ class AlertSettingsFragment : Fragment() {
                         switchShowName.isChecked = a.showName
                         switchShowAmount.isChecked = a.showAmount
                         switchShowMessage.isChecked = a.showMessage
+                        switchNativeForReal.isChecked = a.nativeForReal
                         switchSound.isChecked = a.sound
+                        switchTts.isChecked = a.ttsEnabled
+                        setSlider(sliderTtsVolume, a.ttsVolume * 100f)
+                        setSlider(sliderTtsMaxChars, a.ttsMaxChars.toFloat())
                         spinnerEnter.setSelection(animEntries.indexOfFirst { it.first == a.enterAnim }.coerceAtLeast(0), false)
                         spinnerExit.setSelection(animEntries.indexOfFirst { it.first == a.exitAnim }.coerceAtLeast(0), false)
                         syncColorGroup(view.findViewById(R.id.colorTextGroup), a.textColor)
@@ -236,6 +269,14 @@ class AlertSettingsFragment : Fragment() {
                         lblAlertRadius.text = getString(R.string.alert_card_radius_fmt, a.cornerRadiusDp)
                         lblDuration.text = getString(R.string.alert_duration_fmt, "%.1f".format(a.durationMs / 1000f))
                         lblVolume.text = getString(R.string.alert_volume_fmt, (a.volume * 100).roundToInt())
+                        lblTtsVolume.text = getString(R.string.tts_volume_fmt, (a.ttsVolume * 100).roundToInt())
+                        lblTtsMaxChars.text = getString(R.string.tts_max_chars_fmt, a.ttsMaxChars)
+                        val blockedCount = AlertSpeaker.parseBlockedWords(a.ttsBlockedWords).size
+                        txtBlockedWords.text = if (blockedCount == 0) {
+                            getString(R.string.tts_blocked_words_none)
+                        } else {
+                            getString(R.string.tts_blocked_words_count, blockedCount)
+                        }
                         renderPreview(a)
                     }
                 }
@@ -278,6 +319,164 @@ class AlertSettingsFragment : Fragment() {
             group.clearCheck()
             group.check(id)
         }
+    }
+
+    private fun showBlockedWordsDialog(a: AlertSettings) {
+        val ctx = requireContext()
+        val pad = (18 * resources.displayMetrics.density).toInt()
+        val input = EditText(ctx).apply {
+            setText(AlertSpeaker.parseBlockedWords(a.ttsBlockedWords).joinToString("\n"))
+            hint = getString(R.string.tts_blocked_words_hint)
+            minLines = 5
+            gravity = android.view.Gravity.TOP or android.view.Gravity.START
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            setPadding(pad / 2, pad / 2, pad / 2, pad / 2)
+        }
+        val container = FrameLayout(ctx).apply {
+            setPadding(pad, pad / 2, pad, 0)
+            addView(input)
+        }
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.tts_blocked_words_title)
+            .setView(container)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.donation_tiers_save) { _, _ ->
+                val words = input.text.toString()
+                    .split(Regex("[,;\\n]+"))
+                    .map { it.trim() }
+                    .filter { it.isNotBlank() }
+                    .joinToString(",")
+                editAlerts { it.copy(ttsBlockedWords = words) }
+            }
+            .show()
+    }
+
+    private fun showDonationTiersDialog(a: AlertSettings) {
+        val ctx = requireContext()
+        val density = resources.displayMetrics.density
+        val pad = (18 * density).toInt()
+        val root = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad / 2, pad, 0)
+        }
+        fun label(text: String) = TextView(ctx).apply {
+            this.text = text
+            textSize = 13f
+            setTextColor(ctx.getColor(R.color.lp_on_surface_variant))
+            setPadding(0, pad / 2, 0, 0)
+        }
+        fun numberField(value: Float) = EditText(ctx).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+            setText(value.toString())
+        }
+        val smallMax = numberField(a.tiers.smallMax)
+        val mediumMax = numberField(a.tiers.mediumMax)
+        root.addView(label(getString(R.string.donation_tiers_small_max)))
+        root.addView(smallMax)
+        root.addView(label(getString(R.string.donation_tiers_medium_max)))
+        root.addView(mediumMax)
+
+        val durations = mutableListOf<Slider>()
+        val scales = mutableListOf<Slider>()
+        val sounds = mutableListOf<MaterialSwitch>()
+        fun addTier(name: String, durationMs: Int, scale: Float, sound: Boolean) {
+            root.addView(label(name))
+            val durationLabel = TextView(ctx).apply {
+                text = getString(R.string.donation_tiers_duration_fmt, durationMs / 1000f)
+                textSize = 12f
+                setTextColor(ctx.getColor(R.color.lp_on_surface_variant))
+            }
+            val duration = Slider(ctx).apply {
+                valueFrom = 1000f
+                valueTo = 20000f
+                stepSize = 500f
+                value = snapSlider(durationMs.toFloat(), 1000f, 20000f, 500f)
+            }
+            duration.addOnChangeListener { _, v, _ ->
+                durationLabel.text = getString(R.string.donation_tiers_duration_fmt, v / 1000f)
+            }
+            root.addView(durationLabel)
+            root.addView(duration)
+            val scaleLabel = TextView(ctx).apply {
+                text = getString(R.string.donation_tiers_scale_fmt, (scale * 100).roundToInt())
+                textSize = 12f
+                setTextColor(ctx.getColor(R.color.lp_on_surface_variant))
+            }
+            val scaleSlider = Slider(ctx).apply {
+                valueFrom = 50f
+                valueTo = 200f
+                stepSize = 5f
+                value = snapSlider(scale * 100f, 50f, 200f, 5f)
+            }
+            scaleSlider.addOnChangeListener { _, v, _ ->
+                scaleLabel.text = getString(R.string.donation_tiers_scale_fmt, v.roundToInt())
+            }
+            root.addView(scaleLabel)
+            root.addView(scaleSlider)
+            val soundSwitch = MaterialSwitch(ctx).apply {
+                text = getString(R.string.donation_tiers_sound)
+                isChecked = sound
+            }
+            root.addView(soundSwitch)
+            durations.add(duration)
+            scales.add(scaleSlider)
+            sounds.add(soundSwitch)
+        }
+        addTier(
+            getString(R.string.donation_tiers_small),
+            a.tiers.smallDurationMs, a.tiers.smallAlertScale, a.tiers.smallSound
+        )
+        addTier(
+            getString(R.string.donation_tiers_medium),
+            a.tiers.mediumDurationMs, a.tiers.mediumAlertScale, a.tiers.mediumSound
+        )
+        addTier(
+            getString(R.string.donation_tiers_large),
+            a.tiers.largeDurationMs, a.tiers.largeAlertScale, a.tiers.largeSound
+        )
+
+        val scroll = ScrollView(ctx).apply { addView(root) }
+        val dialog = MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.donation_tiers_title)
+            .setView(scroll)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.donation_tiers_save, null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                val small = smallMax.text.toString().replace(',', '.').toFloatOrNull()
+                val medium = mediumMax.text.toString().replace(',', '.').toFloatOrNull()
+                if (small == null || medium == null || small <= 0f || medium <= small) {
+                    toast(getString(R.string.donation_tiers_invalid))
+                    return@setOnClickListener
+                }
+                editAlerts {
+                    it.copy(
+                        tiers = it.tiers.copy(
+                            smallMax = small,
+                            mediumMax = medium,
+                            smallDurationMs = durations[0].value.roundToInt(),
+                            mediumDurationMs = durations[1].value.roundToInt(),
+                            largeDurationMs = durations[2].value.roundToInt(),
+                            smallAlertScale = (scales[0].value / 100f * 20).roundToInt() / 20f,
+                            mediumAlertScale = (scales[1].value / 100f * 20).roundToInt() / 20f,
+                            largeAlertScale = (scales[2].value / 100f * 20).roundToInt() / 20f,
+                            smallSound = sounds[0].isChecked,
+                            mediumSound = sounds[1].isChecked,
+                            largeSound = sounds[2].isChecked
+                        )
+                    )
+                }
+                toast(getString(R.string.donation_tiers_saved))
+                dialog.dismiss()
+            }
+        }
+        dialog.show()
+    }
+
+    private fun snapSlider(value: Float, from: Float, to: Float, step: Float): Float {
+        val n = ((value - from) / step).roundToInt()
+        return (from + n * step).coerceIn(from, to)
     }
 
     private fun currentAlerts(): AlertSettings {

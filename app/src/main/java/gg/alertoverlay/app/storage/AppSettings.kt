@@ -51,6 +51,24 @@ data class OverlayConfig(
     }
 }
 
+/**
+ * Faixas por valor de doacao. Os limites sao valores em reais (R$).
+ * Duracao em ms e escala do cartao nativo (10%..200%).
+ */
+data class DonationTierSettings(
+    val smallMax: Float = 5f,
+    val mediumMax: Float = 20f,
+    val smallDurationMs: Int = 4000,
+    val mediumDurationMs: Int = 6000,
+    val largeDurationMs: Int = 8000,
+    val smallAlertScale: Float = 1f,
+    val mediumAlertScale: Float = 1f,
+    val largeAlertScale: Float = 1f,
+    val smallSound: Boolean = true,
+    val mediumSound: Boolean = true,
+    val largeSound: Boolean = true
+)
+
 data class AlertSettings(
     val fontScale: Float = 1f,
     /** Escala somente do texto da mensagem (nao muda nome, valor nem a janela). */
@@ -66,6 +84,15 @@ data class AlertSettings(
     val showName: Boolean = true,
     val showAmount: Boolean = true,
     val showMessage: Boolean = true,
+    /** Quando ligado, doacoes reais usam o cartao nativo e o widget fica oculto. */
+    val nativeForReal: Boolean = false,
+    /** Leitura em voz alta (TTS) da mensagem da doacao. */
+    val ttsEnabled: Boolean = false,
+    val ttsVolume: Float = 0.8f,
+    val ttsMaxChars: Int = 120,
+    /** Palavras separadas por virgula; mensagem com uma delas nao e' lida. */
+    val ttsBlockedWords: String = "",
+    val tiers: DonationTierSettings = DonationTierSettings(),
     val durationMs: Int = 6000,
     val enterAnim: AlertAnim = AlertAnim.SLIDE_UP,
     val exitAnim: AlertAnim = AlertAnim.FADE,
@@ -240,6 +267,23 @@ object SettingsJson {
         }
     }
 
+    /**
+     * Validacao estrita para importacao de backup. Retorna null quando o
+     * documento nao e' um JSON com a lista de janelas esperada.
+     */
+    fun decodeStrict(raw: String?): AppSettings? {
+        if (raw.isNullOrBlank()) return null
+        return runCatching {
+            val o = JSONObject(raw)
+            val arr = o.optJSONArray("windows") ?: return@runCatching null
+            if (arr.length() <= 0) return@runCatching null
+            for (i in 0 until arr.length()) {
+                if (arr.optJSONObject(i) == null) return@runCatching null
+            }
+            decode(raw)
+        }.getOrNull()
+    }
+
     private fun overlayToJson(c: OverlayConfig) = JSONObject().apply {
         put("widthDp", c.widthDp)
         put("heightDp", c.heightDp)
@@ -288,6 +332,24 @@ object SettingsJson {
         put("showName", a.showName)
         put("showAmount", a.showAmount)
         put("showMessage", a.showMessage)
+        put("nativeForReal", a.nativeForReal)
+        put("ttsEnabled", a.ttsEnabled)
+        put("ttsVolume", a.ttsVolume.toDouble())
+        put("ttsMaxChars", a.ttsMaxChars)
+        put("ttsBlockedWords", a.ttsBlockedWords)
+        put("tiers", JSONObject().apply {
+            put("smallMax", a.tiers.smallMax.toDouble())
+            put("mediumMax", a.tiers.mediumMax.toDouble())
+            put("smallDurationMs", a.tiers.smallDurationMs)
+            put("mediumDurationMs", a.tiers.mediumDurationMs)
+            put("largeDurationMs", a.tiers.largeDurationMs)
+            put("smallAlertScale", a.tiers.smallAlertScale.toDouble())
+            put("mediumAlertScale", a.tiers.mediumAlertScale.toDouble())
+            put("largeAlertScale", a.tiers.largeAlertScale.toDouble())
+            put("smallSound", a.tiers.smallSound)
+            put("mediumSound", a.tiers.mediumSound)
+            put("largeSound", a.tiers.largeSound)
+        })
         put("durationMs", a.durationMs)
         put("enterAnim", a.enterAnim.name)
         put("exitAnim", a.exitAnim.name)
@@ -313,6 +375,12 @@ object SettingsJson {
             showName = o.optBoolean("showName", def.showName),
             showAmount = o.optBoolean("showAmount", def.showAmount),
             showMessage = o.optBoolean("showMessage", def.showMessage),
+            nativeForReal = o.optBoolean("nativeForReal", def.nativeForReal),
+            ttsEnabled = o.optBoolean("ttsEnabled", def.ttsEnabled),
+            ttsVolume = o.optFloat("ttsVolume", def.ttsVolume),
+            ttsMaxChars = o.optInt("ttsMaxChars", def.ttsMaxChars),
+            ttsBlockedWords = o.optString("ttsBlockedWords", def.ttsBlockedWords),
+            tiers = donationTiersFromJson(o.optJSONObject("tiers"), def.tiers),
             durationMs = o.optInt("durationMs", def.durationMs),
             enterAnim = runCatching {
                 AlertAnim.valueOf(o.optString("enterAnim", def.enterAnim.name))
@@ -324,6 +392,23 @@ object SettingsJson {
             volume = o.optFloat("volume", def.volume),
             queueLimit = o.optInt("queueLimit", def.queueLimit),
             historyLimit = o.optInt("historyLimit", def.historyLimit)
+        )
+    }
+
+    private fun donationTiersFromJson(o: JSONObject?, def: DonationTierSettings): DonationTierSettings {
+        if (o == null) return def
+        return def.copy(
+            smallMax = o.optFloat("smallMax", def.smallMax),
+            mediumMax = o.optFloat("mediumMax", def.mediumMax),
+            smallDurationMs = o.optInt("smallDurationMs", def.smallDurationMs),
+            mediumDurationMs = o.optInt("mediumDurationMs", def.mediumDurationMs),
+            largeDurationMs = o.optInt("largeDurationMs", def.largeDurationMs),
+            smallAlertScale = o.optFloat("smallAlertScale", def.smallAlertScale),
+            mediumAlertScale = o.optFloat("mediumAlertScale", def.mediumAlertScale),
+            largeAlertScale = o.optFloat("largeAlertScale", def.largeAlertScale),
+            smallSound = o.optBoolean("smallSound", def.smallSound),
+            mediumSound = o.optBoolean("mediumSound", def.mediumSound),
+            largeSound = o.optBoolean("largeSound", def.largeSound)
         )
     }
 

@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -28,6 +29,7 @@ import java.io.File
 class MainActivity : AppCompatActivity() {
 
     private var updateDialog: AlertDialog? = null
+    private var updateWarningDialog: AlertDialog? = null
     private var updateMessage: TextView? = null
     private var updateProgress: ProgressBar? = null
     private var updateButton: Button? = null
@@ -74,7 +76,7 @@ class MainActivity : AppCompatActivity() {
             }
             return
         }
-        if (updateDialog?.isShowing == true || checkingUpdate) return
+        if (updateDialog?.isShowing == true || updateWarningDialog?.isShowing == true || checkingUpdate) return
         val now = SystemClock.elapsedRealtime()
         if (lastCheckAt == 0L || now - lastCheckAt >= CHECK_INTERVAL_MS) {
             checkForUpdate()
@@ -85,6 +87,8 @@ class MainActivity : AppCompatActivity() {
         downloadJob?.cancel()
         updateDialog?.dismiss()
         updateDialog = null
+        updateWarningDialog?.dismiss()
+        updateWarningDialog = null
         super.onDestroy()
     }
 
@@ -98,12 +102,48 @@ class MainActivity : AppCompatActivity() {
                     packageManager.getPackageInfo(packageName, 0).versionName
                 }.getOrNull()
                 if (info != null && UpdateManager.isNewer(info.version, current)) {
-                    showForceUpdateDialog(info)
+                    handleAvailableUpdate(info)
                 }
             } finally {
                 checkingUpdate = false
             }
         }
+    }
+
+    private fun handleAvailableUpdate(info: UpdateManager.UpdateInfo) {
+        val prefs = getSharedPreferences("update_grace", MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        val savedVersion = prefs.getString("version", null)
+        val firstSeen = if (savedVersion == info.version) {
+            prefs.getLong("first_seen", 0L).takeIf { it > 0L } ?: now.also { saveGraceStart(prefs, info.version, it) }
+        } else {
+            saveGraceStart(prefs, info.version, now)
+            now
+        }
+        val elapsed = now - firstSeen
+        if (elapsed >= GRACE_MS) {
+            showForceUpdateDialog(info)
+        } else {
+            val days = ((GRACE_MS - elapsed + DAY_MS - 1L) / DAY_MS).toInt().coerceAtLeast(1)
+            showUpdateWarning(info, days)
+        }
+    }
+
+    private fun saveGraceStart(prefs: android.content.SharedPreferences, version: String, at: Long) {
+        prefs.edit().putString("version", version).putLong("first_seen", at).apply()
+    }
+
+    private fun showUpdateWarning(info: UpdateManager.UpdateInfo, days: Int) {
+        if (updateWarningDialog?.isShowing == true || updateDialog?.isShowing == true) return
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.update_available_title)
+            .setMessage(getString(R.string.update_available_msg, info.version, days))
+            .setPositiveButton(R.string.update_now) { _, _ -> showForceUpdateDialog(info) }
+            .setNegativeButton(R.string.update_later, null)
+            .create()
+        dialog.setOnDismissListener { updateWarningDialog = null }
+        updateWarningDialog = dialog
+        dialog.show()
     }
 
     private fun showForceUpdateDialog(info: UpdateManager.UpdateInfo) {
@@ -129,6 +169,29 @@ class MainActivity : AppCompatActivity() {
             visibility = View.GONE
         }
         layout.addView(message)
+        if (info.body.isNotBlank()) {
+            val notesTitle = TextView(this).apply {
+                text = getString(R.string.update_notes_title)
+                textSize = 13f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setTextColor(getColor(R.color.lp_on_surface_variant))
+                setPadding(0, (12 * density).toInt(), 0, (4 * density).toInt())
+            }
+            val notes = TextView(this).apply {
+                text = info.body.take(6000)
+                textSize = 12f
+                setTextColor(getColor(R.color.lp_on_surface_variant))
+            }
+            val notesScroll = ScrollView(this).apply {
+                addView(notes)
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    (160 * density).toInt()
+                )
+            }
+            layout.addView(notesTitle)
+            layout.addView(notesScroll)
+        }
         layout.addView(
             progress,
             LinearLayout.LayoutParams(
@@ -237,5 +300,9 @@ class MainActivity : AppCompatActivity() {
 
     private companion object {
         const val CHECK_INTERVAL_MS = 60L * 60L * 1000L
+        /** Prazo de aviso antes de bloquear. Ajuste aqui (2 dias por padrao). */
+        const val GRACE_DAYS = 2L
+        const val DAY_MS = 24L * 60L * 60L * 1000L
+        const val GRACE_MS = GRACE_DAYS * DAY_MS
     }
 }

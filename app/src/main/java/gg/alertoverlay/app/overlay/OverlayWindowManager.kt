@@ -126,6 +126,7 @@ class OverlayWindowManager(
         this.alertStyle = alertStyle
         webView?.setMessageScale(alertStyle.messageScale)
         webView?.setAlertScale(alertStyle.alertScale)
+        applyNativeVisibility()
         if ((profileChanged || urlChanged) && attached) {
             gamingReveal = false
         }
@@ -170,6 +171,7 @@ class OverlayWindowManager(
         webView?.setMessageScale(alertStyle.messageScale)
         webView?.setAlertScale(alertStyle.alertScale)
         webView?.loadWidget(url)
+        applyNativeVisibility()
         render()
     }
 
@@ -772,11 +774,28 @@ class OverlayWindowManager(
     private fun showIdleHint() {
         val hint = idleHint ?: return
         if (!config.visible) return
+        if (alertStyle.nativeForReal) {
+            hint.visibility = View.GONE
+            return
+        }
         if (gamingProfile && gamingSettings.showOnlyOnAlert && !gamingReveal) return
         hint.text = context.locString(R.string.overlay_connected_waiting)
         hint.visibility = View.VISIBLE
         uiHandler.removeCallbacks(hideHintRunnable)
         uiHandler.postDelayed(hideHintRunnable, 8_000L)
+    }
+
+    /**
+     * No modo "alerta nativo para doacoes reais" a WebView fica INVISIBLE
+     * (mas continua carregada, executando o DOM observer e detectando eventos).
+     * Assim o widget nao desenha o proprio cartao por tras do cartao nativo.
+     */
+    private fun applyNativeVisibility() {
+        webView?.visibility = if (alertStyle.nativeForReal) View.INVISIBLE else View.VISIBLE
+        if (alertStyle.nativeForReal) {
+            idleHint?.visibility = View.GONE
+            uiHandler.removeCallbacks(hideHintRunnable)
+        }
     }
     override fun onWidgetReady(url: String) = host.onWidgetReady(url)
     override fun onWidgetError(message: String) = host.onWidgetError(message)

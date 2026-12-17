@@ -116,20 +116,43 @@ app da Twitch, e não bugs que possam ser corrigidos dentro deste projeto.
 - Conteúdo protegido (`FLAG_SECURE`/DRM) não é capturado; o overlay em si não usa
   `FLAG_SECURE`, mas o jogo poderia usar.
 
+## 4.1. Limitações das funções de doação
+
+- **Cartão nativo para doações reais:** a WebView do widget fica visualmente
+  oculta, mas continua carregada e sujeita às mesmas limitações de detecção por
+  DOM. O áudio do próprio widget pode continuar tocando; o app não consegue
+  silenciar o player interno do site. A opção é por janela e vem desligada.
+- **TTS:** depende de um mecanismo de voz instalado no Android e do idioma
+  configurado; a leitura usa a mensagem já sanitizada e limitada. O filtro de
+  palavras é uma comparação simples de texto (sem inteligência semântica) e a
+  mensagem bloqueada aparece como texto fixo no cartão, sem ser lida.
+- **Faixas por valor:** o valor chega como texto do widget; a conversão aceita os
+  formatos mais comuns (`R$ 10,00`, `US$ 1,234.56`), mas formatos ambíguos podem
+  cair na faixa pequena. O tamanho e o som próprios são aplicados ao cartão
+  nativo; se o modo nativo estiver desligado, o visual/áudio continuam sendo os
+  do widget.
+- **Backup:** a importação valida a estrutura e a lista de janelas, mas não é um
+  validador semântico completo; URLs inválidas são descartadas. Nenhuma senha ou
+  token é exportado (o JSON contém apenas as configurações conhecidas).
+- **Atualização obrigatória:** o prazo de aviso usa o relógio do aparelho. Se a
+  release não informar SHA-256, o download é recusado por segurança. Depois do
+  prazo, o diálogo bloqueante continua obrigatório.
+
 ## 5. Compilação e ambiente
 
 - O APK entregue foi compilado com o pipeline manual (`scripts/build-apk.sh`) em
   Termux, pois o ambiente não tinha Android SDK x86_64/Gradle funcional. O wrapper
-  do Gradle (`./gradlew`) **não** pôde ser gerado nesse ambiente; use o Android
-  Studio (ou um `gradle wrapper` em uma instalação padrão) para gerar o wrapper e
-  compilar via AGP. O projeto Gradle está configurado (AGP 8.7.3, Kotlin 2.0.21,
-  compileSdk 35, target 34), mas o caminho `./gradlew assembleDebug` não foi
-  executado aqui.
+  do Gradle 8.9 já está incluído no repositório (`gradlew`, `gradlew.bat` e
+  `gradle/wrapper/`), mas o caminho `./gradlew assembleDebug` **não** foi
+  executado aqui por falta do Android SDK/AGP no Termux. O projeto Gradle está
+  configurado (AGP 8.7.3, Kotlin 2.0.21, compileSdk 35, target 34).
 - O `d8` do Termux emitiu avisos sobre metadados Kotlin 2.5 do `kotlin-stdlib`
   empacotado (versão do compilador local maior que a suportada pelo d8); são
   avisos de reescrita de metadados, sem impacto no bytecode executável, mas não
   foram validados em aparelho.
 - Nenhum teste instrumental, de UI ou em aparelho real foi executado neste
   ambiente (sem adb/root). Veja `RELATORIO_TESTES.md`. Em particular, a troca de
-  idioma em aparelho (recriação da Activity, persistência após fechar/reabrir o
-  app, notificação do serviço e textos do overlay) depende de validação manual.
+  idioma, as novas funções de doação (cartão nativo, TTS, faixas e backup), a
+  atualização com prazo de aviso e a notificação do serviço dependem de validação
+  manual. Os testes unitários foram adicionados, mas não executados no Termux por
+  falta do Android SDK/AGP; rode `./gradlew test` no Android Studio.

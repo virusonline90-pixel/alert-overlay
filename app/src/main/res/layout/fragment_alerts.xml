@@ -365,6 +365,21 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/alert_show_message" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchNativeForReal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/alert_native_for_real" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnDonationTiers"
+                    style="@style/Widget.LivePix.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/donation_tiers_edit" />
+
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -458,6 +473,85 @@
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
+        style="@style/Widget.LivePix.Card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView
+                style="@style/TextAppearance.LivePix.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/tts_section_title" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/switchTts"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/tts_enable" />
+
+            <TextView
+                android:id="@+id/lblTtsVolume"
+                style="@style/TextAppearance.LivePix.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/tts_volume_label" />
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/sliderTtsVolume"
+                style="@style/Widget.LivePix.Slider"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:stepSize="5"
+                android:value="80"
+                android:valueFrom="0"
+                android:valueTo="100" />
+
+            <TextView
+                android:id="@+id/lblTtsMaxChars"
+                style="@style/TextAppearance.LivePix.Label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/tts_max_chars_label" />
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/sliderTtsMaxChars"
+                style="@style/Widget.LivePix.Slider"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:stepSize="10"
+                android:value="120"
+                android:valueFrom="40"
+                android:valueTo="300" />
+
+            <TextView
+                android:id="@+id/txtBlockedWords"
+                style="@style/TextAppearance.LivePix.Label"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/tts_blocked_words_none" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBlockedWords"
+                style="@style/Widget.LivePix.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/tts_blocked_words_edit" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.card.MaterialCardView
             style="@style/Widget.LivePix.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

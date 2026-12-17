@@ -6,6 +6,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Bundle
@@ -29,6 +30,7 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import gg.alertoverlay.app.R
 import gg.alertoverlay.app.capture.CaptureDiagnosticService
 import gg.alertoverlay.app.capture.CaptureReport
+import gg.alertoverlay.app.storage.SettingsJson
 import gg.alertoverlay.app.util.Permissions
 import kotlinx.coroutines.launch
 
@@ -48,6 +50,14 @@ class SystemFragment : Fragment() {
     private val batterySettingsLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { refreshPermissions() }
+
+    private val exportSettingsLauncher = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri -> if (uri != null) exportSettings(uri) }
+
+    private val importSettingsLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri -> if (uri != null) importSettings(uri) }
 
     private val captureConsentLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -126,6 +136,13 @@ class SystemFragment : Fragment() {
         }
         updateLanguageButton()
 
+        view.findViewById<MaterialButton>(R.id.btnExportSettings).setOnClickListener {
+            exportSettingsLauncher.launch("alert-overlay-settings.json")
+        }
+        view.findViewById<MaterialButton>(R.id.btnImportSettings).setOnClickListener {
+            importSettingsLauncher.launch(arrayOf("application/json", "text/plain"))
+        }
+
         val btnCapture = view.findViewById<MaterialButton>(R.id.btnCaptureTest)
         val txtResult = view.findViewById<TextView>(R.id.txtCaptureResult)
         val txtDetail = view.findViewById<TextView>(R.id.txtCaptureDetail)
@@ -196,6 +213,37 @@ class SystemFragment : Fragment() {
                     }
                 }
             }
+        }
+    }
+
+    private fun exportSettings(uri: Uri) {
+        runCatching {
+            val json = SettingsJson.encode(vm.settings.value)
+            requireContext().contentResolver.openOutputStream(uri)?.use {
+                it.write(json.toByteArray(Charsets.UTF_8))
+            } ?: error("sem stream")
+        }.onSuccess {
+            toast(getString(R.string.toast_export_ok))
+        }.onFailure {
+            toast(getString(R.string.toast_export_failed))
+        }
+    }
+
+    private fun importSettings(uri: Uri) {
+        val raw = runCatching {
+            requireContext().contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+        }.getOrNull()
+        val parsed = SettingsJson.decodeStrict(raw)
+        if (parsed == null) {
+            toast(getString(R.string.toast_import_invalid))
+            return
+        }
+        runCatching {
+            vm.replaceSettings(parsed)
+        }.onSuccess {
+            toast(getString(R.string.toast_import_ok))
+        }.onFailure {
+            toast(getString(R.string.toast_import_failed))
         }
     }
 

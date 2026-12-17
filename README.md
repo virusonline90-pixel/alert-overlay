@@ -10,13 +10,21 @@ padrão embutida. Inclui
 **Modo Jogo** genérico (compatível com qualquer jogo, sem exclusividade de
 título) e **diagnóstico de captura** via `MediaProjection`.
 
-- **Pacote:** `gg.alertoverlay.app` (versão 2.1.7 / versionCode 10; pacote novo, instale
+### Novidades da versão 2.2.0
+- **Cartão nativo para doações reais** (opcional, por janela): usa o mesmo cartão de teste no lugar do visual do widget; a WebView continua carregada para detectar doações.
+- **Leitura em voz (TTS)** da mensagem, com volume, limite de caracteres e lista de palavras bloqueadas.
+- **Faixas por valor** (pequena/média/grande) com duração, tamanho do alerta e som próprios; valor ilegível usa a faixa pequena.
+- **Importar/exportar configurações** em JSON, com validação antes de aplicar e sem senhas/tokens.
+- **Atualização obrigatória** com aviso de 2 dias antes do bloqueio, notas da release no diálogo e verificação SHA-256 obrigatória.
+- **Wrapper do Gradle 8.9** incluído no projeto para compilar com `./gradlew assembleDebug`.
+
+- **Pacote:** `gg.alertoverlay.app` (versão 2.2.0 / versionCode 11; pacote novo, instale
   como app novo — não atualiza por cima do antigo `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL:** definida pelo usuário em cada janela (aba **Janelas**); o app não traz URL padrão embutida
 - **Baixar o APK pronto (não precisa compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `007c7d63c2c9292751f6eb426395cd88f442b33cd1ee1552ba2e2358bf7eebf0`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `9a881db3d29cd72dba19f514f5189e8a5fbd29a98e220db3bd42de0039bfcfed`)
 
 > Leia também [`LIMITACOES.md`](LIMITACOES.md) e [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md).
 > Em resumo: o APK foi compilado e verificado estruturalmente neste ambiente, mas
@@ -232,6 +240,8 @@ app/src/main/res/values*/       strings.xml em pt (padrão), en e es; locales_co
 ---
 
 ## 3. Como compilar
+
+> O wrapper do Gradle 8.9 já está incluído (`gradlew`, `gradlew.bat` e `gradle/wrapper/`).
 
 ### Opção A — Android Studio (recomendado)
 1. Abra a pasta `LivePixOverlay` no Android Studio (Ladybug/2024.2+; AGP 8.7.3,

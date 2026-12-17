@@ -3,6 +3,7 @@ package gg.alertoverlay.app.alerts
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.SoundPool
+import gg.alertoverlay.app.R
 
 /**
  * Som curto usado apenas nos alertas de TESTE/pre-visualizacao nativos.
@@ -22,17 +23,33 @@ class AlertSound(context: Context) {
         .build()
 
     private var sampleId: Int = 0
+    private var mediumId: Int = 0
+    private var largeId: Int = 0
 
     init {
-        sampleId = runCatching {
-            pool.load(context.applicationContext, gg.alertoverlay.app.R.raw.alert_preview, 1)
-        }.getOrDefault(0)
+        val app = context.applicationContext
+        sampleId = runCatching { pool.load(app, R.raw.alert_preview, 1) }.getOrDefault(0)
+        mediumId = runCatching { pool.load(app, R.raw.alert_medium, 1) }.getOrDefault(0)
+        largeId = runCatching { pool.load(app, R.raw.alert_large, 1) }.getOrDefault(0)
     }
 
     fun play(volume: Float) {
-        if (sampleId == 0) return
+        playSample(sampleId, volume)
+    }
+
+    fun playDonation(tier: DonationTier, volume: Float) {
+        val id = when (tier) {
+            DonationTier.SMALL -> sampleId
+            DonationTier.MEDIUM -> mediumId
+            DonationTier.LARGE -> largeId
+        }
+        playSample(id, volume)
+    }
+
+    private fun playSample(id: Int, volume: Float) {
+        if (id == 0) return
         val v = volume.coerceIn(0f, 1f)
-        runCatching { pool.play(sampleId, v, v, 1, 0, 1f) }
+        runCatching { pool.play(id, v, v, 1, 0, 1f) }
     }
 
     fun release() {

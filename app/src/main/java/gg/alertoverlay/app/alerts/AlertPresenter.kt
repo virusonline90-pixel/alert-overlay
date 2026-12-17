@@ -28,6 +28,7 @@ interface AlertHost {
 class AlertPresenter(
     private val scope: CoroutineScope,
     private val sound: AlertSound,
+    private val speaker: AlertSpeaker,
     private val hostProvider: (String?) -> AlertHost?,
     private val styleProvider: (String?) -> AlertSettings,
     private val durationProvider: (String?) -> Int,
@@ -71,27 +72,46 @@ class AlertPresenter(
         val host = hostProvider(event.windowId) ?: return
         val style = styleProvider(event.windowId)
         val reduce = reduceMotionProvider()
-        // Alertas REAIS ja sao desenhados pelo proprio widget do LivePix dentro
-        // da WebView. Criar um cartao nativo por cima duplicaria o alerta na
-        // tela. Para eles, o app apenas revela a janela no Modo Jogo, mantem
-        // a duracao e registra no historico/fila. Som e estilo tambem sao do
-        // widget nesse caso.
         val isTest = event.source == AlertEvent.Source.TEST
-        val view = if (isTest) host.createAlertView(event, style) else null
+        val donation = if (isTest) null else DonationTierResolver.resolve(event.amount, style.tiers)
+        val effectiveStyle = if (donation != null) {
+            style.copy(
+                durationMs = DonationTierResolver.durationMs(donation.tier, style.tiers),
+                alertScale = DonationTierResolver.alertScale(donation.tier, style.tiers)
+            )
+        } else {
+            style
+        }
+        // Alertas de teste sempre usam o cartao nativo. Alertas REAIS usam o
+        // cartao nativo apenas quando o usuario ativa "Alerta nativo para
+        // doacoes reais"; nesse modo a WebView do widget fica oculta pelo
+        // OverlayWindowManager, mas continua carregada para detectar eventos.
+        val useNativeCard = isTest || style.nativeForReal
+        val view = if (useNativeCard) host.createAlertView(event, effectiveStyle) else null
         host.revealForAlert()
         if (view != null) {
             host.addAlertView(view)
             if (reduce) {
                 view.alpha = 1f
             } else {
-                animateIn(view, style.enterAnim)
+                animateIn(view, effectiveStyle.enterAnim)
             }
-            if (style.sound) {
+            if (isTest && style.sound) {
                 sound.play(style.volume)
+            } else if (donation != null && style.nativeForReal &&
+                DonationTierResolver.soundEnabled(donation.tier, style.tiers)
+            ) {
+                sound.playDonation(donation.tier, style.volume)
             }
         }
+        if (style.ttsEnabled) {
+            speaker.speak(event.message, style.ttsVolume, style.ttsMaxChars, style.ttsBlockedWords)
+        }
 
-        delay(durationProvider(event.windowId).coerceIn(800, 60_000).toLong())
+        val duration = donation?.let {
+            DonationTierResolver.durationMs(it.tier, style.tiers)
+        } ?: durationProvider(event.windowId)
+        delay(duration.coerceIn(800, 60_000).toLong())
 
         if (view != null) {
             if (reduce) {
@@ -110,6 +130,7 @@ class AlertPresenter(
         job?.cancel()
         job = null
         busy = false
+        speaker.stop()
     }
 
     private fun animateIn(view: View, anim: AlertAnim) {

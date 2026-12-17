@@ -17,9 +17,10 @@ import kotlin.math.roundToInt
 /**
  * Renderiza um cartao de alerta NATIVO do app.
  *
- * Usado apenas para o botao "Testar alerta" e a pre-visualizacao das
- * configuracoes de estilo. Alertas reais chegam desenhados pelo widget oficial
- * do LivePix dentro da WebView; o app nao consegue reestilizar o conteudo
+ * Usado no botao "Testar alerta", na pre-visualizacao das configuracoes de
+ * estilo e, opcionalmente, em doacoes reais quando o modo "Alerta nativo para
+ * doacoes reais" esta ligado. Sem esse modo, alertas reais chegam desenhados
+ * pelo widget oficial dentro da WebView e o app nao reestiliza o conteudo
  * interno do widget.
  */
 object AlertCardFactory {
@@ -66,11 +67,17 @@ object AlertCardFactory {
                     .withTopMargin(context, style, card, s)
             )
         }
-        if (style.showMessage && event.message.isNotBlank()) {
+        val blocked = AlertSpeaker.isBlocked(event.message, style.ttsBlockedWords)
+        val message = if (blocked && event.message.isNotBlank()) {
+            context.locString(R.string.alert_message_blocked)
+        } else {
+            event.message
+        }
+        if (style.showMessage && message.isNotBlank()) {
             card.addView(
                 label(
                     context,
-                    event.message,
+                    message,
                     style.textColor,
                     13f * style.fontScale * style.messageScale.coerceIn(0.1f, 2f) * s,
                     bold = false
