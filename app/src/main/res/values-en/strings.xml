@@ -93,7 +93,7 @@
     <string name="system_twitch_desc">The official Twitch app controls its own screen capture; this app cannot check from inside whether it includes SYSTEM_ALERT_WINDOW windows. Validation guide: (a) run the system capture test above; (b) if it captures the overlay, start a private test stream in the Twitch app with the overlay visible and check on another device whether the alert appears; (c) trigger \'Test alert\'. If the overlay does not appear in the stream, Twitch is not capturing the floating window — in that case use an external capture source (e.g. OBS Studio with Android screen capture, or OBS camera mode streaming to Twitch). This app does not implement streaming itself.</string>
     <string name="system_perf_title">Resource saving</string>
     <string name="system_perf_desc">The overlay is one WebView per window loading the configured URL. To reduce resource usage: use fewer windows, enable Game Mode with \'Show overlay only during alerts\' and \'Reduce animations\', disable the overlay when not streaming and avoid very large widths. The overlay does not request location, camera, microphone, contacts or accessibility.</string>
-    <string name="system_app_version">Alert Overlay 2.2.2</string>
+    <string name="system_app_version">Alert Overlay 2.2.3</string>
     <string name="system_url_note">Each window loads the http/https URL you set in the Windows tab. There is no built-in default URL.</string>
     <string name="window_title">Floating windows</string>
     <string name="window_intro">Each window has its own URL, size, position and alert style. Up to 3 simultaneous windows. Below are the settings for the selected window.</string>
@@ -113,6 +113,7 @@
     <string name="window_lock">Lock position (prevents drag/resize)</string>
     <string name="window_show_controls">Show controls in window</string>
     <string name="window_keep_visible_game">Keep visible in Game Mode (e.g. QR code)</string>
+    <string name="window_keep_visible_game_desc">Images (PNG, JPG, GIF, WebP, SVG) and QR generator links are detected and enabled automatically. You can turn this option off at any time.</string>
     <string name="window_position_title">Position</string>
     <string name="window_position_desc">Coordinates in pixels from the top-left corner. Leave blank to use the default position (top-right corner). Drag the window by its top bar to reposition.</string>
     <string name="window_apply_coords">Apply coordinates</string>

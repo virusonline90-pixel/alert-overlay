@@ -11,6 +11,7 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 `MediaProjection`.
 
 ### Novedades de la versión 2.2.0
+- **2.2.3:** las ventanas de imagen y código QR se detectan automáticamente por la URL y ya entran en Modo Juego con “Mantener visible” activo. La opción sigue siendo editable en la pestaña Ventanas.
 - **Corrección 2.2.2:** las ventanas de contenido estático (p. ej. un código QR de donación) pueden permanecer visibles en Modo Juego aunque “Mostrar overlay solo durante alertas” esté activo. Active “Mantener visible en Modo Juego” en la pestaña Ventanas.
 - **Corrección 2.2.1:** en Modo Juego la alerta ya no se acorta; prevalece la duración configurada y la duración del juego actúa como mínimo.
 - **Alerta nativa para donaciones reales** (opcional, por ventana): usa la misma tarjeta que la prueba en lugar del visual del widget; el WebView sigue cargado para detectar donaciones.
@@ -20,7 +21,7 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 - **Actualización obligatoria** con aviso de 2 días antes del bloqueo, notas de la release en el diálogo y verificación SHA-256 obligatoria.
 - **Wrapper de Gradle 8.9** incluido en el proyecto para compilar con `./gradlew assembleDebug`.
 
-- **Paquete:** `gg.alertoverlay.app` (versión 2.2.2 / versionCode 13; paquete
+- **Paquete:** `gg.alertoverlay.app` (versión 2.2.3 / versionCode 14; paquete
   nuevo, instálalo como app nueva — no actualiza sobre el antiguo
   `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
@@ -28,7 +29,7 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
   trae ninguna URL predeterminada
 - **Descargar el APK listo (no hace falta compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `20710fd884ecd90d8afc873f9cd8db0d9af7fe7a8a2c1629438dc17309860f22`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `7db994d78b2b2edb4b9e23acbf5d06a308a6030c9b42a2b6791c0a4ce1dd49d3`)
 
 > Lee también [`LIMITACOES.md`](LIMITACOES.md) y
 > [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md) (por ahora en portugués). En

@@ -19,6 +19,7 @@ import com.google.android.material.slider.Slider
 import com.google.android.material.textfield.TextInputEditText
 import gg.alertoverlay.app.R
 import gg.alertoverlay.app.util.displayName
+import gg.alertoverlay.app.util.isLikelyStaticImage
 import gg.alertoverlay.app.storage.AppSettings
 import gg.alertoverlay.app.storage.MAX_WINDOWS
 import gg.alertoverlay.app.storage.OverlayConfig
@@ -130,7 +131,17 @@ class WindowSettingsFragment : Fragment() {
                 toast(getString(R.string.toast_invalid_url))
                 return@setOnClickListener
             }
-            vm.updateWindow(id) { it.copy(url = url) }
+            vm.updateWindow(id) { w ->
+                // Imagem/QR code e' conteudo estatico: ativa sozinho o "manter
+                // visivel no Modo Jogo". Se a janela anterior nao era imagem e
+                // o usuario tinha ligado a opcao manualmente, preserva.
+                val auto = isLikelyStaticImage(url)
+                val manual = w.config.keepVisibleInGame && !isLikelyStaticImage(w.url)
+                w.copy(
+                    url = url,
+                    config = w.config.copy(keepVisibleInGame = auto || manual)
+                )
+            }
             editUrl.clearFocus()
             toast(getString(R.string.toast_url_applied))
         }

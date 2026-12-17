@@ -24,13 +24,24 @@ dependências).
 | Inspeção do conteúdo | `unzip -l` | OK — `AndroidManifest.xml`, `resources.arsc`, `classes.dex`, `assets/dom_observer.js`, `res/raw/alert_preview.wav`, layouts/drawables presentes |
 | Verificação de recursos referenciados | build falha se algum `@layout/@id/@string/@drawable` não existir | OK (link concluído) |
 
-APK final (build 20, versão 2.2.2): `AlertOverlay-debug.apk`, 7330451 bytes,
+APK final (build 21, versão 2.2.3): `AlertOverlay-debug.apk`, 7330451 bytes,
 SHA-256
-`20710fd884ecd90d8afc873f9cd8db0d9af7fe7a8a2c1629438dc17309860f22`
+`7db994d78b2b2edb4b9e23acbf5d06a308a6030c9b42a2b6791c0a4ce1dd49d3`
 (cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
-`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 13, versionName
-2.2.2, permissão `REQUEST_INSTALL_PACKAGES`), `apksigner verify` (v2 e v3 =
+`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 14, versionName
+2.2.3, permissão `REQUEST_INSTALL_PACKAGES`), `apksigner verify` (v2 e v3 =
 true).
+
+**Build 21 (2.2.3 — imagens/QR code automáticos no Modo Jogo):**
+- URLs de imagem (PNG, JPG, GIF, WebP, SVG etc.), hosts de imagem e geradores
+  de QR code são reconhecidos localmente, sem rede.
+- Ao aplicar uma dessas URLs, o app liga sozinho “Manter visível no Modo Jogo”;
+  a migração de configurações faz o mesmo para janelas já existentes.
+- A opção continua manual: o usuário pode desligá-la a qualquer momento.
+- O teste unitário `StaticContentTest` cobre extensões, geradores de QR,
+  formatos na query e páginas comuns.
+- Compilação estrutural; validação em aparelho (imagem/QR visível no Modo Jogo
+  logo após atualizar) depende de teste manual.
 
 **Build 20 (2.2.2 — janela estática no Modo Jogo):**
 - Janelas com conteúdo estático (ex.: QR code de doação) não recebem alertas;

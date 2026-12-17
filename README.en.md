@@ -11,6 +11,7 @@ title-specific exclusivity) and a **capture diagnostic** based on
 `MediaProjection`.
 
 ### What is new in 2.2.0
+- **2.2.3:** image and QR code windows are detected automatically from the URL and start with “Keep visible” enabled in Game Mode. The option remains editable in the Windows tab.
 - **2.2.2 fix:** static content windows (e.g. a donation QR code) can stay visible in Game Mode even with “Show overlay only during alerts” on. Enable “Keep visible in Game Mode” in the Windows tab.
 - **2.2.1 fix:** in Game Mode the alert is no longer shortened; the configured duration prevails and the in-game duration acts as a floor.
 - **Native card for real donations** (optional, per window): uses the same card as the test instead of the widget visual; the WebView stays loaded to detect donations.
@@ -20,13 +21,13 @@ title-specific exclusivity) and a **capture diagnostic** based on
 - **Mandatory update** with a 2-day warning before blocking, release notes in the dialog and mandatory SHA-256 verification.
 - **Gradle 8.9 wrapper** included in the project, so `./gradlew assembleDebug` works.
 
-- **Package:** `gg.alertoverlay.app` (version 2.2.2 / versionCode 13; new package,
+- **Package:** `gg.alertoverlay.app` (version 2.2.3 / versionCode 14; new package,
   install it as a new app — it does not update over the old `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL:** set by the user for each window (**Windows** tab); the app ships with no default URL
 - **Download the ready-made APK (no build required):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (local build: `AlertOverlay-debug.apk`; SHA-256 `20710fd884ecd90d8afc873f9cd8db0d9af7fe7a8a2c1629438dc17309860f22`)
+  (local build: `AlertOverlay-debug.apk`; SHA-256 `7db994d78b2b2edb4b9e23acbf5d06a308a6030c9b42a2b6791c0a4ce1dd49d3`)
 
 > Also read [`LIMITACOES.md`](LIMITACOES.md) and [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md)
 > (currently in Portuguese). In short: the APK was compiled and structurally
