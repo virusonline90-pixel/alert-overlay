@@ -124,19 +124,26 @@ data class ForbiddenArea(
 }
 
 /**
- * Modo Jogo (global): funciona com qualquer jogo, sem depender de um titulo
- * especifico. Quando ativo, todas as janelas usam posicionamento por canto
- * seguro, modo passivo opcional, reducao de animacoes e duracao propria.
+ * Opcoes do Modo Jogo (global), todas independentes. Funciona com qualquer
+ * jogo, sem depender de um titulo especifico. Ativar uma opcao nao ativa as
+ * outras; o usuario combina apenas o que quiser.
  */
 data class GamingSettings(
-    val enabled: Boolean = false,
-    val showOnlyOnAlert: Boolean = true,
+    val safePlacement: Boolean = false,
+    val showOnlyOnAlert: Boolean = false,
     val corner: GamingCorner = GamingCorner.TOP_END,
     val alertDurationMs: Int = 5000,
-    val reduceMotion: Boolean = true,
-    val passive: Boolean = true,
+    val minDurationEnabled: Boolean = false,
+    val reduceMotion: Boolean = false,
+    val passive: Boolean = false,
+    val hideControls: Boolean = false,
     val forbidden: List<ForbiddenArea> = defaultForbidden()
 ) {
+    /** True quando pelo menos uma opcao do Modo Jogo esta ativa. */
+    val anyActive: Boolean
+        get() = safePlacement || showOnlyOnAlert || minDurationEnabled ||
+            reduceMotion || passive || hideControls
+
     companion object {
         // Regioes genricas de layout de controles em tela de jogo (paisagem).
         // O usuario pode ativar/desativar cada area na aba Modo Jogo.
@@ -182,7 +189,7 @@ fun normalizeUrl(raw: String): String? {
 /** Serializacao manual em JSON (org.json, sem dependencias externas). */
 object SettingsJson {
 
-    private const val CURRENT_VERSION = 5
+    private const val CURRENT_VERSION = 7
 
     fun encode(s: AppSettings): String = JSONObject().apply {
         put("version", CURRENT_VERSION)
@@ -208,7 +215,7 @@ object SettingsJson {
         return try {
             val o = JSONObject(raw)
             val version = o.optInt("version", 1)
-            val gamingSettings = gamingModeFromJson(o.optJSONObject("gamingSettings"))
+            val gamingSettings = gamingModeFromJson(o.optJSONObject("gamingSettings"), version)
             val system = SystemSettings(
                 autoStart = o.optJSONObject("system")?.optBoolean("autoStart", false) ?: false
             )
@@ -419,12 +426,14 @@ object SettingsJson {
     }
 
     private fun gamingModeToJson(g: GamingSettings) = JSONObject().apply {
-        put("enabled", g.enabled)
+        put("safePlacement", g.safePlacement)
         put("showOnlyOnAlert", g.showOnlyOnAlert)
         put("corner", g.corner.name)
         put("alertDurationMs", g.alertDurationMs)
+        put("minDurationEnabled", g.minDurationEnabled)
         put("reduceMotion", g.reduceMotion)
         put("passive", g.passive)
+        put("hideControls", g.hideControls)
         put("forbidden", JSONArray().apply {
             g.forbidden.forEach { area ->
                 put(JSONObject().apply {
@@ -439,7 +448,7 @@ object SettingsJson {
         })
     }
 
-    private fun gamingModeFromJson(o: JSONObject?): GamingSettings {
+    private fun gamingModeFromJson(o: JSONObject?, version: Int): GamingSettings {
         val def = GamingSettings()
         if (o == null) return def
         val areas = o.optJSONArray("forbidden")?.let { arr ->
@@ -460,13 +469,36 @@ object SettingsJson {
             }
         } ?: def.forbidden
 
+        // v7: o antigo interruptor mestre "enabled" foi removido. Para quem
+        // usava o Modo Jogo ligado, preserva o comportamento ativando as opcoes
+        // correspondentes; para quem usava desligado, nada e' ativado sozinho.
+        // Versoes 5 e 6 (builds antigas) ainda podem trazer a chave "enabled".
+        val legacy = version < 7
+        val legacyEnabled = o.optBoolean("enabled", false)
         return def.copy(
-            enabled = o.optBoolean("enabled", def.enabled),
-            showOnlyOnAlert = o.optBoolean("showOnlyOnAlert", def.showOnlyOnAlert),
+            safePlacement = if (legacy) legacyEnabled else
+                o.optBoolean("safePlacement", def.safePlacement),
+            showOnlyOnAlert = if (legacy) {
+                if (legacyEnabled) o.optBoolean("showOnlyOnAlert", true) else false
+            } else {
+                o.optBoolean("showOnlyOnAlert", def.showOnlyOnAlert)
+            },
             corner = GamingCorner.fromName(o.optString("corner", def.corner.name)),
             alertDurationMs = o.optInt("alertDurationMs", def.alertDurationMs),
-            reduceMotion = o.optBoolean("reduceMotion", def.reduceMotion),
-            passive = o.optBoolean("passive", def.passive),
+            minDurationEnabled = if (legacy) legacyEnabled else
+                o.optBoolean("minDurationEnabled", def.minDurationEnabled),
+            reduceMotion = if (legacy) {
+                if (legacyEnabled) o.optBoolean("reduceMotion", true) else false
+            } else {
+                o.optBoolean("reduceMotion", def.reduceMotion)
+            },
+            passive = if (legacy) {
+                if (legacyEnabled) o.optBoolean("passive", true) else false
+            } else {
+                o.optBoolean("passive", def.passive)
+            },
+            hideControls = if (legacy) legacyEnabled else
+                o.optBoolean("hideControls", def.hideControls),
             forbidden = areas
         )
     }

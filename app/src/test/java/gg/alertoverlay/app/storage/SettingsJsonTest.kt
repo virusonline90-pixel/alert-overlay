@@ -62,6 +62,66 @@ class SettingsJsonTest {
     }
 
     @Test
+    fun legacyMasterSwitchOffDoesNotEnableAnyOption() {
+        val json = """
+            {"version":5,"windows":[{"id":"w1","name":"Window 1","url":""}],
+             "gamingSettings":{"enabled":false,"showOnlyOnAlert":true,"passive":true,"reduceMotion":true}}
+        """.trimIndent()
+        val decoded = SettingsJson.decodeStrict(json)
+        requireNotNull(decoded)
+        val g = decoded.gamingSettings
+        assertFalse(g.anyActive)
+        assertFalse(g.safePlacement)
+        assertFalse(g.showOnlyOnAlert)
+        assertFalse(g.passive)
+        assertFalse(g.reduceMotion)
+        assertFalse(g.hideControls)
+        assertFalse(g.minDurationEnabled)
+    }
+
+    @Test
+    fun legacyMasterSwitchOnMigratesToIndependentOptions() {
+        val json = """
+            {"version":5,"windows":[{"id":"w1","name":"Window 1","url":""}],
+             "gamingSettings":{"enabled":true,"showOnlyOnAlert":false,"passive":true,"reduceMotion":true}}
+        """.trimIndent()
+        val decoded = SettingsJson.decodeStrict(json)
+        requireNotNull(decoded)
+        val g = decoded.gamingSettings
+        assertTrue(g.anyActive)
+        assertTrue(g.safePlacement)
+        assertTrue(g.minDurationEnabled)
+        assertTrue(g.hideControls)
+        assertTrue(g.passive)
+        assertTrue(g.reduceMotion)
+        assertFalse(g.showOnlyOnAlert)
+    }
+
+    @Test
+    fun independentGameOptionsRoundTrip() {
+        val original = AppSettings(
+            windows = listOf(WindowProfile(id = "w1", url = "")),
+            gamingSettings = GamingSettings(
+                safePlacement = true,
+                showOnlyOnAlert = true,
+                minDurationEnabled = true,
+                reduceMotion = false,
+                passive = true,
+                hideControls = true
+            )
+        )
+        val decoded = SettingsJson.decodeStrict(SettingsJson.encode(original))
+        requireNotNull(decoded)
+        val g = decoded.gamingSettings
+        assertTrue(g.safePlacement)
+        assertTrue(g.showOnlyOnAlert)
+        assertTrue(g.minDurationEnabled)
+        assertFalse(g.reduceMotion)
+        assertTrue(g.passive)
+        assertTrue(g.hideControls)
+    }
+
+    @Test
     fun missingOptionalFieldsUseSafeDefaults() {
         val json = """
             {"version":5,"windows":[{"id":"w1","name":"Window 1","url":""}]}

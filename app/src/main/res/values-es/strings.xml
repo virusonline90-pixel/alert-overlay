@@ -43,22 +43,24 @@
     <string name="alert_clear_history">Borrar historial</string>
     <string name="alerts_history_empty">No hay alertas en el historial.</string>
     <string name="gaming_title">Modo Juego</string>
-    <string name="gaming_intro">Modo global para juegos, compatible con cualquier título. Cuando está activo, todas las ventanas usan posicionamiento seguro por esquina, modo pasivo, reducción de animaciones y la duración de alerta del juego. El tamaño, la posición y el estilo de cada ventana se siguen editando en la pestaña Ventanas.</string>
-    <string name="gaming_enable">Activar Modo Juego</string>
+    <string name="gaming_intro">Opciones independientes para usar el overlay en cualquier juego. Activa solo lo que quieras; cada opción funciona por separado y se puede combinar. El tamaño, la posición y el estilo de cada ventana siguen en la pestaña Ventanas.</string>
+    <string name="gaming_safe_placement_enable">Posicionamiento seguro en el juego</string>
+    <string name="gaming_hide_controls">Ocultar la barra de controles de la ventana</string>
+    <string name="gaming_min_duration_enable">Usar duración mínima en el juego</string>
     <string name="gaming_only_on_alert">Mostrar overlay solo durante alertas</string>
     <string name="gaming_passive">Modo pasivo (no interceptar toques)</string>
     <string name="gaming_reduce_motion">Reducir animaciones (ahorro de CPU/GPU)</string>
     <string name="gaming_safe_pos_title">Posición segura en el juego</string>
-    <string name="gaming_corner_desc">Esquina preferida. Si choca con un área prohibida activa, la app elige automáticamente la siguiente esquina libre.</string>
+    <string name="gaming_corner_desc">Esquina preferida para el posicionamiento seguro. Si choca con un área prohibida activa, la app elige la siguiente esquina libre.</string>
     <string name="gaming_corner_top_start">Sup. izq.</string>
     <string name="gaming_corner_top_end">Sup. der.</string>
     <string name="gaming_corner_bottom_start">Inf. izq.</string>
     <string name="gaming_corner_bottom_end">Inf. der.</string>
     <string name="gaming_duration_label">Duración mínima de la alerta en el juego</string>
     <string name="gaming_forbidden_title">Áreas prohibidas</string>
-    <string name="gaming_forbidden_desc">Regiones genéricas de la pantalla (en horizontal) donde el overlay no debe aparecer. Activa solo las que correspondan al diseño de controles del juego que estás usando; el posicionamiento se recalcula entre las esquinas libres.</string>
+    <string name="gaming_forbidden_desc">Se usa solo cuando el posicionamiento seguro está activo. Activa únicamente las áreas que correspondan a los controles del juego.</string>
     <string name="gaming_tune_title">Ajustes de las ventanas en Modo Juego</string>
-    <string name="gaming_tune_desc">Ajusta el ancho, alto, opacidad, esquinas y URL de cada ventana en la pestaña Ventanas. Los ajustes del Modo Juego se guardan por separado aquí y no cambian los estilos individuales de las ventanas.</string>
+    <string name="gaming_tune_desc">Las opciones de esta pantalla son independientes. Ajusta el ancho, alto, opacidad, esquinas y URL de cada ventana en la pestaña Ventanas.</string>
     <string name="home_status_label">ESTADO DEL OVERLAY</string>
     <string name="home_inactive">Desactivado</string>
     <string name="home_widget_placeholder">Widget: —</string>
@@ -93,7 +95,7 @@
     <string name="system_twitch_desc">La app oficial de Twitch controla su propia captura de pantalla; no es posible comprobar desde esta app si incluye ventanas SYSTEM_ALERT_WINDOW. Guía de validación: (a) ejecuta la prueba de captura del sistema de arriba; (b) si captura el overlay, inicia una transmisión de prueba privada en la app de Twitch con el overlay visible y comprueba en otro dispositivo si aparece la alerta; (c) pulsa \'Probar alerta\'. Si el overlay no aparece en la transmisión, Twitch no está capturando la ventana flotante; en ese caso usa una fuente de captura externa (p. ej. OBS Studio con captura de pantalla de Android o transmisión por modo cámara de OBS a Twitch). Esta app no implementa transmisión propia.</string>
     <string name="system_perf_title">Ahorro de recursos</string>
     <string name="system_perf_desc">El overlay es un WebView por ventana que carga la URL configurada. Para reducir el consumo: usa menos ventanas, activa el Modo Juego con \'Mostrar overlay solo durante alertas\' y \'Reducir animaciones\', desactiva el overlay cuando no estés transmitiendo y evita anchos muy grandes. El overlay no solicita ubicación, cámara, micrófono, contactos ni accesibilidad.</string>
-    <string name="system_app_version">Alert Overlay 2.2.5</string>
+    <string name="system_app_version">Alert Overlay 2.3.0</string>
     <string name="system_url_note">Cada ventana carga la URL http/https que definas en la pestaña Ventanas. No hay URL predeterminada integrada.</string>
     <string name="window_title">Ventanas flotantes</string>
     <string name="window_intro">Cada ventana tiene su propia URL, tamaño, posición y estilo de alerta. Hasta 3 ventanas simultáneas. A continuación están los ajustes de la ventana seleccionada.</string>
@@ -150,6 +152,7 @@
     <string name="gaming_area_hud">HUD / franja superior</string>
     <string name="gaming_area_label_fmt">%1$s  (%2$d%%–%3$d%% x, %4$d%%–%5$d%% y)</string>
     <string name="gaming_duration_fmt">Duración mínima en el juego: %1$s s</string>
+    <string name="home_mode_gaming_simple_fmt">Modo: Juego · pasivo=%1$s</string>
     <string name="toast_overlay_permission_missing">Permiso de superposición no concedido.</string>
     <string name="toast_enable_overlay_first">Activa el overlay primero.</string>
     <string name="home_disable_overlay">Desactivar overlay</string>

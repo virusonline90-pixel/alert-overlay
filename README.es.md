@@ -11,6 +11,7 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 `MediaProjection`.
 
 ### Novedades de la versión 2.2.0
+- **2.3.0:** el Modo Juego ya no tiene un interruptor maestro. Posicionamiento seguro, mostrar solo durante alertas, modo pasivo, reducir animaciones, ocultar controles y duración mínima ahora son opciones independientes; activa solo las que quieras.
 - **Corrección 2.2.5:** el widget ahora usa el ancho y el alto útiles de la ventana (zoom proporcional), la franja de 34 px de los controles se quita en Modo Juego y la escala de alerta de 10% a 200% se aplica al contenido sin recorte en el tamaño normal.
 - **Corrección 2.2.4:** las alertas e imágenes ahora ocupan toda la ventana (ancho y alto) en lugar de recortarse; las páginas de imagen/QR se ajustan a la ventana manteniendo la proporción.
 - **Corrección 2.2.3:** las URLs de imagen (p. ej. un código QR) ahora aparecen en Modo Juego: las URLs de imagen/QR permanecen visibles automáticamente, se siguen las redirecciones a otro host (CDN) dentro de la ventana y la imagen se recarga cuando la ventana vuelve a ser visible.
@@ -23,7 +24,7 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 - **Actualización obligatoria** con aviso de 2 días antes del bloqueo, notas de la release en el diálogo y verificación SHA-256 obligatoria.
 - **Wrapper de Gradle 8.9** incluido en el proyecto para compilar con `./gradlew assembleDebug`.
 
-- **Paquete:** `gg.alertoverlay.app` (versión 2.2.5 / versionCode 16; paquete
+- **Paquete:** `gg.alertoverlay.app` (versión 2.3.0 / versionCode 17; paquete
   nuevo, instálalo como app nueva — no actualiza sobre el antiguo
   `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
@@ -31,7 +32,7 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
   trae ninguna URL predeterminada
 - **Descargar el APK listo (no hace falta compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `08a93070f40433b2148aad0f3e3acba40f7bd70f5002ad81717d31a079cfa76f`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `e07f62b779d67712d5cb3b91655e8c23fca6819e5b8a0f5e4430788ec8277693`)
 
 > Lee también [`LIMITACOES.md`](LIMITACOES.md) y
 > [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md) (por ahora en portugués). En

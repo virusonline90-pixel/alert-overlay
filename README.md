@@ -11,6 +11,7 @@ padrão embutida. Inclui
 título) e **diagnóstico de captura** via `MediaProjection`.
 
 ### Novidades da versão 2.2.0
+- **2.3.0:** o Modo Jogo deixou de ter um interruptor mestre. Posicionamento seguro, mostrar somente durante alertas, modo passivo, redução de animações, ocultar controles e duração mínima agora são opções independentes; ative só as que quiser.
 - **Correção 2.2.5:** o widget agora usa a largura e a altura úteis da janela (com zoom proporcional), a faixa de 34 px dos controles é removida no Modo Jogo e a escala do alerta de 10% a 200% é aplicada ao conteúdo sem recorte no tamanho normal.
 - **Correção 2.2.4:** alertas e imagens agora ocupam a janela inteira (largura e altura) em vez de ficarem recortados; páginas de imagem/QR se ajustam à janela mantendo a proporção.
 - **Correção 2.2.3:** URLs de imagem (ex.: QR code) agora aparecem no Modo Jogo: URLs de imagem/QR ficam visíveis automaticamente, redirecionamentos para outro host (CDN) são seguidos dentro da janela em vez de abrir o navegador, e a imagem recarrega quando a janela volta a ficar visível.
@@ -23,13 +24,13 @@ título) e **diagnóstico de captura** via `MediaProjection`.
 - **Atualização obrigatória** com aviso de 2 dias antes do bloqueio, notas da release no diálogo e verificação SHA-256 obrigatória.
 - **Wrapper do Gradle 8.9** incluído no projeto para compilar com `./gradlew assembleDebug`.
 
-- **Pacote:** `gg.alertoverlay.app` (versão 2.2.5 / versionCode 16; pacote novo, instale
+- **Pacote:** `gg.alertoverlay.app` (versão 2.3.0 / versionCode 17; pacote novo, instale
   como app novo — não atualiza por cima do antigo `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL:** definida pelo usuário em cada janela (aba **Janelas**); o app não traz URL padrão embutida
 - **Baixar o APK pronto (não precisa compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `08a93070f40433b2148aad0f3e3acba40f7bd70f5002ad81717d31a079cfa76f`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `e07f62b779d67712d5cb3b91655e8c23fca6819e5b8a0f5e4430788ec8277693`)
 
 > Leia também [`LIMITACOES.md`](LIMITACOES.md) e [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md).
 > Em resumo: o APK foi compilado e verificado estruturalmente neste ambiente, mas

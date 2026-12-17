@@ -43,22 +43,24 @@
     <string name="alert_clear_history">Limpar histórico</string>
     <string name="alerts_history_empty">Nenhum alerta no histórico.</string>
     <string name="gaming_title">Modo Jogo</string>
-    <string name="gaming_intro">Modo global para jogos, compatível com qualquer título. Quando ativo, todas as janelas usam posicionamento por canto seguro, modo passivo, redução de animações e a duração de alerta do jogo. Tamanho, posição e estilo de cada janela continuam sendo editados na aba Janelas.</string>
-    <string name="gaming_enable">Ativar Modo Jogo</string>
+    <string name="gaming_intro">Opções independentes para usar o overlay em qualquer jogo. Ative somente o que quiser; cada opção funciona sozinha e pode ser combinada. Tamanho, posição e estilo de cada janela continuam na aba Janelas.</string>
+    <string name="gaming_safe_placement_enable">Posicionamento seguro no jogo</string>
+    <string name="gaming_hide_controls">Ocultar a barra de controles da janela</string>
+    <string name="gaming_min_duration_enable">Usar duração mínima no jogo</string>
     <string name="gaming_only_on_alert">Mostrar overlay somente durante alertas</string>
     <string name="gaming_passive">Modo passivo (não interceptar toques)</string>
     <string name="gaming_reduce_motion">Reduzir animações (economia de CPU/GPU)</string>
     <string name="gaming_safe_pos_title">Posição segura no jogo</string>
-    <string name="gaming_corner_desc">Canto preferido. Se ele colidir com uma área proibida ativa, o app escolhe automaticamente o próximo canto livre.</string>
+    <string name="gaming_corner_desc">Canto preferido para o posicionamento seguro. Se ele colidir com uma área proibida ativa, o app escolhe o próximo canto livre.</string>
     <string name="gaming_corner_top_start">Sup. esq.</string>
     <string name="gaming_corner_top_end">Sup. dir.</string>
     <string name="gaming_corner_bottom_start">Inf. esq.</string>
     <string name="gaming_corner_bottom_end">Inf. dir.</string>
     <string name="gaming_duration_label">Duração mínima do alerta no jogo</string>
     <string name="gaming_forbidden_title">Áreas proibidas</string>
-    <string name="gaming_forbidden_desc">Regiões genéricas da tela (em paisagem) onde o overlay não deve aparecer. Ative apenas as que correspondem ao layout de controles do jogo que você está usando; o posicionamento é recalculado entre os cantos livres.</string>
+    <string name="gaming_forbidden_desc">Usado somente quando o posicionamento seguro está ativo. Ative apenas as áreas que correspondem aos controles do jogo em uso.</string>
     <string name="gaming_tune_title">Ajustes das janelas no Modo Jogo</string>
-    <string name="gaming_tune_desc">Ajuste largura, altura, opacidade, cantos e URL de cada janela na aba Janelas. As configurações do Modo Jogo ficam salvas separadamente por aqui e não alteram os estilos individuais das janelas.</string>
+    <string name="gaming_tune_desc">As opções desta tela são independentes. Ajuste largura, altura, opacidade, cantos e URL de cada janela na aba Janelas.</string>
     <string name="home_status_label">STATUS DO OVERLAY</string>
     <string name="home_inactive">Desativado</string>
     <string name="home_widget_placeholder">Widget: —</string>
@@ -93,7 +95,7 @@
     <string name="system_twitch_desc">O app oficial da Twitch controla a própria captura de tela; não é possível verificar de dentro deste app se ele inclui janelas SYSTEM_ALERT_WINDOW. Roteiro de validação: (a) rode o teste de captura do sistema acima; (b) se ele capturar o overlay, inicie uma transmissão de teste privada no app da Twitch com o overlay visível e verifique em outro dispositivo se o alerta aparece; (c) acione \'Testar alerta\'. Se o overlay não aparecer na transmissão, a Twitch não está capturando a janela flutuante — nesse caso use uma fonte de captura externa (ex.: OBS Studio com captura de tela do Android ou transmissão pelo modo câmera do OBS para a Twitch). O app não implementa transmissão própria.</string>
     <string name="system_perf_title">Economia de recursos</string>
     <string name="system_perf_desc">O overlay é uma WebView por janela carregando a URL configurada. Para reduzir consumo: use menos janelas, ative o Modo Jogo com \'Mostrar somente durante alertas\' e \'Reduzir animações\', desative o overlay quando não estiver transmitindo e evite larguras muito grandes. O overlay não solicita localização, câmera, microfone, contatos ou acessibilidade.</string>
-    <string name="system_app_version">Alert Overlay 2.2.5</string>
+    <string name="system_app_version">Alert Overlay 2.3.0</string>
     <string name="system_url_note">Cada janela carrega a URL http/https que você definir na aba Janelas. Não há URL padrão embutida.</string>
     <string name="window_title">Janelas flutuantes</string>
     <string name="window_intro">Cada janela tem URL, tamanho, posição e estilo de alerta próprios. Até 3 janelas simultâneas. A seguir estão as configurações da janela selecionada.</string>
@@ -150,6 +152,7 @@
     <string name="gaming_area_hud">HUD / faixa superior</string>
     <string name="gaming_area_label_fmt">%1$s  (%2$d%%–%3$d%% x, %4$d%%–%5$d%% y)</string>
     <string name="gaming_duration_fmt">Duração mínima no jogo: %1$s s</string>
+    <string name="home_mode_gaming_simple_fmt">Modo: Jogo · passivo=%1$s</string>
     <string name="toast_overlay_permission_missing">Permissão de sobreposição não concedida.</string>
     <string name="toast_enable_overlay_first">Ative o overlay primeiro.</string>
     <string name="home_disable_overlay">Desativar overlay</string>

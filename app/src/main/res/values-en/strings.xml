@@ -43,22 +43,24 @@
     <string name="alert_clear_history">Clear history</string>
     <string name="alerts_history_empty">No alerts in history.</string>
     <string name="gaming_title">Game Mode</string>
-    <string name="gaming_intro">Global game mode compatible with any title. When active, all windows use safe-corner positioning, passive mode, reduced animations and the in-game alert duration. Each window\'s size, position and style are still edited in the Windows tab.</string>
-    <string name="gaming_enable">Enable Game Mode</string>
+    <string name="gaming_intro">Independent options to use the overlay in any game. Enable only what you want; each option works on its own and can be combined. Window size, position and style remain in the Windows tab.</string>
+    <string name="gaming_safe_placement_enable">Safe in-game placement</string>
+    <string name="gaming_hide_controls">Hide the window controls bar</string>
+    <string name="gaming_min_duration_enable">Use minimum in-game duration</string>
     <string name="gaming_only_on_alert">Show overlay only during alerts</string>
     <string name="gaming_passive">Passive mode (do not intercept touches)</string>
     <string name="gaming_reduce_motion">Reduce animations (save CPU/GPU)</string>
     <string name="gaming_safe_pos_title">Safe position in game</string>
-    <string name="gaming_corner_desc">Preferred corner. If it collides with an active blocked area, the app automatically picks the next free corner.</string>
+    <string name="gaming_corner_desc">Preferred corner for safe placement. If it collides with an active forbidden area, the app picks the next free corner.</string>
     <string name="gaming_corner_top_start">Top left</string>
     <string name="gaming_corner_top_end">Top right</string>
     <string name="gaming_corner_bottom_start">Bottom left</string>
     <string name="gaming_corner_bottom_end">Bottom right</string>
     <string name="gaming_duration_label">Minimum in-game alert duration</string>
     <string name="gaming_forbidden_title">Blocked areas</string>
-    <string name="gaming_forbidden_desc">Generic screen regions (landscape) where the overlay should not appear. Enable only the ones that match the control layout of the game you are playing; positioning is recalculated among the free corners.</string>
+    <string name="gaming_forbidden_desc">Used only when safe placement is enabled. Enable only the areas that match the controls of the game you are using.</string>
     <string name="gaming_tune_title">Window settings in Game Mode</string>
-    <string name="gaming_tune_desc">Adjust each window\'s width, height, opacity, corners and URL in the Windows tab. Game Mode settings are saved separately here and do not change the individual window styles.</string>
+    <string name="gaming_tune_desc">The options on this screen are independent. Adjust each window\'s width, height, opacity, corners and URL in the Windows tab.</string>
     <string name="home_status_label">OVERLAY STATUS</string>
     <string name="home_inactive">Disabled</string>
     <string name="home_widget_placeholder">Widget: —</string>
@@ -93,7 +95,7 @@
     <string name="system_twitch_desc">The official Twitch app controls its own screen capture; this app cannot check from inside whether it includes SYSTEM_ALERT_WINDOW windows. Validation guide: (a) run the system capture test above; (b) if it captures the overlay, start a private test stream in the Twitch app with the overlay visible and check on another device whether the alert appears; (c) trigger \'Test alert\'. If the overlay does not appear in the stream, Twitch is not capturing the floating window — in that case use an external capture source (e.g. OBS Studio with Android screen capture, or OBS camera mode streaming to Twitch). This app does not implement streaming itself.</string>
     <string name="system_perf_title">Resource saving</string>
     <string name="system_perf_desc">The overlay is one WebView per window loading the configured URL. To reduce resource usage: use fewer windows, enable Game Mode with \'Show overlay only during alerts\' and \'Reduce animations\', disable the overlay when not streaming and avoid very large widths. The overlay does not request location, camera, microphone, contacts or accessibility.</string>
-    <string name="system_app_version">Alert Overlay 2.2.5</string>
+    <string name="system_app_version">Alert Overlay 2.3.0</string>
     <string name="system_url_note">Each window loads the http/https URL you set in the Windows tab. There is no built-in default URL.</string>
     <string name="window_title">Floating windows</string>
     <string name="window_intro">Each window has its own URL, size, position and alert style. Up to 3 simultaneous windows. Below are the settings for the selected window.</string>
@@ -150,6 +152,7 @@
     <string name="gaming_area_hud">HUD / top strip</string>
     <string name="gaming_area_label_fmt">%1$s  (%2$d%%–%3$d%% x, %4$d%%–%5$d%% y)</string>
     <string name="gaming_duration_fmt">Minimum in-game duration: %1$s s</string>
+    <string name="home_mode_gaming_simple_fmt">Mode: Game · passive=%1$s</string>
     <string name="toast_overlay_permission_missing">Overlay permission not granted.</string>
     <string name="toast_enable_overlay_first">Enable the overlay first.</string>
     <string name="home_disable_overlay">Disable overlay</string>

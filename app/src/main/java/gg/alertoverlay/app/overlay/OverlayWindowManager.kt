@@ -89,7 +89,6 @@ class OverlayWindowManager(
 
     private var config: OverlayConfig = OverlayConfig()
     private var url: String = ""
-    private var gamingProfile: Boolean = false
     private var gamingSettings: GamingSettings = GamingSettings()
     private var alertStyle: AlertSettings = AlertSettings()
 
@@ -122,21 +121,20 @@ class OverlayWindowManager(
     fun updateWindow(
         url: String,
         config: OverlayConfig,
-        gamingProfile: Boolean,
         gamingSettings: GamingSettings,
         alertStyle: AlertSettings
     ) {
-        val profileChanged = this.gamingProfile != gamingProfile
+        val revealModeChanged =
+            this.gamingSettings.showOnlyOnAlert != gamingSettings.showOnlyOnAlert
         val urlChanged = this.url != url
         this.url = url
         this.config = config
-        this.gamingProfile = gamingProfile
         this.gamingSettings = gamingSettings
         this.alertStyle = alertStyle
         webView?.setMessageScale(alertStyle.messageScale)
         webView?.setAlertScale(alertStyle.alertScale)
         applyNativeVisibility()
-        if ((profileChanged || urlChanged) && attached) {
+        if ((revealModeChanged || urlChanged) && attached) {
             gamingReveal = false
         }
         if (urlChanged && attached) {
@@ -247,14 +245,17 @@ class OverlayWindowManager(
         applyContainerStyle(r, cr)
 
         val hiddenWindow = !config.visible ||
-            (gamingProfile && gamingSettings.showOnlyOnAlert && !gamingReveal &&
+            (gamingSettings.showOnlyOnAlert && !gamingReveal &&
                 !keepVisibleEffective())
-        val passiveEffective = hiddenWindow || (gamingProfile && gamingSettings.passive)
-        val showControls = config.showControls && !gamingProfile && !passiveEffective
+        val passiveEffective = hiddenWindow || gamingSettings.passive
+        val showControls = config.showControls && !gamingSettings.hideControls &&
+            !passiveEffective
         webView?.setControlsVisible(showControls)
-        if (config.locked || gamingProfile) moveMode = false
+        // Posicao segura fixa a janela no canto: nao faz sentido arrastar.
+        val movementLocked = config.locked || gamingSettings.safePlacement
+        if (movementLocked || !showControls) moveMode = false
         topBar?.visibility = if (showControls) View.VISIBLE else View.GONE
-        moveButton?.visibility = if (config.locked) View.GONE else View.VISIBLE
+        moveButton?.visibility = if (movementLocked) View.GONE else View.VISIBLE
         moveButton?.contentDescription =
             if (moveMode) context.locString(R.string.overlay_desc_move_off)
             else context.locString(R.string.overlay_desc_move_on)
@@ -263,7 +264,8 @@ class OverlayWindowManager(
         )
         moveOverlay?.visibility =
             if (moveMode && showControls && !hiddenWindow) View.VISIBLE else View.GONE
-        resizeHandle?.visibility = if (showControls && !config.locked) View.VISIBLE else View.GONE
+        resizeHandle?.visibility =
+            if (showControls && !movementLocked) View.VISIBLE else View.GONE
 
         val desiredW: Int
         val desiredH: Int
@@ -280,7 +282,7 @@ class OverlayWindowManager(
             val maxH = (screen.height - 2 * marginPx).coerceAtLeast(48)
             desiredW = context.dpToPx(config.effectiveWidthDp()).coerceIn(48, maxW)
             desiredH = context.dpToPx(config.effectiveHeightDp()).coerceIn(48, maxH)
-            if (gamingProfile) {
+            if (gamingSettings.safePlacement) {
                 val placement = SafeAreaManager.place(
                     overlayW = desiredW,
                     overlayH = desiredH,
@@ -519,7 +521,7 @@ class OverlayWindowManager(
             setPadding(ctx.dpToPx(2), ctx.dpToPx(2), ctx.dpToPx(2), ctx.dpToPx(2))
             contentDescription = context.locString(R.string.overlay_desc_move_on)
             setOnClickListener {
-                if (!config.locked && !gamingProfile) {
+                if (!config.locked && !gamingSettings.safePlacement) {
                     moveMode = !moveMode
                     render()
                 }
@@ -581,7 +583,7 @@ class OverlayWindowManager(
         var pendingX = 0
         var pendingY = 0
         return View.OnTouchListener { _, ev ->
-            if (config.locked || gamingProfile) return@OnTouchListener false
+            if (config.locked || gamingSettings.safePlacement) return@OnTouchListener false
             val p = params ?: return@OnTouchListener false
             val r = root ?: return@OnTouchListener false
             when (ev.actionMasked) {
@@ -653,7 +655,7 @@ class OverlayWindowManager(
         var pendingW = 0
         var pendingH = 0
         return View.OnTouchListener { _, ev ->
-            if (config.locked || gamingProfile) return@OnTouchListener false
+            if (config.locked || gamingSettings.safePlacement) return@OnTouchListener false
             val p = params ?: return@OnTouchListener false
             val r = root ?: return@OnTouchListener false
             when (ev.actionMasked) {
@@ -765,14 +767,14 @@ class OverlayWindowManager(
     }
 
     override fun revealForAlert() {
-        if (gamingProfile && gamingSettings.showOnlyOnAlert && !gamingReveal) {
+        if (gamingSettings.showOnlyOnAlert && !gamingReveal) {
             gamingReveal = true
             render()
         }
     }
 
     override fun hideAfterAlert() {
-        if (gamingProfile && gamingSettings.showOnlyOnAlert && gamingReveal) {
+        if (gamingSettings.showOnlyOnAlert && gamingReveal) {
             gamingReveal = false
             render()
         }
@@ -797,7 +799,7 @@ class OverlayWindowManager(
             hint.visibility = View.GONE
             return
         }
-        if (gamingProfile && gamingSettings.showOnlyOnAlert && !gamingReveal) return
+        if (gamingSettings.showOnlyOnAlert && !gamingReveal) return
         // Janela estatica (ex.: QR code) nao deve receber o aviso de espera.
         if (keepVisibleEffective()) {
             hint.visibility = View.GONE

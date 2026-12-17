@@ -24,13 +24,25 @@ dependências).
 | Inspeção do conteúdo | `unzip -l` | OK — `AndroidManifest.xml`, `resources.arsc`, `classes.dex`, `assets/dom_observer.js`, `res/raw/alert_preview.wav`, layouts/drawables presentes |
 | Verificação de recursos referenciados | build falha se algum `@layout/@id/@string/@drawable` não existir | OK (link concluído) |
 
-APK final (build 23, versão 2.2.5): `AlertOverlay-debug.apk`, 7334547 bytes,
+APK final (build 24, versão 2.3.0): `AlertOverlay-debug.apk`, 7338643 bytes,
 SHA-256
-`08a93070f40433b2148aad0f3e3acba40f7bd70f5002ad81717d31a079cfa76f`
+`e07f62b779d67712d5cb3b91655e8c23fca6819e5b8a0f5e4430788ec8277693`
 (cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
-`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 16, versionName
-2.2.5, permissão `REQUEST_INSTALL_PACKAGES`), `apksigner verify` (v2 e v3 =
+`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 17, versionName
+2.3.0, permissão `REQUEST_INSTALL_PACKAGES`), `apksigner verify` (v2 e v3 =
 true).
+
+**Build 24 (2.3.0 — opções independentes no Modo Jogo):**
+- Removido o interruptor mestre "Ativar Modo Jogo". Agora cada recurso tem seu
+  próprio switch: posicionamento seguro, mostrar somente durante alertas, modo
+  passivo, reduzir animações, ocultar controles e duração mínima.
+- Posicionamento seguro usa canto/áreas proibidas e bloqueia arrastar/redimensionar.
+- Ocultar controles é independente e também remove a faixa de 34 px do widget.
+- Duração mínima só vale quando o switch correspondente está ligado.
+- Migração de configurações (schema 7): quem tinha o antigo modo mestre ligado
+  mantém o comportamento; quem tinha desligado não ativa nada sozinho.
+- Testes JUnit adicionados para migração e round-trip das novas opções.
+- Compilação estrutural; validação em aparelho depende de teste manual.
 
 **Build 23 (2.2.5 — widget usando o espaço da janela):**
 - O observador do widget calcula o zoom pelo menor fator entre largura e altura

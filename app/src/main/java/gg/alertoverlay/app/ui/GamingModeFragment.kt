@@ -41,17 +41,19 @@ class GamingModeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val switchGaming = view.findViewById<MaterialSwitch>(R.id.switchGaming)
+        val switchSafe = view.findViewById<MaterialSwitch>(R.id.switchSafePlacement)
         val switchOnly = view.findViewById<MaterialSwitch>(R.id.switchOnlyOnAlert)
         val switchPassive = view.findViewById<MaterialSwitch>(R.id.switchGamingPassive)
         val switchMotion = view.findViewById<MaterialSwitch>(R.id.switchReduceMotion)
+        val switchHideControls = view.findViewById<MaterialSwitch>(R.id.switchHideControls)
+        val switchMinDuration = view.findViewById<MaterialSwitch>(R.id.switchMinDuration)
         val cornerGroup = view.findViewById<MaterialButtonToggleGroup>(R.id.cornerGroup)
         val sliderDuration = view.findViewById<Slider>(R.id.sliderGamingDuration)
         val lblDuration = view.findViewById<TextView>(R.id.lblGamingDuration)
         val container = view.findViewById<LinearLayout>(R.id.forbiddenContainer)
 
-        switchGaming.setOnCheckedChangeListener { _, c ->
-            if (!syncing) vm.updateGamingMode { it.copy(enabled = c) }
+        switchSafe.setOnCheckedChangeListener { _, c ->
+            if (!syncing) vm.updateGamingMode { it.copy(safePlacement = c) }
         }
         switchOnly.setOnCheckedChangeListener { _, c ->
             if (!syncing) vm.updateGamingMode { it.copy(showOnlyOnAlert = c) }
@@ -61,6 +63,12 @@ class GamingModeFragment : Fragment() {
         }
         switchMotion.setOnCheckedChangeListener { _, c ->
             if (!syncing) vm.updateGamingMode { it.copy(reduceMotion = c) }
+        }
+        switchHideControls.setOnCheckedChangeListener { _, c ->
+            if (!syncing) vm.updateGamingMode { it.copy(hideControls = c) }
+        }
+        switchMinDuration.setOnCheckedChangeListener { _, c ->
+            if (!syncing) vm.updateGamingMode { it.copy(minDurationEnabled = c) }
         }
 
         cornerGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
@@ -119,10 +127,17 @@ class GamingModeFragment : Fragment() {
                     vm.settings.collect { s ->
                         val g = s.gamingSettings
                         syncing = true
-                        switchGaming.isChecked = g.enabled
+                        switchSafe.isChecked = g.safePlacement
                         switchOnly.isChecked = g.showOnlyOnAlert
                         switchPassive.isChecked = g.passive
                         switchMotion.isChecked = g.reduceMotion
+                        switchHideControls.isChecked = g.hideControls
+                        switchMinDuration.isChecked = g.minDurationEnabled
+                        cornerGroup.isEnabled = g.safePlacement
+                        cornerGroup.alpha = if (g.safePlacement) 1f else 0.45f
+                        sliderDuration.isEnabled = g.minDurationEnabled
+                        sliderDuration.alpha = if (g.minDurationEnabled) 1f else 0.45f
+                        lblDuration.alpha = if (g.minDurationEnabled) 1f else 0.45f
                         val cornerButton = when (g.corner) {
                             GamingCorner.TOP_START -> R.id.btnCornerTopStart
                             GamingCorner.TOP_END -> R.id.btnCornerTopEnd
@@ -136,6 +151,8 @@ class GamingModeFragment : Fragment() {
                         val active = g.forbidden.map { it.id }.toSet()
                         for ((id, sw) in areaSwitches) {
                             sw.isChecked = id in active
+                            sw.isEnabled = g.safePlacement
+                            sw.alpha = if (g.safePlacement) 1f else 0.45f
                         }
                         syncing = false
                         lblDuration.text = getString(R.string.gaming_duration_fmt, "%.1f".format(g.alertDurationMs / 1000f))

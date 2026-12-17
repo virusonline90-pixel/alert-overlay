@@ -150,20 +150,25 @@ class HomeFragment : Fragment() {
                         if (nWindows > 1) {
                             statusOverlay.text = if (active) getString(R.string.home_active_windows_fmt, nWindows) else statusOverlay.text
                         }
-                        val preferredCorner = vm.settings.value.gamingSettings.corner
+                        val gs = vm.settings.value.gamingSettings
+                        val preferredCorner = gs.corner
                         val yesNo = getString(if (st.passive) R.string.yes else R.string.no)
                         statusMode.text = if (!st.serviceRunning) {
                             getString(R.string.home_mode_placeholder)
                         } else if (st.gamingModeActive) {
-                            val cornerLabel = getString(
-                                when (preferredCorner) {
-                                    GamingCorner.TOP_START -> R.string.gaming_corner_top_start
-                                    GamingCorner.TOP_END -> R.string.gaming_corner_top_end
-                                    GamingCorner.BOTTOM_START -> R.string.gaming_corner_bottom_start
-                                    GamingCorner.BOTTOM_END -> R.string.gaming_corner_bottom_end
-                                }
-                            )
-                            getString(R.string.home_mode_gaming_fmt, cornerLabel, yesNo)
+                            if (gs.safePlacement) {
+                                val cornerLabel = getString(
+                                    when (preferredCorner) {
+                                        GamingCorner.TOP_START -> R.string.gaming_corner_top_start
+                                        GamingCorner.TOP_END -> R.string.gaming_corner_top_end
+                                        GamingCorner.BOTTOM_START -> R.string.gaming_corner_bottom_start
+                                        GamingCorner.BOTTOM_END -> R.string.gaming_corner_bottom_end
+                                    }
+                                )
+                                getString(R.string.home_mode_gaming_fmt, cornerLabel, yesNo)
+                            } else {
+                                getString(R.string.home_mode_gaming_simple_fmt, yesNo)
+                            }
                         } else {
                             getString(R.string.home_mode_normal_fmt, yesNo)
                         }

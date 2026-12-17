@@ -90,7 +90,7 @@ class OverlayService : Service() {
                     ?.alerts?.durationMs ?: 6000
             },
             minimumDurationProvider = { id ->
-                if (!settings.gamingSettings.enabled) {
+                if (!settings.gamingSettings.minDurationEnabled) {
                     0
                 } else {
                     val s = settings
@@ -100,7 +100,7 @@ class OverlayService : Service() {
                 }
             },
             reduceMotionProvider = {
-                settings.gamingSettings.enabled && settings.gamingSettings.reduceMotion
+                settings.gamingSettings.reduceMotion
             }
         )
 
@@ -119,10 +119,10 @@ class OverlayService : Service() {
                         sa.widgetError == sb.widgetError &&
                         sa.widgetLoaded == sb.widgetLoaded &&
                         sa.retryInSeconds == sb.retryInSeconds &&
-                        a.second.gamingSettings.enabled == b.second.gamingSettings.enabled
+                        a.second.gamingSettings.anyActive == b.second.gamingSettings.anyActive
                 }
                 .collect { (state, s) ->
-                    if (ready) updateNotification(state, s.gamingSettings.enabled)
+                    if (ready) updateNotification(state, s.gamingSettings.anyActive)
                 }
         }
     }
@@ -146,7 +146,7 @@ class OverlayService : Service() {
                 managers[w.id] = m
                 states.putIfAbsent(w.id, OverlayController.WindowUiState())
             }
-            m.updateWindow(w.url, w.config, s.gamingSettings.enabled, s.gamingSettings, w.alerts)
+            m.updateWindow(w.url, w.config, s.gamingSettings, w.alerts)
         }
         val initial = !ready
         if (initial) {
@@ -262,7 +262,7 @@ class OverlayService : Service() {
                 windowAttached = anyAttached,
                 windowVisible = anyVisible,
                 passive = active.isNotEmpty() && active.values.all { w -> w.passive },
-                gamingModeActive = settings.gamingSettings.enabled,
+                gamingModeActive = settings.gamingSettings.anyActive,
                 widgetLoaded = active.isNotEmpty() && active.values.all { w -> w.widgetLoaded },
                 widgetError = active.values.firstNotNullOfOrNull { w -> w.widgetError },
                 retryInSeconds = active.values.maxOfOrNull { w -> w.retryInSeconds } ?: 0,

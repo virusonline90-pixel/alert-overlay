@@ -36,14 +36,8 @@
                     android:text="@string/gaming_intro" />
 
                 <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switchGaming"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="@string/gaming_enable" />
-
-                <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchOnlyOnAlert"
+                    android:layout_marginTop="8dp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/gaming_only_on_alert" />
@@ -59,6 +53,12 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/gaming_reduce_motion" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchHideControls"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/gaming_hide_controls" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -79,6 +79,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/gaming_safe_pos_title" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchSafePlacement"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/gaming_safe_placement_enable" />
 
                 <TextView
                     style="@style/TextAppearance.LivePix.Label"
@@ -128,6 +135,13 @@
                         android:layout_weight="1"
                         android:text="@string/gaming_corner_bottom_end" />
                 </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchMinDuration"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/gaming_min_duration_enable" />
 
                 <TextView
                     android:id="@+id/lblGamingDuration"
