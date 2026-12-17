@@ -8,7 +8,9 @@ app da Twitch, e não bugs que possam ser corrigidos dentro deste projeto.
 
 - Cada janela carrega a URL configurada na aba **Janelas**. Não há URL padrão
   embutida: o usuário informa qualquer endereço `http://` ou `https://`. O app
-  não oferece catálogo de sites, temas ou idiomas.
+  não oferece catálogo de sites ou temas. A interface do app oferece Português
+  (Brasil), English e Español (ou seguir o idioma do sistema); o conteúdo
+  carregado de cada site/URL não é traduzido pelo app.
 - **A compatibilidade com URLs de outros serviços não é garantida.** Muitas
   páginas de alertas não são feitas para ficar transparentes, ocupar só uma
   janela pequena ou rodar dentro de uma WebView sem login/cookies de terceiros.
@@ -77,6 +79,10 @@ app da Twitch, e não bugs que possam ser corrigidos dentro deste projeto.
   aproximadas e ajustáveis na aba **Jogo**. Elas podem não corresponder ao layout
   do jogo em uso; ative apenas as regiões necessárias e ajuste canto/tamanho
   manualmente.
+- Os idiomas cobrem os textos do próprio app. Mensagens geradas pelo site
+  carregado na WebView (incluindo o conteúdo do widget) e nomes de janelas
+  personalizados não são traduzidos; nomes padrão ("Janela 1"/"Window 1"/"Ventana 1")
+  são exibidos no idioma escolhido.
 - A detecção de "outros apps em primeiro plano" para ativar/desativar o overlay
   automaticamente **não** foi implementada (evita permissão de acessibilidade/uso
   de apps, conforme o requisito de permissões mínimas). O Modo Jogo é
@@ -124,4 +130,6 @@ app da Twitch, e não bugs que possam ser corrigidos dentro deste projeto.
   avisos de reescrita de metadados, sem impacto no bytecode executável, mas não
   foram validados em aparelho.
 - Nenhum teste instrumental, de UI ou em aparelho real foi executado neste
-  ambiente (sem adb/root). Veja `RELATORIO_TESTES.md`.
+  ambiente (sem adb/root). Veja `RELATORIO_TESTES.md`. Em particular, a troca de
+  idioma em aparelho (recriação da Activity, persistência após fechar/reabrir o
+  app, notificação do serviço e textos do overlay) depende de validação manual.

@@ -38,7 +38,7 @@ class HomeFragment : Fragment() {
             if (Permissions.canDrawOverlays(requireContext())) {
                 startOverlay()
             } else {
-                toast("Permissão de sobreposição não concedida.")
+                toast(getString(R.string.toast_overlay_permission_missing))
             }
         }
     }
@@ -80,14 +80,14 @@ class HomeFragment : Fragment() {
         }
         btnTest.setOnClickListener {
             if (!vm.overlayState.value.serviceRunning) {
-                toast("Ative o overlay primeiro.")
+                toast(getString(R.string.toast_enable_overlay_first))
             } else {
                 OverlayCommands.testAlert(requireContext(), vm.selectedWindowId.value)
             }
         }
         btnShowHide.setOnClickListener {
             if (!vm.overlayState.value.serviceRunning) {
-                toast("Ative o overlay primeiro.")
+                toast(getString(R.string.toast_enable_overlay_first))
                 return@setOnClickListener
             }
             if (vm.overlayState.value.windowVisible) {
@@ -98,7 +98,7 @@ class HomeFragment : Fragment() {
         }
         btnReload.setOnClickListener {
             if (!vm.overlayState.value.serviceRunning) {
-                toast("Ative o overlay primeiro.")
+                toast(getString(R.string.toast_enable_overlay_first))
             } else {
                 OverlayCommands.reload(requireContext())
             }
@@ -116,9 +116,9 @@ class HomeFragment : Fragment() {
                     vm.overlayState.collect { st ->
                         val active = st.serviceRunning && st.windowVisible
                         statusOverlay.text = when {
-                            active -> "Ativo"
-                            st.serviceRunning -> "Oculto"
-                            else -> "Desativado"
+                            active -> getString(R.string.notif_state_active)
+                            st.serviceRunning -> getString(R.string.notif_state_hidden)
+                            else -> getString(R.string.home_inactive)
                         }
                         statusOverlay.setTextColor(
                             ContextCompat.getColor(
@@ -130,65 +130,71 @@ class HomeFragment : Fragment() {
                                 }
                             )
                         )
-                        btnToggle.text = if (st.serviceRunning) "Desativar overlay" else "Ativar overlay"
-                        btnShowHide.text = if (st.windowVisible) "Ocultar" else "Mostrar"
+                        btnToggle.text = if (st.serviceRunning) getString(R.string.home_disable_overlay) else getString(R.string.home_enable_overlay)
+                        btnShowHide.text = if (st.windowVisible) getString(R.string.home_hide) else getString(R.string.home_show)
 
                         statusWidget.text = when {
-                            !st.serviceRunning -> "Widget: —"
-                            st.widgetError != null -> "Widget: erro — ${st.widgetError}"
-                            st.retryInSeconds > 0 -> "Widget: reconectando em ${st.retryInSeconds}s"
-                            st.widgetLoaded -> "Widget: carregado"
-                            else -> "Widget: carregando…"
+                            !st.serviceRunning -> getString(R.string.home_widget_placeholder)
+                            st.widgetError != null -> getString(R.string.home_widget_error_fmt, st.widgetError)
+                            st.retryInSeconds > 0 -> getString(R.string.home_widget_reconnecting_fmt, st.retryInSeconds)
+                            st.widgetLoaded -> getString(R.string.home_widget_loaded)
+                            else -> getString(R.string.home_widget_loading)
                         }
                         statusConnection.text = when {
-                            !st.serviceRunning -> "Conexão do widget: —"
-                            st.widgetError != null -> "Conexão do widget: desconectada"
-                            st.widgetLoaded -> "Conexão do widget: conectada"
-                            else -> "Conexão do widget: conectando…"
+                            !st.serviceRunning -> getString(R.string.home_connection_placeholder)
+                            st.widgetError != null -> getString(R.string.home_conn_disconnected)
+                            st.widgetLoaded -> getString(R.string.home_conn_connected)
+                            else -> getString(R.string.home_conn_connecting)
                         }
                         val nWindows = st.windowStates.size
                         if (nWindows > 1) {
-                            statusOverlay.text = if (active) "Ativo · $nWindows janelas" else statusOverlay.text
+                            statusOverlay.text = if (active) getString(R.string.home_active_windows_fmt, nWindows) else statusOverlay.text
                         }
                         val preferredCorner = vm.settings.value.gamingSettings.corner
+                        val yesNo = getString(if (st.passive) R.string.yes else R.string.no)
                         statusMode.text = if (!st.serviceRunning) {
-                            "Modo: —"
+                            getString(R.string.home_mode_placeholder)
                         } else if (st.gamingModeActive) {
-                            val cornerLabel = when (preferredCorner) {
-                                GamingCorner.TOP_START -> "sup. esq."
-                                GamingCorner.TOP_END -> "sup. dir."
-                                GamingCorner.BOTTOM_START -> "inf. esq."
-                                GamingCorner.BOTTOM_END -> "inf. dir."
-                            }
-                            "Modo: Jogo · canto preferido ${cornerLabel} · passivo=${if (st.passive) "sim" else "não"}"
+                            val cornerLabel = getString(
+                                when (preferredCorner) {
+                                    GamingCorner.TOP_START -> R.string.gaming_corner_top_start
+                                    GamingCorner.TOP_END -> R.string.gaming_corner_top_end
+                                    GamingCorner.BOTTOM_START -> R.string.gaming_corner_bottom_start
+                                    GamingCorner.BOTTOM_END -> R.string.gaming_corner_bottom_end
+                                }
+                            )
+                            getString(R.string.home_mode_gaming_fmt, cornerLabel, yesNo)
                         } else {
-                            "Modo: Normal · passivo=${if (st.passive) "sim" else "não"}"
+                            getString(R.string.home_mode_normal_fmt, yesNo)
                         }
                     }
                 }
                 launch {
                     vm.lastAlert.collect { e ->
                         lastAlert.text = if (e == null) {
-                            "Nenhum alerta ainda. O widget só desenha o cartão quando chega um alerta — use Testar alerta."
+                            getString(R.string.home_no_alert_yet)
                         } else {
                             val parts = listOfNotNull(
                                 e.name.takeIf { it.isNotBlank() },
                                 e.amount.takeIf { it.isNotBlank() },
                                 e.message.takeIf { it.isNotBlank() }
                             )
-                            val origem = if (e.source == gg.alertoverlay.app.alerts.AlertEvent.Source.TEST) "teste" else "widget"
-                            "Último (${origem}): " + parts.joinToString(" · ")
+                            val origem = getString(
+                                if (e.source == gg.alertoverlay.app.alerts.AlertEvent.Source.TEST) R.string.source_test
+                                else R.string.source_widget
+                            )
+                            getString(R.string.home_last_alert_fmt, origem, parts.joinToString(" · "))
                         }
                     }
                 }
                 launch {
                     vm.alertQueue.collect {
-                        queueInfo.text = "Fila: ${vm.alertQueue.value.size} · Histórico: ${vm.alertHistory.value.size}"
+                        queueInfo.text = getString(R.string.queue_history_fmt, vm.alertQueue.value.size, vm.alertHistory.value.size)
                     }
                 }
                 launch {
                     vm.alertHistory.collect { hist ->
-                        queueInfo.text = "Fila: ${vm.alertQueue.value.size} · Histórico: ${hist.size}"
+                        queueInfo.text = getString(R.string.queue_history_fmt, vm.alertQueue.value.size, hist.size)
                     }
                 }
             }
@@ -213,9 +219,9 @@ class HomeFragment : Fragment() {
         val ctx = requireContext()
         if (!Permissions.canDrawOverlays(ctx)) {
             startAfterPermission = true
-            toast("Conceda a permissão de sobreposição para o Alert Overlay.")
+            toast(getString(R.string.toast_grant_overlay_app))
             runCatching { overlayPermissionLauncher.launch(Permissions.overlaySettingsIntent(ctx)) }
-                .onFailure { toast("Não foi possível abrir as configurações de sobreposição.") }
+                .onFailure { toast(getString(R.string.toast_cannot_open_overlay_settings)) }
             return
         }
         startOverlay()
@@ -223,7 +229,7 @@ class HomeFragment : Fragment() {
 
     private fun startOverlay() {
         runCatching { OverlayCommands.start(requireContext()) }
-            .onFailure { toast("Não foi possível iniciar o overlay: ${it.message}") }
+            .onFailure { toast(getString(R.string.toast_cannot_start_overlay_fmt, it.message ?: "")) }
     }
 
     private fun toast(msg: String) {

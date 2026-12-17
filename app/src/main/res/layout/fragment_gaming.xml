@@ -26,39 +26,39 @@
                     style="@style/TextAppearance.LivePix.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Modo Jogo" />
+                    android:text="@string/gaming_title" />
 
                 <TextView
                     style="@style/TextAppearance.LivePix.Label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Modo global para jogos, compatível com qualquer título. Quando ativo, todas as janelas usam posicionamento por canto seguro, modo passivo, redução de animações e a duração de alerta do jogo. Tamanho, posição e estilo de cada janela continuam sendo editados na aba Janelas." />
+                    android:text="@string/gaming_intro" />
 
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchGaming"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Ativar Modo Jogo" />
+                    android:text="@string/gaming_enable" />
 
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchOnlyOnAlert"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Mostrar overlay somente durante alertas" />
+                    android:text="@string/gaming_only_on_alert" />
 
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchGamingPassive"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Modo passivo (não interceptar toques)" />
+                    android:text="@string/gaming_passive" />
 
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchReduceMotion"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Reduzir animações (economia de CPU/GPU)" />
+                    android:text="@string/gaming_reduce_motion" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -78,14 +78,14 @@
                     style="@style/TextAppearance.LivePix.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Posição segura no jogo" />
+                    android:text="@string/gaming_safe_pos_title" />
 
                 <TextView
                     style="@style/TextAppearance.LivePix.Label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Canto preferido. Se ele colidir com uma área proibida ativa, o app escolhe automaticamente o próximo canto livre." />
+                    android:text="@string/gaming_corner_desc" />
 
                 <com.google.android.material.button.MaterialButtonToggleGroup
                     android:id="@+id/cornerGroup"
@@ -102,7 +102,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Sup. esq." />
+                        android:text="@string/gaming_corner_top_start" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCornerTopEnd"
@@ -110,7 +110,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Sup. dir." />
+                        android:text="@string/gaming_corner_top_end" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCornerBottomStart"
@@ -118,7 +118,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Inf. esq." />
+                        android:text="@string/gaming_corner_bottom_start" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnCornerBottomEnd"
@@ -126,7 +126,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Inf. dir." />
+                        android:text="@string/gaming_corner_bottom_end" />
                 </com.google.android.material.button.MaterialButtonToggleGroup>
 
                 <TextView
@@ -135,7 +135,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="Duração do alerta no jogo: 5,0 s" />
+                    android:text="@string/gaming_duration_label" />
 
                 <com.google.android.material.slider.Slider
                     android:id="@+id/sliderGamingDuration"
@@ -165,14 +165,14 @@
                     style="@style/TextAppearance.LivePix.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Áreas proibidas" />
+                    android:text="@string/gaming_forbidden_title" />
 
                 <TextView
                     style="@style/TextAppearance.LivePix.Label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Regiões genéricas da tela (em paisagem) onde o overlay não deve aparecer. Ative apenas as que correspondem ao layout de controles do jogo que você está usando; o posicionamento é recalculado entre os cantos livres." />
+                    android:text="@string/gaming_forbidden_desc" />
 
                 <LinearLayout
                     android:id="@+id/forbiddenContainer"
@@ -199,14 +199,14 @@
                     style="@style/TextAppearance.LivePix.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Ajustes das janelas no Modo Jogo" />
+                    android:text="@string/gaming_tune_title" />
 
                 <TextView
                     style="@style/TextAppearance.LivePix.Label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Ajuste largura, altura, opacidade, cantos e URL de cada janela na aba Janelas. As configurações do Modo Jogo ficam salvas separadamente por aqui e não alteram os estilos individuais das janelas." />
+                    android:text="@string/gaming_tune_desc" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

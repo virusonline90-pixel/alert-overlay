@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.core.content.FileProvider
+import gg.alertoverlay.app.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -97,12 +98,13 @@ object UpdateManager {
     }
 
     suspend fun download(
+        context: Context,
         info: UpdateInfo,
         dir: File,
         onProgress: (Int) -> Unit
     ): File = withContext(Dispatchers.IO) {
         if (!dir.exists() && !dir.mkdirs()) {
-            throw IOException("Nao foi possivel preparar a pasta de atualizacao.")
+            throw IOException(context.getString(R.string.update_err_prepare))
         }
         val target = File(dir, "AlertOverlay-${info.tag}.apk")
         val part = File(dir, "update-${info.tag}.part")
@@ -117,7 +119,7 @@ object UpdateManager {
                 setRequestProperty("Accept", "application/octet-stream")
             }
             if (conn.responseCode !in 200..299) {
-                throw IOException("Servidor respondeu ${conn.responseCode}.")
+                throw IOException(context.getString(R.string.update_err_server, conn.responseCode))
             }
             val total = conn.contentLengthLong.takeIf { it > 0 } ?: info.size
             var written = 0L
@@ -141,11 +143,11 @@ object UpdateManager {
                     output.flush()
                 }
             }
-            if (written <= 0L) throw IOException("Arquivo de atualizacao vazio.")
+            if (written <= 0L) throw IOException(context.getString(R.string.update_err_empty))
             if (info.sha256 != null) {
                 val actual = sha256(part)
                 if (!actual.equals(info.sha256, ignoreCase = true)) {
-                    throw IOException("Integridade do APK baixado nao confere.")
+                    throw IOException(context.getString(R.string.update_err_integrity))
                 }
             }
             if (target.exists()) target.delete()
@@ -157,7 +159,7 @@ object UpdateManager {
             target
         } catch (t: Throwable) {
             runCatching { part.delete() }
-            throw if (t is IOException) t else IOException(t.message ?: "Falha no download.")
+            throw if (t is IOException) t else IOException(t.message ?: context.getString(R.string.update_err_download))
         } finally {
             runCatching { conn?.disconnect() }
         }

@@ -15,6 +15,8 @@ import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -22,6 +24,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import gg.alertoverlay.app.R
 import gg.alertoverlay.app.capture.CaptureDiagnosticService
@@ -53,7 +56,7 @@ class SystemFragment : Fragment() {
         if (result.resultCode == Activity.RESULT_OK && data != null) {
             CaptureDiagnosticService.start(requireContext(), result.resultCode, data)
         } else {
-            toast("Consentimento de captura não concedido.")
+            toast(getString(R.string.toast_capture_consent_denied))
         }
     }
 
@@ -68,7 +71,7 @@ class SystemFragment : Fragment() {
 
         view.findViewById<MaterialButton>(R.id.btnOverlayPerm).setOnClickListener {
             runCatching { overlaySettingsLauncher.launch(Permissions.overlaySettingsIntent(requireContext())) }
-                .onFailure { toast("Não foi possível abrir as configurações de sobreposição.") }
+                .onFailure { toast(getString(R.string.toast_cannot_open_overlay_settings)) }
         }
         view.findViewById<MaterialButton>(R.id.btnNotifPerm).setOnClickListener {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -84,7 +87,7 @@ class SystemFragment : Fragment() {
             runCatching { batterySettingsLauncher.launch(Permissions.batterySettingsIntent()) }
                 .onFailure {
                     runCatching { batterySettingsLauncher.launch(Permissions.appDetailsIntent(requireContext())) }
-                        .onFailure { toast("Não foi possível abrir as configurações de bateria.") }
+                        .onFailure { toast(getString(R.string.toast_cannot_open_battery_settings)) }
                 }
         }
 
@@ -92,6 +95,36 @@ class SystemFragment : Fragment() {
         switchAutoStart.setOnCheckedChangeListener { _, c ->
             if (!syncing) vm.updateSystem { it.copy(autoStart = c) }
         }
+
+        view.findViewById<MaterialButton>(R.id.btnLanguage).setOnClickListener {
+            val labels = arrayOf(
+                getString(R.string.language_system),
+                getString(R.string.language_pt),
+                getString(R.string.language_en),
+                getString(R.string.language_es)
+            )
+            val current = AppCompatDelegate.getApplicationLocales().toLanguageTags().lowercase()
+            val checked = when {
+                current.startsWith("pt") -> 1
+                current.startsWith("en") -> 2
+                current.startsWith("es") -> 3
+                else -> 0
+            }
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.language_dialog_title)
+                .setSingleChoiceItems(labels, checked) { d, which ->
+                    val locales = when (which) {
+                        1 -> LocaleListCompat.forLanguageTags("pt-BR")
+                        2 -> LocaleListCompat.forLanguageTags("en")
+                        3 -> LocaleListCompat.forLanguageTags("es")
+                        else -> LocaleListCompat.getEmptyLocaleList()
+                    }
+                    d.dismiss()
+                    AppCompatDelegate.setApplicationLocales(locales)
+                }
+                .show()
+        }
+        updateLanguageButton()
 
         val btnCapture = view.findViewById<MaterialButton>(R.id.btnCaptureTest)
         val txtResult = view.findViewById<TextView>(R.id.txtCaptureResult)
@@ -101,38 +134,45 @@ class SystemFragment : Fragment() {
         btnCapture.setOnClickListener {
             val st = vm.overlayState.value
             if (!st.serviceRunning || !st.windowVisible) {
-                toast("Ative o overlay e deixe-o visível antes do teste de captura.")
+                toast(getString(R.string.toast_enable_overlay_visible_capture))
                 return@setOnClickListener
             }
             val mpm = requireContext()
                 .getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             runCatching { captureConsentLauncher.launch(mpm.createScreenCaptureIntent()) }
-                .onFailure { toast("Não foi possível solicitar a captura de tela.") }
+                .onFailure { toast(getString(R.string.toast_cannot_request_capture)) }
         }
 
         btnCopy.setOnClickListener {
             val report = vm.overlayState.value.lastCapture
             if (report == null) {
-                toast("Nenhum relatório para copiar.")
+                toast(getString(R.string.toast_no_report_copy))
             } else {
                 val cm = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                cm.setPrimaryClip(ClipData.newPlainText("Alert Overlay capture report", report.toText()))
-                toast("Relatório copiado.")
+                cm.setPrimaryClip(ClipData.newPlainText("Alert Overlay capture report", report.toText(requireContext())))
+                toast(getString(R.string.toast_report_copied))
             }
         }
 
         val txtTwitch = view.findViewById<TextView>(R.id.txtTwitchStatus)
         val twitchInstalled = vm.isTwitchInstalled()
         txtTwitch.text = buildString {
-            append(if (twitchInstalled) "App da Twitch: instalado." else "App da Twitch: não encontrado neste aparelho.")
-            append("\nA compatibilidade real com a transmissão da Twitch só pode ser confirmada por um teste de transmissão (veja o roteiro abaixo).")
+            append(getString(if (twitchInstalled) R.string.system_report_twitch_installed else R.string.system_report_twitch_missing))
+            append("\n")
+            append(getString(R.string.system_report_compat_note))
         }
 
         val txtAppInfo = view.findViewById<TextView>(R.id.txtAppInfo)
         val version = runCatching {
             requireContext().packageManager.getPackageInfo(requireContext().packageName, 0).versionName
         }.getOrNull() ?: "1.0.0"
-        txtAppInfo.text = "Alert Overlay $version · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) · ${Build.SUPPORTED_ABIS.firstOrNull() ?: "?"}"
+        txtAppInfo.text = getString(
+            R.string.system_app_info_fmt,
+            version,
+            Build.VERSION.RELEASE,
+            Build.VERSION.SDK_INT,
+            Build.SUPPORTED_ABIS.firstOrNull() ?: "?"
+        )
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -140,10 +180,10 @@ class SystemFragment : Fragment() {
                     vm.overlayState.collect { st ->
                         val r = st.lastCapture
                         if (r == null) {
-                            txtResult.text = "Nenhum teste executado ainda."
+                            txtResult.text = getString(R.string.system_no_test)
                             txtDetail.text = ""
                         } else {
-                            txtResult.text = "${r.verdictLabel}\n${r.message}"
+                            txtResult.text = "${r.verdictLabel(requireContext())}\n${r.message}"
                             txtDetail.text = renderDetail(r)
                         }
                     }
@@ -160,11 +200,15 @@ class SystemFragment : Fragment() {
     }
 
     private fun renderDetail(r: CaptureReport): String = buildString {
-        append("Tela: ${r.width}×${r.height} px · Overlay: ${r.overlayRect ?: "n/d"}\n")
-        append("Alteração dentro do overlay: ${"%.2f".format(r.changedInsideOverlay * 100)}% · fora: ${"%.2f".format(r.changedOutsideOverlay * 100)}%\n")
-        if (r.frameAFile != null) append("Quadro A: ${r.frameAFile}\n")
-        if (r.frameBFile != null) append("Quadro B: ${r.frameBFile}\n")
-        if (r.reportFile != null) append("Relatório: ${r.reportFile}")
+        append(getString(R.string.system_detail_screen_fmt, r.width, r.height, r.overlayRect?.toString() ?: "n/d"))
+        append(getString(
+            R.string.system_report_motion_fmt,
+            "%.2f".format(r.changedInsideOverlay * 100),
+            "%.2f".format(r.changedOutsideOverlay * 100)
+        ))
+        if (r.frameAFile != null) append(getString(R.string.system_report_frame_a, r.frameAFile))
+        if (r.frameBFile != null) append(getString(R.string.system_report_frame_b, r.frameBFile))
+        if (r.reportFile != null) append(getString(R.string.system_detail_report_file_fmt, r.reportFile))
     }
 
     override fun onResume() {
@@ -177,15 +221,34 @@ class SystemFragment : Fragment() {
         val ctx = requireContext()
         val overlayOk = Permissions.canDrawOverlays(ctx)
         v.findViewById<TextView>(R.id.txtOverlayPerm).text =
-            "Sobreposição (SYSTEM_ALERT_WINDOW): ${if (overlayOk) "concedida" else "não concedida"}"
+            getString(if (overlayOk) R.string.perm_overlay_granted else R.string.perm_overlay_denied)
         v.findViewById<MaterialButton>(R.id.btnOverlayPerm).text =
-            if (overlayOk) "Gerenciar permissão de sobreposição" else "Conceder sobreposição"
+            getString(if (overlayOk) R.string.perm_overlay_manage else R.string.system_grant_overlay)
         val notifOk = Permissions.areNotificationsEnabled(ctx)
         v.findViewById<TextView>(R.id.txtNotifPerm).text =
-            "Notificações do serviço: ${if (notifOk) "habilitadas" else "desabilitadas"}"
+            getString(if (notifOk) R.string.perm_notif_enabled else R.string.perm_notif_disabled)
         val batteryOk = Permissions.isIgnoringBatteryOptimizations(ctx)
         v.findViewById<TextView>(R.id.txtBattery).text =
-            "Otimização de bateria: ${if (batteryOk) "desativada para o app" else "ativa (pode encerrar o overlay em segundo plano)"}"
+            getString(if (batteryOk) R.string.perm_battery_ok else R.string.perm_battery_active)
+        updateLanguageButton()
+    }
+
+    private fun updateLanguageButton() {
+        val v = view ?: return
+        val btn = v.findViewById<MaterialButton>(R.id.btnLanguage) ?: return
+        val locales = AppCompatDelegate.getApplicationLocales()
+        val label = if (locales.isEmpty) {
+            getString(R.string.language_system)
+        } else {
+            val tag = locales.toLanguageTags().lowercase()
+            when {
+                tag.startsWith("pt") -> getString(R.string.language_pt)
+                tag.startsWith("en") -> getString(R.string.language_en)
+                tag.startsWith("es") -> getString(R.string.language_es)
+                else -> tag
+            }
+        }
+        btn.text = getString(R.string.system_language_fmt, label)
     }
 
     private fun toast(msg: String) {

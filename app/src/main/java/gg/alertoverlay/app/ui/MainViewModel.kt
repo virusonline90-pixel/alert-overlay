@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import gg.alertoverlay.app.AlertOverlayApp
+import gg.alertoverlay.app.R
 import gg.alertoverlay.app.alerts.AlertCenter
 import gg.alertoverlay.app.alerts.AlertEvent
 import gg.alertoverlay.app.overlay.OverlayController
@@ -88,7 +89,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val cascade = (s.windows.size.coerceAtMost(2) * 28 * density).toInt()
         val profile = WindowProfile(
             id = id,
-            name = "Janela $n",
+            name = getApplication<Application>().getString(R.string.window_name_fmt, n),
             url = WIDGET_URL,
             config = OverlayConfig(x = cascade, y = cascade),
             alerts = s.windows.firstOrNull()?.alerts ?: AlertSettings()

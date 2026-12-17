@@ -27,6 +27,7 @@ import gg.alertoverlay.app.R
 import gg.alertoverlay.app.overlay.OverlayCommands
 import gg.alertoverlay.app.overlay.OverlayController
 import gg.alertoverlay.app.overlay.OverlayService
+import gg.alertoverlay.app.util.locString
 import gg.alertoverlay.app.util.screenSize
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -77,7 +78,7 @@ class CaptureDiagnosticService : Service() {
         startAsForeground()
 
         if (resultCode != Activity.RESULT_OK || data == null) {
-            publishError("Consentimento de captura nao concedido.")
+            publishError(locString(R.string.toast_capture_consent_denied))
             stopSelf()
             return START_NOT_STICKY
         }
@@ -96,8 +97,8 @@ class CaptureDiagnosticService : Service() {
         )
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_alert)
-            .setContentTitle("LivePix Overlay")
-            .setContentText("Executando teste de captura de tela…")
+            .setContentTitle(locString(R.string.app_name))
+            .setContentText(locString(R.string.capture_running))
             .setOngoing(true)
             .setContentIntent(pi)
             .build()
@@ -125,7 +126,7 @@ class CaptureDiagnosticService : Service() {
                 publish(
                     CaptureAnalyzer.errorReport(
                         w, h, null,
-                        "Ative o overlay (Inicio > Ativar) e deixe-o visivel antes de rodar o teste de captura."
+                        locString(R.string.capture_need_overlay)
                     )
                 )
                 return
@@ -135,7 +136,7 @@ class CaptureDiagnosticService : Service() {
             val mp = mpm.getMediaProjection(resultCode, data)
             if (mp == null) {
                 publish(
-                    CaptureAnalyzer.errorReport(w, h, initialRect, "MediaProjection retornou nulo.")
+                    CaptureAnalyzer.errorReport(w, h, initialRect, locString(R.string.capture_err_projection_null))
                 )
                 return
             }
@@ -162,13 +163,13 @@ class CaptureDiagnosticService : Service() {
             OverlayCommands.hide(this@CaptureDiagnosticService)
             delay(700)
             val bitmapA = withContext(Dispatchers.Default) { grabFrame(reader, w, h) }
-                ?: throw IllegalStateException("Nao foi possivel capturar o quadro A.")
+                ?: throw IllegalStateException(locString(R.string.capture_err_grab_frame_a))
 
             // 2) Overlay visivel -> quadro B
             OverlayCommands.show(this@CaptureDiagnosticService)
             delay(800)
             val bitmapB = withContext(Dispatchers.Default) { grabFrame(reader, w, h) }
-                ?: throw IllegalStateException("Nao foi possivel capturar o quadro B.")
+                ?: throw IllegalStateException(locString(R.string.capture_err_grab_frame_b))
 
             val rect: Rect? = OverlayController.state.value.overlayRect ?: initialRect
 
@@ -191,9 +192,9 @@ class CaptureDiagnosticService : Service() {
                 val a = android.graphics.BitmapFactory.decodeFile(fa.absolutePath)
                 val b = android.graphics.BitmapFactory.decodeFile(fb.absolutePath)
                 if (a == null || b == null) {
-                    CaptureAnalyzer.errorReport(w, h, rect, "Falha ao reler os quadros salvos.")
+                    CaptureAnalyzer.errorReport(w, h, rect, locString(R.string.capture_err_reread_frames))
                 } else {
-                    val r = CaptureAnalyzer.analyze(a, b, rect, frameAFile, frameBFile)
+                    val r = CaptureAnalyzer.analyze(this@CaptureDiagnosticService, a, b, rect, frameAFile, frameBFile)
                     a.recycle()
                     b.recycle()
                     r
@@ -204,7 +205,7 @@ class CaptureDiagnosticService : Service() {
             publish(
                 CaptureAnalyzer.errorReport(
                     w, h, OverlayController.state.value.overlayRect,
-                    "Falha no teste de captura: ${t.message ?: t.javaClass.simpleName}",
+                    locString(R.string.capture_err_failed_fmt, t.message ?: t.javaClass.simpleName),
                     frameAFile, frameBFile
                 )
             )
@@ -222,7 +223,7 @@ class CaptureDiagnosticService : Service() {
 
     private fun withReportFile(report: CaptureReport, dir: File, ts: Long): CaptureReport {
         val file = File(dir, "capture_$ts.txt")
-        runCatching { file.writeText(report.toText()) }
+        runCatching { file.writeText(report.toText(this@CaptureDiagnosticService)) }
         return report.copy(reportFile = file.absolutePath)
     }
 
@@ -293,9 +294,9 @@ class CaptureDiagnosticService : Service() {
             if (nm.getNotificationChannel(CHANNEL_ID) == null) {
                 val ch = NotificationChannel(
                     CHANNEL_ID,
-                    "Teste de captura",
+                    locString(R.string.capture_channel_title),
                     NotificationManager.IMPORTANCE_LOW
-                ).apply { description = "Execucao do teste local de captura de tela" }
+                ).apply { description = locString(R.string.capture_channel_desc) }
                 nm.createNotificationChannel(ch)
             }
         }

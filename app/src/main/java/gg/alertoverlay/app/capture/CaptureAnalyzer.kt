@@ -1,7 +1,10 @@
 package gg.alertoverlay.app.capture
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Rect
+import gg.alertoverlay.app.R
+import gg.alertoverlay.app.util.locString
 import kotlin.math.abs
 
 /**
@@ -12,6 +15,7 @@ import kotlin.math.abs
 object CaptureAnalyzer {
 
     fun analyze(
+        context: Context,
         a: Bitmap,
         b: Bitmap,
         overlayRect: Rect?,
@@ -21,7 +25,7 @@ object CaptureAnalyzer {
         val w = a.width
         val h = a.height
         if (b.width != w || b.height != h) {
-            return errorReport(w, h, overlayRect, "Quadros com dimensoes diferentes.", frameAFile, frameBFile)
+            return errorReport(w, h, overlayRect, context.locString(R.string.capture_err_frame_diff), frameAFile, frameBFile)
         }
         if (overlayRect == null || overlayRect.isEmpty) {
             return CaptureReport(
@@ -32,7 +36,7 @@ object CaptureAnalyzer {
                 width = w,
                 height = h,
                 overlayRect = null,
-                message = "Overlay nao estava visivel/ativo durante a captura. Ative o overlay e tente novamente com a tela do jogo parada.",
+                message = context.locString(R.string.capture_err_not_visible),
                 frameAFile = frameAFile,
                 frameBFile = frameBFile
             )
@@ -49,7 +53,7 @@ object CaptureAnalyzer {
                 width = w,
                 height = h,
                 overlayRect = overlayRect,
-                message = "O retangulo do overlay esta fora da area capturada.",
+                message = context.locString(R.string.capture_err_rect_outside),
                 frameAFile = frameAFile,
                 frameBFile = frameBFile
             )
@@ -95,16 +99,13 @@ object CaptureAnalyzer {
 
         val (verdict, message) = when {
             inTotal < 30 -> CaptureVerdict.INCONCLUSIVE to
-                "Regiao do overlay muito pequena na captura; aumente o overlay e repita."
+                context.locString(R.string.capture_err_too_small)
             captured -> CaptureVerdict.CAPTURED to
-                "A projecao local do Android (MediaProjection) incluiu a janela do overlay. " +
-                "Isso valida a captura de tela do sistema, mas NAO garante que o app oficial da Twitch " +
-                "ira captura-la: faca o teste de transmissao descrito no README."
+                context.locString(R.string.capture_msg_captured)
             insideRatio < 0.0015f -> CaptureVerdict.NOT_CAPTURED to
-                "A regiao do overlay nao mudou entre os quadros (overlay oculto x visivel). " +
-                "A projecao usada neste teste nao incluiu a janela flutuante."
+                context.locString(R.string.capture_msg_not_captured)
             else -> CaptureVerdict.INCONCLUSIVE to
-                "Houve mudancas na tela (jogo/animacoes). Repita com a tela estatica para um resultado confiavel."
+                context.locString(R.string.capture_msg_motion)
         }
 
         return CaptureReport(

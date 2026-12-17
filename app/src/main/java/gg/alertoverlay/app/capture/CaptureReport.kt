@@ -1,6 +1,9 @@
 package gg.alertoverlay.app.capture
 
+import android.content.Context
 import android.graphics.Rect
+import gg.alertoverlay.app.R
+import gg.alertoverlay.app.util.locString
 
 enum class CaptureVerdict { CAPTURED, NOT_CAPTURED, INCONCLUSIVE, ERROR }
 
@@ -18,25 +21,26 @@ data class CaptureReport(
     val frameBFile: String? = null,
     val reportFile: String? = null
 ) {
-    val verdictLabel: String
-        get() = when (verdict) {
-            CaptureVerdict.CAPTURED -> "Overlay CAPTURADO na projecao local"
-            CaptureVerdict.NOT_CAPTURED -> "Overlay NAO apareceu na projecao local"
-            CaptureVerdict.INCONCLUSIVE -> "Inconclusivo"
-            CaptureVerdict.ERROR -> "Erro no teste"
-        }
+    fun verdictLabel(context: Context): String = when (verdict) {
+        CaptureVerdict.CAPTURED -> context.locString(R.string.capture_verdict_captured)
+        CaptureVerdict.NOT_CAPTURED -> context.locString(R.string.capture_verdict_not_captured)
+        CaptureVerdict.INCONCLUSIVE -> context.locString(R.string.capture_verdict_inconclusive)
+        CaptureVerdict.ERROR -> context.locString(R.string.capture_verdict_error)
+    }
 
-    fun toText(): String = buildString {
-        appendLine("LivePix Overlay - Relatorio de captura")
-        appendLine("Data: ${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date(timestamp))}")
-        appendLine("Veredito: $verdictLabel")
-        appendLine("Mensagem: $message")
-        appendLine("Tela: ${width}x${height}")
-        appendLine("Overlay rect: ${overlayRect ?: "n/d"}")
-        appendLine("Pixels alterados dentro do overlay: ${"%.2f".format(changedInsideOverlay * 100)}%")
-        appendLine("Pixels alterados fora do overlay: ${"%.2f".format(changedOutsideOverlay * 100)}%")
-        appendLine("Pixels alterados no total: ${"%.2f".format(changedTotal * 100)}%")
-        if (frameAFile != null) appendLine("Quadro A (overlay oculto): $frameAFile")
-        if (frameBFile != null) appendLine("Quadro B (overlay visivel): $frameBFile")
+    fun toText(context: Context): String = buildString {
+        appendLine(context.locString(R.string.capture_report_title))
+        val date = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US)
+            .format(java.util.Date(timestamp))
+        appendLine(context.locString(R.string.capture_report_date_fmt, date))
+        appendLine(context.locString(R.string.capture_report_verdict_fmt, verdictLabel(context)))
+        appendLine(context.locString(R.string.capture_report_message_fmt, message))
+        appendLine(context.locString(R.string.capture_report_screen_fmt, width, height))
+        appendLine(context.locString(R.string.capture_report_overlay_rect_fmt, overlayRect?.toString() ?: "n/d"))
+        appendLine(context.locString(R.string.capture_report_inside_fmt, "%.2f".format(changedInsideOverlay * 100)))
+        appendLine(context.locString(R.string.capture_report_outside_fmt, "%.2f".format(changedOutsideOverlay * 100)))
+        appendLine(context.locString(R.string.capture_report_total_fmt, "%.2f".format(changedTotal * 100)))
+        if (frameAFile != null) appendLine(context.locString(R.string.capture_report_frame_a_fmt, frameAFile))
+        if (frameBFile != null) appendLine(context.locString(R.string.capture_report_frame_b_fmt, frameBFile))
     }
 }

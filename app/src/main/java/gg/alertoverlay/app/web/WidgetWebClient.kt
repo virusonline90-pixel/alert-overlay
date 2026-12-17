@@ -12,6 +12,8 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import gg.alertoverlay.app.R
+import gg.alertoverlay.app.util.locString
 
 interface WidgetEvents {
     fun onWidgetLoaded()
@@ -74,7 +76,7 @@ class WidgetWebClient(
     ) {
         super.onReceivedError(view, request, error)
         if (!request.isForMainFrame) return
-        val message = describeError(error.errorCode, error.description?.toString())
+        val message = describeError(context, error.errorCode, error.description?.toString())
         Log.w(TAG, "erro ao carregar widget: $message")
         events.onWidgetError(message)
     }
@@ -88,19 +90,19 @@ class WidgetWebClient(
         if (!request.isForMainFrame) return
         val code = errorResponse.statusCode
         if (code >= 400) {
-            events.onWidgetError("O widget respondeu HTTP $code.")
+            events.onWidgetError(context.locString(R.string.widget_http_error, code))
         }
     }
 
     override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
         // Nao chamar handler.proceed(): certificado invalido = conexao cancelada.
         handler.cancel()
-        events.onWidgetError("Certificado SSL invalido para o widget.")
+        events.onWidgetError(context.locString(R.string.widget_ssl_invalid))
     }
 
     override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
         Log.e(TAG, "renderizador do WebView encerrado (crash=${detail.didCrash()})")
-        events.onWidgetError("O renderizador da WebView foi encerrado pelo sistema. Recarregando…")
+        events.onWidgetError(context.locString(R.string.widget_renderer_gone))
         return true
     }
 
@@ -126,17 +128,17 @@ class WidgetWebClient(
             return h == b || h.endsWith(".$b") || b.endsWith(".$h")
         }
 
-        private fun describeError(code: Int, description: String?): String {
+        private fun describeError(context: android.content.Context, code: Int, description: String?): String {
             val base = when (code) {
-                android.webkit.WebViewClient.ERROR_HOST_LOOKUP -> "Sem conexao com o servidor (DNS)."
-                android.webkit.WebViewClient.ERROR_CONNECT -> "Nao foi possivel conectar ao servidor."
-                android.webkit.WebViewClient.ERROR_TIMEOUT -> "Tempo esgotado ao carregar o widget."
-                android.webkit.WebViewClient.ERROR_FAILED_SSL_HANDSHAKE -> "Falha no handshake SSL."
-                android.webkit.WebViewClient.ERROR_BAD_URL -> "Endereco do widget invalido."
-                android.webkit.WebViewClient.ERROR_UNSUPPORTED_SCHEME -> "Esquema de URL nao suportado."
-                android.webkit.WebViewClient.ERROR_REDIRECT_LOOP -> "Loop de redirecionamento."
-                android.webkit.WebViewClient.ERROR_IO -> "Erro de entrada/saida."
-                else -> "Falha ao carregar o widget (codigo $code)."
+                android.webkit.WebViewClient.ERROR_HOST_LOOKUP -> context.locString(R.string.widget_err_dns)
+                android.webkit.WebViewClient.ERROR_CONNECT -> context.locString(R.string.widget_err_connect)
+                android.webkit.WebViewClient.ERROR_TIMEOUT -> context.locString(R.string.widget_err_timeout)
+                android.webkit.WebViewClient.ERROR_FAILED_SSL_HANDSHAKE -> context.locString(R.string.widget_err_ssl_handshake)
+                android.webkit.WebViewClient.ERROR_BAD_URL -> context.locString(R.string.widget_err_bad_url)
+                android.webkit.WebViewClient.ERROR_UNSUPPORTED_SCHEME -> context.locString(R.string.widget_err_scheme)
+                android.webkit.WebViewClient.ERROR_REDIRECT_LOOP -> context.locString(R.string.widget_err_redirect)
+                android.webkit.WebViewClient.ERROR_IO -> context.locString(R.string.widget_err_io)
+                else -> context.locString(R.string.widget_err_generic, code)
             }
             return if (description.isNullOrBlank()) base else "$base $description"
         }

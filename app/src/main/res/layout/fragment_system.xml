@@ -26,7 +26,7 @@
                     style="@style/TextAppearance.LivePix.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Permissões" />
+                    android:text="@string/system_permissions_title" />
 
                 <TextView
                     android:id="@+id/txtOverlayPerm"
@@ -34,7 +34,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Sobreposição: verificando…" />
+                    android:text="@string/system_overlay_checking" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnOverlayPerm"
@@ -42,7 +42,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="Conceder sobreposição" />
+                    android:text="@string/system_grant_overlay" />
 
                 <TextView
                     android:id="@+id/txtNotifPerm"
@@ -50,7 +50,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Notificações: verificando…" />
+                    android:text="@string/system_notifications_checking" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnNotifPerm"
@@ -58,7 +58,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="Conceder notificações" />
+                    android:text="@string/system_grant_notifications" />
 
                 <TextView
                     android:id="@+id/txtBattery"
@@ -66,7 +66,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Otimização de bateria: verificando…" />
+                    android:text="@string/system_battery_checking" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnBattery"
@@ -74,14 +74,22 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="Abrir configurações de bateria" />
+                    android:text="@string/system_open_battery_settings" />
 
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchAutoStart"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Iniciar overlay ao ligar o aparelho" />
+                    android:text="@string/system_autostart" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnLanguage"
+                    style="@style/Widget.LivePix.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/language_dialog_title" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -101,14 +109,14 @@
                     style="@style/TextAppearance.LivePix.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Diagnóstico de captura (MediaProjection)" />
+                    android:text="@string/system_capture_title" />
 
                 <TextView
                     style="@style/TextAppearance.LivePix.Label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="1. Ative o overlay na aba Início.\n2. Toque em 'Testar captura do sistema' e aceite o aviso do Android.\n3. O app esconde o overlay, captura um quadro, mostra o overlay e captura outro. A diferença de pixels dentro da área do overlay indica se a projeção de tela do Android incluiu a janela flutuante.\n4. Este teste NÃO acessa o app da Twitch: valida apenas a projeção do próprio Android." />
+                    android:text="@string/system_capture_steps" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCaptureTest"
@@ -116,7 +124,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="Testar captura do sistema" />
+                    android:text="@string/system_test_capture" />
 
                 <TextView
                     android:id="@+id/txtCaptureResult"
@@ -124,7 +132,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Nenhum teste executado ainda." />
+                    android:text="@string/system_no_test" />
 
                 <TextView
                     android:id="@+id/txtCaptureDetail"
@@ -140,7 +148,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Copiar relatório" />
+                    android:text="@string/system_copy_report" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -160,7 +168,7 @@
                     style="@style/TextAppearance.LivePix.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Compatibilidade com a Twitch" />
+                    android:text="@string/system_twitch_title" />
 
                 <TextView
                     android:id="@+id/txtTwitchStatus"
@@ -168,14 +176,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="App da Twitch: verificando…" />
+                    android:text="@string/system_twitch_checking" />
 
                 <TextView
                     style="@style/TextAppearance.LivePix.Label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="O app oficial da Twitch controla a própria captura de tela; não é possível verificar de dentro deste app se ele inclui janelas SYSTEM_ALERT_WINDOW. Roteiro de validação: (a) rode o teste de captura do sistema acima; (b) se ele capturar o overlay, inicie uma transmissão de teste privada no app da Twitch com o overlay visível e verifique em outro dispositivo se o alerta aparece; (c) acione 'Testar alerta'. Se o overlay não aparecer na transmissão, a Twitch não está capturando a janela flutuante — nesse caso use uma fonte de captura externa (ex.: OBS Studio com captura de tela do Android ou transmissão pelo modo câmera do OBS para a Twitch). O app não implementa transmissão própria." />
+                    android:text="@string/system_twitch_desc" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -196,14 +204,14 @@
                     style="@style/TextAppearance.LivePix.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Economia de recursos" />
+                    android:text="@string/system_perf_title" />
 
                 <TextView
                     style="@style/TextAppearance.LivePix.Label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="O overlay é uma WebView por janela carregando a URL configurada. Para reduzir consumo: use menos janelas, ative o Modo Jogo com 'Mostrar somente durante alertas' e 'Reduzir animações', desative o overlay quando não estiver transmitindo e evite larguras muito grandes. O overlay não solicita localização, câmera, microfone, contatos ou acessibilidade." />
+                    android:text="@string/system_perf_desc" />
 
                 <TextView
                     android:id="@+id/txtAppInfo"
@@ -211,14 +219,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Alert Overlay 2.1.6" />
+                    android:text="@string/system_app_version" />
 
                 <TextView
                     style="@style/TextAppearance.LivePix.Label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Cada janela carrega a URL http/https que você definir na aba Janelas. Não há URL padrão embutida." />
+                    android:text="@string/system_url_note" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

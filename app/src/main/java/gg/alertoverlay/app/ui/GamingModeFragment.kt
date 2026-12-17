@@ -84,8 +84,23 @@ class GamingModeFragment : Fragment() {
         val catalog = (defaults + vm.settings.value.gamingSettings.forbidden)
             .distinctBy { it.id }
         catalog.forEach { area ->
-            val sw = MaterialSwitch(requireContext()).apply {
-                text = "${area.label}  (${(area.left * 100).roundToInt()}%–${(area.right * 100).roundToInt()}% x, ${(area.top * 100).roundToInt()}%–${(area.bottom * 100).roundToInt()}% y)"
+            val ctx = requireContext()
+            val areaLabel = when (area.id) {
+                "minimap" -> ctx.getString(R.string.gaming_area_minimap)
+                "skills" -> ctx.getString(R.string.gaming_area_skills)
+                "joystick" -> ctx.getString(R.string.gaming_area_joystick)
+                "top_hud" -> ctx.getString(R.string.gaming_area_hud)
+                else -> area.label
+            }
+            val sw = MaterialSwitch(ctx).apply {
+                text = ctx.getString(
+                    R.string.gaming_area_label_fmt,
+                    areaLabel,
+                    (area.left * 100).roundToInt(),
+                    (area.right * 100).roundToInt(),
+                    (area.top * 100).roundToInt(),
+                    (area.bottom * 100).roundToInt()
+                )
                 setOnCheckedChangeListener { _, checked ->
                     if (syncing) return@setOnCheckedChangeListener
                     vm.updateGamingMode { g ->
@@ -123,7 +138,7 @@ class GamingModeFragment : Fragment() {
                             sw.isChecked = id in active
                         }
                         syncing = false
-                        lblDuration.text = "Duração do alerta no jogo: ${"%.1f".format(g.alertDurationMs / 1000f)} s"
+                        lblDuration.text = getString(R.string.gaming_duration_fmt, "%.1f".format(g.alertDurationMs / 1000f))
                     }
                 }
             }

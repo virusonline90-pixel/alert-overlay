@@ -9,6 +9,8 @@ import android.view.View
 import android.view.View.MeasureSpec
 import android.webkit.WebSettings
 import android.webkit.WebView
+import gg.alertoverlay.app.R
+import gg.alertoverlay.app.util.locString
 import gg.alertoverlay.app.alerts.AlertEvent
 import gg.alertoverlay.app.storage.WIDGET_URL
 import kotlin.math.min
@@ -149,12 +151,12 @@ class WidgetWebView(
                 stopLoading()
                 loadUrl("about:blank")
             }
-            events.onWidgetError("Defina a URL desta janela na aba Janelas.")
+            events.onWidgetError(context.locString(R.string.overlay_url_required))
             return
         }
         pageHost = runCatching { android.net.Uri.parse(target).host }.getOrNull()
         runCatching { loadUrl(target) }
-            .onFailure { handleLoadError("Nao foi possivel iniciar o carregamento da URL.") }
+            .onFailure { handleLoadError(context.locString(R.string.overlay_load_start_failed)) }
     }
 
     fun reloadWidget() {

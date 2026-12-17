@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:id="@+id/nav_home" android:icon="@drawable/ic_home" android:title="Início" />
-    <item android:id="@+id/nav_window" android:icon="@drawable/ic_window" android:title="Janelas" />
-    <item android:id="@+id/nav_alerts" android:icon="@drawable/ic_alert" android:title="Alertas" />
-    <item android:id="@+id/nav_gaming" android:icon="@drawable/ic_game" android:title="Jogo" />
-    <item android:id="@+id/nav_system" android:icon="@drawable/ic_system" android:title="Sistema" />
+    <item android:id="@+id/nav_home" android:icon="@drawable/ic_home" android:title="@string/nav_home" />
+    <item android:id="@+id/nav_window" android:icon="@drawable/ic_window" android:title="@string/nav_window" />
+    <item android:id="@+id/nav_alerts" android:icon="@drawable/ic_alert" android:title="@string/nav_alerts" />
+    <item android:id="@+id/nav_gaming" android:icon="@drawable/ic_game" android:title="@string/nav_gaming" />
+    <item android:id="@+id/nav_system" android:icon="@drawable/ic_system" android:title="@string/nav_system" />
 </menu>

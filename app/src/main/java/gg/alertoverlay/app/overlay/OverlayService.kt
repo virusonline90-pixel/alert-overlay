@@ -16,6 +16,7 @@ import androidx.core.app.NotificationCompat
 import gg.alertoverlay.app.AlertOverlayApp
 import gg.alertoverlay.app.MainActivity
 import gg.alertoverlay.app.R
+import gg.alertoverlay.app.util.locString
 import gg.alertoverlay.app.alerts.AlertCenter
 import gg.alertoverlay.app.alerts.AlertEvent
 import gg.alertoverlay.app.alerts.AlertPresenter
@@ -145,7 +146,7 @@ class OverlayService : Service() {
                     it.copy(
                         serviceRunning = false,
                         windowAttached = false,
-                        widgetError = "Permissao de sobreposicao nao concedida."
+                        widgetError = locString(R.string.overlay_perm_missing)
                     )
                 }
                 stopSelf()
@@ -162,7 +163,7 @@ class OverlayService : Service() {
                 it.copy(
                     serviceRunning = false,
                     windowAttached = false,
-                    widgetError = "Nao foi possivel anexar nenhuma janela flutuante."
+                    widgetError = locString(R.string.overlay_attach_failed)
                 )
             }
             stopSelf()
@@ -299,9 +300,9 @@ class OverlayService : Service() {
             }
             AlertCenter.submit(
                 AlertEvent(
-                    name = "Jogador de Teste",
+                    name = locString(R.string.test_alert_name),
                     amount = "R$ 25,00",
-                    message = "Alerta nativo de teste (nao e' um alerta real do site)",
+                    message = locString(R.string.test_alert_message),
                     source = AlertEvent.Source.TEST,
                     windowId = target
                 ),
@@ -355,10 +356,10 @@ class OverlayService : Service() {
             if (nm.getNotificationChannel(CHANNEL_ID) == null) {
                 val ch = NotificationChannel(
                     CHANNEL_ID,
-                    "Overlay de alertas",
+                    locString(R.string.notif_channel_name),
                     NotificationManager.IMPORTANCE_LOW
                 ).apply {
-                    description = "Servico em primeiro plano do overlay"
+                    description = locString(R.string.notif_channel_desc)
                     setShowBadge(false)
                 }
                 nm.createNotificationChannel(ch)
@@ -413,19 +414,21 @@ class OverlayService : Service() {
             )
 
         val estado = when {
-            widgetError != null -> "Widget: ${widgetError.take(70)}"
-            !widgetLoaded -> "Carregando widget…"
-            windows > 1 -> "$windows janelas ativas"
-            else -> "Conectado"
+            widgetError != null -> locString(R.string.notif_widget_error_fmt, widgetError.take(70))
+            !widgetLoaded -> locString(R.string.notif_loading)
+            windows > 1 -> locString(R.string.notif_windows_active_fmt, windows)
+            else -> locString(R.string.notif_connected)
         }
-        val modo = if (gaming) "Modo Jogo" else "Normal"
-        val estadoJanela = when {
-            visible -> "Ativo"
-            gaming -> "Aguardando alerta"
-            else -> "Oculto"
-        }
-        val title = "Alert Overlay — $estadoJanela ($modo)"
-        val toggleLabel = if (visible) "Ocultar" else "Mostrar"
+        val modo = locString(if (gaming) R.string.notif_mode_gaming else R.string.notif_mode_normal)
+        val estadoJanela = locString(
+            when {
+                visible -> R.string.notif_state_active
+                gaming -> R.string.notif_state_waiting
+                else -> R.string.notif_state_hidden
+            }
+        )
+        val title = locString(R.string.notif_title_fmt, estadoJanela, modo)
+        val toggleLabel = locString(if (visible) R.string.home_hide else R.string.home_show)
         val toggleAction = if (visible) ACTION_HIDE else ACTION_SHOW
         val toggleRequest = 1
 
@@ -439,8 +442,8 @@ class OverlayService : Service() {
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .addAction(0, toggleLabel, servicePending(toggleRequest, toggleAction))
-            .addAction(0, "Testar alerta", servicePending(2, ACTION_TEST_ALERT))
-            .addAction(0, "Fechar", servicePending(3, ACTION_CLOSE))
+            .addAction(0, locString(R.string.home_test_alert), servicePending(2, ACTION_TEST_ALERT))
+            .addAction(0, locString(R.string.notif_close), servicePending(3, ACTION_CLOSE))
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             builder.setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)

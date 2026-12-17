@@ -24,13 +24,39 @@ dependências).
 | Inspeção do conteúdo | `unzip -l` | OK — `AndroidManifest.xml`, `resources.arsc`, `classes.dex`, `assets/dom_observer.js`, `res/raw/alert_preview.wav`, layouts/drawables presentes |
 | Verificação de recursos referenciados | build falha se algum `@layout/@id/@string/@drawable` não existir | OK (link concluído) |
 
-APK final (build 16, versão 2.1.6): `AlertOverlay-debug.apk`, 7039424 bytes,
+APK final (build 17, versão 2.1.7): `AlertOverlay-debug.apk`, 7268872 bytes,
 SHA-256
-`df7bc8f5bfe747f3f6555605ef3e699de2921f6e3e2b356aeb5fada5ed9e31b6`
+`007c7d63c2c9292751f6eb426395cd88f442b33cd1ee1552ba2e2358bf7eebf0`
 (cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
-`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 9, versionName
-2.1.6, permissão `REQUEST_INSTALL_PACKAGES`), `apksigner verify` (v2 e v3 =
+`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 10, versionName
+2.1.7, permissão `REQUEST_INSTALL_PACKAGES`), `apksigner verify` (v2 e v3 =
 true).
+
+**Build 17 (2.1.7 — suporte a idiomas: Português, English, Español):**
+- Textos visíveis migrados de layouts XML e do código Kotlin para recursos
+  Android: `res/values/strings.xml` (Português do Brasil, padrão),
+  `res/values-en/strings.xml` (English) e `res/values-es/strings.xml`
+  (Español), com 316 strings por idioma (incluindo `app_name`). Foram migrados
+  abas do rodapé, telas Início/Janelas/Alertas/Jogo/Sistema, dicas/placeholders,
+  toasts, rótulos dinâmicos de sliders e coordenadas, nomes padrão de janelas,
+  áreas do Modo Jogo, estados e ações da notificação do overlay, mensagens de
+  erro de carregamento/HTTP/SSL/rede do widget, relatório/vereditos do teste de
+  captura, notificação do teste de captura e diálogo de atualização obrigatória.
+- Nova opção **Sistema → Idioma do app** com diálogo de escolha única:
+  Seguir o sistema, Português, English, Español. Usa
+  `AppCompatDelegate.setApplicationLocales` (persistência automática via
+  `AppLocalesMetadataHolderService` no manifesto); `res/xml/locales_config.xml`
+  declara `pt-BR`, `en`, `es` para o seletor por app do Android 13+. O botão
+  mostra o idioma atual ("Idioma: ...").
+- `util/Localization.kt`: `localizedContext()`/`locString()` para serviços e
+  contextos fora de Activities usarem sempre o idioma escolhido (notificação do
+  overlay, erros do widget, relatório de captura), e `displayName()` para exibir
+  nomes padrão de janela no idioma atual preservando nomes personalizados.
+- Conferências estruturais: compilação completa sem erros, mesmas chaves e
+  mesmos placeholders (`%1$s`, `%2$d`, etc.) nos três idiomas, `aapt2` gerou os
+  três arquivos de recursos no APK. A validação visual/em aparelho (troca de
+  idioma, recriação da Activity, persistência ao reabrir, notificação e overlay
+  no idioma escolhido) depende de teste manual do usuário.
 
 **Build 16 (2.1.6 — atualização obrigatória interna):**
 - Nova checagem no início do app (e ao voltar ao primeiro plano após 1 h):
@@ -251,7 +277,10 @@ Portanto **não** foram validados em execução real:
 - início automático no boot, notificação e comportamento do FGS sob as
   restrições de bateria da Infinix/XOS;
 - compilação via Gradle/AGP (`./gradlew assembleDebug`) e wrapper do Gradle, que
-  não pôde ser gerado neste ambiente.
+  não pôde ser gerado neste ambiente;
+- troca de idioma pelo diálogo **Sistema → Idioma do app** (Português/English/
+  Español/Seguir o sistema), recriação da tela, persistência após fechar e
+  reabrir o app, e tradução da notificação/overlay/relatório de captura.
 
 ## 3. Roteiro de validação manual (recomendado ao instalar)
 
@@ -280,6 +309,10 @@ Portanto **não** foram validados em execução real:
 9. **Twitch**: transmissão de teste privada pelo app oficial com o overlay
    visível; verificar em outro dispositivo se o widget/cartão de teste aparece.
    Se não aparecer, seguir as alternativas descritas no README (OBS etc.).
+10. **Idiomas**: em **Sistema → Idioma do app**, alternar entre Português,
+    English, Español e Seguir o sistema; conferir abas, telas, toasts, nomes
+    padrão de janelas, notificação do overlay e relatório de captura. Fechar e
+    reabrir o app para confirmar que o idioma foi salvo.
 
 ## 4. Riscos conhecidos que só o teste em aparelho pode confirmar
 

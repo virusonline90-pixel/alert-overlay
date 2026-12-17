@@ -31,9 +31,10 @@ class AlertHistoryAdapter : RecyclerView.Adapter<AlertHistoryAdapter.VH>() {
 
     override fun onBindViewHolder(holder: VH, position: Int) {
         val e = items[position]
+        val ctx = holder.itemView.context
         holder.name.text = buildString {
-            append(if (e.name.isBlank()) "Alerta" else e.name)
-            if (e.source == AlertEvent.Source.TEST) append("  ·  TESTE")
+            append(if (e.name.isBlank()) ctx.getString(R.string.alert_history_default_name) else e.name)
+            if (e.source == AlertEvent.Source.TEST) append("  ·  ").append(ctx.getString(R.string.alert_history_test_suffix))
         }
         holder.message.text = e.message.ifBlank { "—" }
         holder.message.visibility = if (e.message.isBlank()) View.GONE else View.VISIBLE

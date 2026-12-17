@@ -8,8 +8,10 @@ import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
+import gg.alertoverlay.app.R
 import gg.alertoverlay.app.storage.AlertSettings
 import gg.alertoverlay.app.util.dpToPx
+import gg.alertoverlay.app.util.locString
 import kotlin.math.roundToInt
 
 /**
@@ -50,7 +52,7 @@ object AlertCardFactory {
         }
 
         if (event.source == AlertEvent.Source.TEST) {
-            card.addView(label(context, "ALERTA DE TESTE", style.accentColor, 10f * style.fontScale * s, bold = true))
+            card.addView(label(context, context.locString(R.string.alert_test_badge), style.accentColor, 10f * style.fontScale * s, bold = true))
         }
         if (style.showName && event.name.isNotBlank()) {
             card.addView(

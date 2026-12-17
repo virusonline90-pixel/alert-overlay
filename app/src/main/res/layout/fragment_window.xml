@@ -27,14 +27,14 @@
                     style="@style/TextAppearance.LivePix.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Janelas flutuantes" />
+                    android:text="@string/window_title" />
 
                 <TextView
                     style="@style/TextAppearance.LivePix.Label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="Cada janela tem URL, tamanho, posição e estilo de alerta próprios. Até 3 janelas simultâneas. A seguir estão as configurações da janela selecionada." />
+                    android:text="@string/window_intro" />
 
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/chipGroupWindows"
@@ -50,7 +50,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="Janela selecionada: —" />
+                    android:text="@string/window_selected_placeholder" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -64,7 +64,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Adicionar janela" />
+                        android:text="@string/window_add" />
 
                     <Space
                         android:layout_width="10dp"
@@ -76,14 +76,14 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Remover janela" />
+                        android:text="@string/window_remove" />
                 </LinearLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:hint="URL da janela (http/https)">
+                    android:hint="@string/window_url_hint">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/editUrl"
@@ -99,7 +99,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Aplicar URL e recarregar" />
+                    android:text="@string/window_apply_url" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -122,7 +122,7 @@
                     style="@style/TextAppearance.LivePix.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Tamanho" />
+                    android:text="@string/window_size_title" />
 
                 <TextView
                     android:id="@+id/lblWidth"
@@ -130,7 +130,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Largura: 600 dp" />
+                    android:text="@string/window_width_label" />
 
                 <com.google.android.material.slider.Slider
                     android:id="@+id/sliderWidth"
@@ -147,7 +147,7 @@
                     style="@style/TextAppearance.LivePix.Label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Altura: 172 dp" />
+                    android:text="@string/window_height_label" />
 
                 <com.google.android.material.slider.Slider
                     android:id="@+id/sliderHeight"
@@ -178,7 +178,7 @@
                     style="@style/TextAppearance.LivePix.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Aparência" />
+                    android:text="@string/window_appearance_title" />
 
                 <TextView
                     android:id="@+id/lblOpacity"
@@ -186,7 +186,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Opacidade: 100%" />
+                    android:text="@string/window_opacity_label" />
 
                 <com.google.android.material.slider.Slider
                     android:id="@+id/sliderOpacity"
@@ -203,7 +203,7 @@
                     style="@style/TextAppearance.LivePix.Label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Cantos arredondados: 18 dp" />
+                    android:text="@string/window_radius_label" />
 
                 <com.google.android.material.slider.Slider
                     android:id="@+id/sliderRadius"
@@ -220,7 +220,7 @@
                     style="@style/TextAppearance.LivePix.Label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Borda: 2 dp" />
+                    android:text="@string/window_border_label" />
 
                 <com.google.android.material.slider.Slider
                     android:id="@+id/sliderBorder"
@@ -237,7 +237,7 @@
                     style="@style/TextAppearance.LivePix.Label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Margem da tela: 8 dp" />
+                    android:text="@string/window_margin_label" />
 
                 <com.google.android.material.slider.Slider
                     android:id="@+id/sliderMargin"
@@ -254,13 +254,13 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="Bloquear posição (impede arrastar/redimensionar)" />
+                    android:text="@string/window_lock" />
 
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchControls"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Mostrar controles na janela" />
+                    android:text="@string/window_show_controls" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -281,14 +281,14 @@
                     style="@style/TextAppearance.LivePix.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Posição" />
+                    android:text="@string/window_position_title" />
 
                 <TextView
                     style="@style/TextAppearance.LivePix.Label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="Coordenadas em pixels a partir do canto superior esquerdo. Deixe em branco para usar o posicionamento padrão (canto superior direito). Arraste a janela pela barra superior para reposicionar." />
+                    android:text="@string/window_position_desc" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -300,7 +300,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:hint="X">
+                        android:hint="@string/window_x_hint">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/editX"
@@ -317,7 +317,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:hint="Y">
+                        android:hint="@string/window_y_hint">
 
                         <com.google.android.material.textfield.TextInputEditText
                             android:id="@+id/editY"
@@ -339,7 +339,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Aplicar coordenadas" />
+                        android:text="@string/window_apply_coords" />
 
                     <Space
                         android:layout_width="10dp"
@@ -351,7 +351,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Restaurar posição" />
+                        android:text="@string/window_restore_pos" />
                 </LinearLayout>
 
                 <TextView
@@ -360,7 +360,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Posição atual: —" />
+                    android:text="@string/window_current_pos_placeholder" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

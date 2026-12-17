@@ -140,10 +140,10 @@ class MainActivity : AppCompatActivity() {
         updateProgress = progress
 
         val dialog = MaterialAlertDialogBuilder(this)
-            .setTitle("Atualização obrigatória")
+            .setTitle(R.string.update_title)
             .setView(layout)
             .setCancelable(false)
-            .setPositiveButton("Atualizando…", null)
+            .setPositiveButton(R.string.update_downloading_wait, null)
             .create()
         dialog.setCanceledOnTouchOutside(false)
         dialog.setOnShowListener {
@@ -169,15 +169,15 @@ class MainActivity : AppCompatActivity() {
         progress?.visibility = View.VISIBLE
         progress?.isIndeterminate = true
         progress?.progress = 0
-        updateMessage?.text = "Baixando a versão ${info.version}…"
-        setUpdateAction("Baixando…", false) {}
+        updateMessage?.text = getString(R.string.update_downloading_version, info.version)
+        setUpdateAction(getString(R.string.update_downloading_wait), false) {}
         downloadJob = lifecycleScope.launch {
             try {
-                val file = UpdateManager.download(info, File(cacheDir, "updates")) { pct ->
+                val file = UpdateManager.download(this@MainActivity, info, File(cacheDir, "updates")) { pct ->
                     updateDialog?.let {
                         progress?.isIndeterminate = false
                         progress?.progress = pct
-                        updateMessage?.text = "Baixando a versão ${info.version}… $pct%"
+                        updateMessage?.text = getString(R.string.update_downloading_version_pct, info.version, pct)
                     }
                 }
                 downloadedApk = file
@@ -186,9 +186,11 @@ class MainActivity : AppCompatActivity() {
                 throw e
             } catch (t: Throwable) {
                 updateProgress?.visibility = View.GONE
-                updateMessage?.text =
-                    "Não foi possível baixar a atualização: ${t.message ?: "erro de rede"}."
-                setUpdateAction("Tentar novamente", true) { startDownload() }
+                updateMessage?.text = getString(
+                    R.string.update_error_fmt,
+                    t.message ?: getString(R.string.update_error_network)
+                )
+                setUpdateAction(getString(R.string.overlay_retry), true) { startDownload() }
             }
         }
     }
@@ -197,25 +199,23 @@ class MainActivity : AppCompatActivity() {
         val apk = downloadedApk ?: return
         updateProgress?.visibility = View.GONE
         if (!UpdateManager.canInstall(this)) {
-            updateMessage?.text =
-                "Baixei a versão ${updateInfo?.version}. Para instalar, permita \"Instalar apps desconhecidos\" para o Alert Overlay e volte ao app."
-            setUpdateAction("Permitir instalação", true) {
+            updateMessage?.text = getString(R.string.update_permission_msg, updateInfo?.version)
+            setUpdateAction(getString(R.string.update_button_allow), true) {
                 awaitingInstallPermission = true
                 UpdateManager.openInstallPermissionSettings(this)
             }
             return
         }
-        updateMessage?.text =
-            "Versão ${updateInfo?.version} baixada. Toque em Instalar atualização e confirme no instalador do Android."
-        setUpdateAction("Instalar atualização", true) { attemptInstall() }
+        updateMessage?.text = getString(R.string.update_ready_msg, updateInfo?.version)
+        setUpdateAction(getString(R.string.update_button_install), true) { attemptInstall() }
         if (auto && apk.exists()) attemptInstall()
     }
 
     private fun attemptInstall() {
         val apk = downloadedApk ?: return
         if (!apk.exists()) {
-            updateMessage?.text = "O arquivo baixado não está mais disponível."
-            setUpdateAction("Baixar novamente", true) { startDownload() }
+            updateMessage?.text = getString(R.string.update_file_missing)
+            setUpdateAction(getString(R.string.update_button_redownload), true) { startDownload() }
             return
         }
         if (!UpdateManager.canInstall(this)) {
@@ -223,8 +223,8 @@ class MainActivity : AppCompatActivity() {
             return
         }
         if (!UpdateManager.install(this, apk)) {
-            updateMessage?.text = "Não foi possível abrir o instalador do Android."
-            setUpdateAction("Tentar instalar novamente", true) { attemptInstall() }
+            updateMessage?.text = getString(R.string.update_installer_failed)
+            setUpdateAction(getString(R.string.update_button_retry_install), true) { attemptInstall() }
         }
     }
 

@@ -40,13 +40,15 @@ class AlertSettingsFragment : Fragment() {
     private var syncing = false
     private var previewHost: FrameLayout? = null
 
-    private val animEntries = listOf(
-        AlertAnim.NONE to "Nenhuma",
-        AlertAnim.FADE to "Fade",
-        AlertAnim.SLIDE_UP to "Deslizar de baixo",
-        AlertAnim.SLIDE_SIDE to "Deslizar lateral",
-        AlertAnim.SCALE to "Zoom"
-    )
+    private val animEntries by lazy {
+        listOf(
+            AlertAnim.NONE to getString(R.string.alert_anim_none),
+            AlertAnim.FADE to getString(R.string.alert_anim_fade),
+            AlertAnim.SLIDE_UP to getString(R.string.alert_anim_slide_up),
+            AlertAnim.SLIDE_SIDE to getString(R.string.alert_anim_slide_side),
+            AlertAnim.SCALE to getString(R.string.alert_anim_scale)
+        )
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -180,17 +182,17 @@ class AlertSettingsFragment : Fragment() {
             if (vm.overlayState.value.serviceRunning) {
                 OverlayCommands.testAlert(requireContext(), vm.selectedWindowId.value)
             } else {
-                toast("Pré-visualização local. Ative o overlay para testar na janela flutuante.")
+                toast(getString(R.string.toast_preview_local))
             }
         }
 
         view.findViewById<MaterialButton>(R.id.btnClearQueue).setOnClickListener {
             vm.clearQueue()
-            toast("Fila limpa.")
+            toast(getString(R.string.toast_queue_cleared))
         }
         view.findViewById<MaterialButton>(R.id.btnClearHistory).setOnClickListener {
             vm.clearHistory()
-            toast("Histórico limpo.")
+            toast(getString(R.string.toast_history_cleared))
         }
 
         val recycler = view.findViewById<RecyclerView>(R.id.historyList)
@@ -226,14 +228,14 @@ class AlertSettingsFragment : Fragment() {
                         syncColorGroup(view.findViewById(R.id.colorBgGroup), a.backgroundColor)
                         syncing = false
 
-                        lblFont.text = "Escala da fonte: ${(a.fontScale * 100).roundToInt()}%"
-                        lblAlertScale.text = "Tamanho do alerta: ${(a.alertScale * 100).roundToInt()}%"
-                        lblMessageScale.text = "Tamanho da mensagem: ${(a.messageScale * 100).roundToInt()}%"
-                        lblPadding.text = "Preenchimento interno: ${a.paddingDp} dp"
-                        lblSpacing.text = "Espaçamento entre elementos: ${a.spacingDp} dp"
-                        lblAlertRadius.text = "Cantos do cartão: ${a.cornerRadiusDp} dp"
-                        lblDuration.text = "Tempo de exibição: ${"%.1f".format(a.durationMs / 1000f)} s"
-                        lblVolume.text = "Volume do som de teste: ${(a.volume * 100).roundToInt()}%"
+                        lblFont.text = getString(R.string.alert_font_scale_fmt, (a.fontScale * 100).roundToInt())
+                        lblAlertScale.text = getString(R.string.alert_alert_scale_fmt, (a.alertScale * 100).roundToInt())
+                        lblMessageScale.text = getString(R.string.alert_message_scale_fmt, (a.messageScale * 100).roundToInt())
+                        lblPadding.text = getString(R.string.alert_padding_fmt, a.paddingDp)
+                        lblSpacing.text = getString(R.string.alert_spacing_fmt, a.spacingDp)
+                        lblAlertRadius.text = getString(R.string.alert_card_radius_fmt, a.cornerRadiusDp)
+                        lblDuration.text = getString(R.string.alert_duration_fmt, "%.1f".format(a.durationMs / 1000f))
+                        lblVolume.text = getString(R.string.alert_volume_fmt, (a.volume * 100).roundToInt())
                         renderPreview(a)
                     }
                 }
@@ -241,12 +243,12 @@ class AlertSettingsFragment : Fragment() {
                     vm.alertHistory.collect { hist ->
                         adapter.submit(hist)
                         emptyHistory.visibility = if (hist.isEmpty()) View.VISIBLE else View.GONE
-                        txtQueue.text = "Fila: ${vm.alertQueue.value.size} alerta(s) aguardando · Histórico: ${hist.size}"
+                        txtQueue.text = getString(R.string.alert_queue_fmt, vm.alertQueue.value.size, hist.size)
                     }
                 }
                 launch {
                     vm.alertQueue.collect { q ->
-                        txtQueue.text = "Fila: ${q.size} alerta(s) aguardando · Histórico: ${vm.alertHistory.value.size}"
+                        txtQueue.text = getString(R.string.alert_queue_fmt, q.size, vm.alertHistory.value.size)
                     }
                 }
             }
@@ -293,9 +295,9 @@ class AlertSettingsFragment : Fragment() {
         val host = previewHost ?: return
         host.removeAllViews()
         val sample = AlertEvent(
-            name = "Jogador Exemplo",
+            name = getString(R.string.sample_player_name),
             amount = "R$ 10,00",
-            message = "Mensagem de exemplo para pré-visualização",
+            message = getString(R.string.sample_message),
             source = AlertEvent.Source.TEST
         )
         val card = AlertCardFactory.create(requireContext(), sample, a)

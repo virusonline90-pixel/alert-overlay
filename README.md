@@ -8,13 +8,13 @@ padrão embutida. Inclui
 **Modo Jogo** genérico (compatível com qualquer jogo, sem exclusividade de
 título) e **diagnóstico de captura** via `MediaProjection`.
 
-- **Pacote:** `gg.alertoverlay.app` (versão 2.1.6 / versionCode 9; pacote novo, instale
+- **Pacote:** `gg.alertoverlay.app` (versão 2.1.7 / versionCode 10; pacote novo, instale
   como app novo — não atualiza por cima do antigo `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL:** definida pelo usuário em cada janela (aba **Janelas**); o app não traz URL padrão embutida
 - **Baixar o APK pronto (não precisa compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `df7bc8f5bfe747f3f6555605ef3e699de2921f6e3e2b356aeb5fada5ed9e31b6`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `007c7d63c2c9292751f6eb426395cd88f442b33cd1ee1552ba2e2358bf7eebf0`)
 
 > Leia também [`LIMITACOES.md`](LIMITACOES.md) e [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md).
 > Em resumo: o APK foi compilado e verificado estruturalmente neste ambiente, mas
@@ -150,6 +150,20 @@ título) e **diagnóstico de captura** via `MediaProjection`.
 - O teste responde **somente** se a projeção de tela do próprio Android inclui a
   janela `SYSTEM_ALERT_WINDOW`. Ele **não** acessa nem avalia o app da Twitch.
 
+### Idiomas da interface
+- Interface disponível em **Português (Brasil)** (padrão), **English** e **Español**,
+  com opção **Seguir o sistema** em **Sistema → Idioma do app**. A escolha é
+  persistida e aplicada na hora (a Activity é recriada), sem reiniciar o app.
+- Todos os textos visíveis do app saem de recursos Android (`res/values`,
+  `res/values-en`, `res/values-es`): abas, telas, botões, dicas, toasts, diálogos,
+  estados da notificação, erros de carregamento/SSL/rede do widget, relatório e
+  vereditos do diagnóstico de captura e o diálogo de atualização obrigatória.
+- O rodapé de navegação, os nomes padrão das janelas ("Janela 1"/"Window 1"/
+  "Ventana 1") e os rótulos das áreas do Modo Jogo também são traduzidos; nomes
+  personalizados de janelas são preservados. A tradução vale para a interface do
+  app, não para o conteúdo carregado de cada site/URL. `locales_config.xml`
+  declara pt-BR, en e es para o seletor de idioma por app do Android 13+.
+
 ### Interface
 - Tema escuro com detalhes roxo/azul, Material 3, cantos arredondados, navegação
   inferior com 5 telas: **Início**, **Janelas**, **Alertas**, **Jogo**, **Sistema**.
@@ -199,8 +213,10 @@ app/src/main/java/gg/alertoverlay/app/
     GamingModeFragment.kt / SystemFragment.kt / AlertHistoryAdapter.kt
   util/
     Ui.kt (dp/px, tamanho de tela) / Permissions.kt / WindowGeometry.kt (clamp na tela)
+    Localization.kt             idioma salvo (AppCompat), contexto localizado e nomes padrão de janela
 app/src/main/assets/dom_observer.js
 app/src/main/res/              layouts, tema Material 3, ícones vetoriais, menu
+app/src/main/res/values*/       strings.xml em pt (padrão), en e es; locales_config.xml (pt-BR, en, es)
 ```
 
 - Kotlin + AndroidX + Material 3 + ConstraintLayout + RecyclerView + Lifecycle/ViewModel
@@ -254,8 +270,8 @@ que baixa AARs/JARs do Google Maven/Maven Central), compila recursos com `aapt2`
    apps" → permita). Conceda também notificações (Android 13+). Opcional: desative
    a otimização de bateria para o app e ative "Iniciar overlay ao ligar o aparelho".
 4. Aba **Início** → **Ativar overlay**. A notificação persistente "Alert Overlay —
-   Ativo" aparece; a janela flutuante carrega a URL configurada (padrão: widget
-   oficial do LivePix).
+   Ativo" aparece; a janela flutuante carrega a URL que você definiu na aba
+   **Janelas**. Sem URL definida, ela mostra o aviso para configurar o endereço.
 5. Aba **Janelas**: escolha a janela nos chips, edite a **URL** (qualquer
    http/https), adicione até 3 janelas e ajuste tamanho/posição/aparência de cada
    uma. Toque em **Testar alerta** na aba **Início** ou **Alertas** para confirmar

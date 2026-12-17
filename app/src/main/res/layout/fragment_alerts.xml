@@ -27,14 +27,14 @@
                     style="@style/TextAppearance.LivePix.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Pré-visualização" />
+                    android:text="@string/alerts_preview_title" />
 
                 <TextView
                     style="@style/TextAppearance.LivePix.Label"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="As opções desta tela valem para a janela selecionada: estilizam os alertas nativos de teste/pré-visualização e o tamanho do alerta real é aplicado escalando o widget inteiro. A aparência interna dos alertas reais é definida pelo próprio site — o app não consegue reestilizá-la." />
+                    android:text="@string/alerts_note" />
 
                 <FrameLayout
                     android:id="@+id/previewHost"
@@ -51,7 +51,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="Testar alerta de exemplo" />
+                    android:text="@string/alerts_test_button" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -71,7 +71,7 @@
                     style="@style/TextAppearance.LivePix.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Tipografia e espaçamento" />
+                    android:text="@string/alerts_typography_title" />
 
                 <TextView
                     android:id="@+id/lblFont"
@@ -79,7 +79,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Escala da fonte: 100%" />
+                    android:text="@string/alert_font_scale_label" />
 
                 <com.google.android.material.slider.Slider
                     android:id="@+id/sliderFont"
@@ -97,7 +97,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Tamanho do alerta: 100%" />
+                    android:text="@string/alert_alert_scale_label" />
 
                 <com.google.android.material.slider.Slider
                     android:id="@+id/sliderAlertScale"
@@ -115,7 +115,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Tamanho da mensagem: 100%" />
+                    android:text="@string/alert_message_scale_label" />
 
                 <com.google.android.material.slider.Slider
                     android:id="@+id/sliderMessageScale"
@@ -132,7 +132,7 @@
                     style="@style/TextAppearance.LivePix.Label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Preenchimento interno: 12 dp" />
+                    android:text="@string/alert_padding_label" />
 
                 <com.google.android.material.slider.Slider
                     android:id="@+id/sliderPadding"
@@ -149,7 +149,7 @@
                     style="@style/TextAppearance.LivePix.Label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Espaçamento entre elementos: 6 dp" />
+                    android:text="@string/alert_spacing_label" />
 
                 <com.google.android.material.slider.Slider
                     android:id="@+id/sliderSpacing"
@@ -166,7 +166,7 @@
                     style="@style/TextAppearance.LivePix.Label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Cantos do cartão: 16 dp" />
+                    android:text="@string/alert_card_radius_label" />
 
                 <com.google.android.material.slider.Slider
                     android:id="@+id/sliderAlertRadius"
@@ -196,14 +196,14 @@
                     style="@style/TextAppearance.LivePix.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Cores" />
+                    android:text="@string/alerts_colors_title" />
 
                 <TextView
                     style="@style/TextAppearance.LivePix.Label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Texto" />
+                    android:text="@string/alert_color_text" />
 
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/colorTextGroup"
@@ -217,28 +217,28 @@
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Branco" />
+                        android:text="@string/color_white" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/colorTextYellow"
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Amarelo" />
+                        android:text="@string/color_yellow" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/colorTextCyan"
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Ciano" />
+                        android:text="@string/color_cyan" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/colorTextPink"
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Rosa" />
+                        android:text="@string/color_pink" />
                 </com.google.android.material.chip.ChipGroup>
 
                 <TextView
@@ -246,7 +246,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Destaque (valor)" />
+                    android:text="@string/alert_color_accent" />
 
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/colorAccentGroup"
@@ -260,28 +260,28 @@
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Azul" />
+                        android:text="@string/color_blue" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/colorAccentPurple"
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Roxo" />
+                        android:text="@string/color_purple" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/colorAccentGreen"
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Verde" />
+                        android:text="@string/color_green" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/colorAccentPink"
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Rosa" />
+                        android:text="@string/color_pink" />
                 </com.google.android.material.chip.ChipGroup>
 
                 <TextView
@@ -289,7 +289,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Fundo do cartão" />
+                    android:text="@string/alert_color_card_bg" />
 
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/colorBgGroup"
@@ -303,28 +303,28 @@
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Roxo escuro" />
+                        android:text="@string/color_dark_purple" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/colorBgBlack"
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Preto" />
+                        android:text="@string/color_black" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/colorBgBlue"
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Azul escuro" />
+                        android:text="@string/color_dark_blue" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/colorBgTransparent"
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Translúcido" />
+                        android:text="@string/color_translucent" />
                 </com.google.android.material.chip.ChipGroup>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -345,26 +345,26 @@
                     style="@style/TextAppearance.LivePix.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Conteúdo exibido" />
+                    android:text="@string/alerts_content_title" />
 
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchShowName"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="Exibir nome" />
+                    android:text="@string/alert_show_name" />
 
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchShowAmount"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Exibir valor" />
+                    android:text="@string/alert_show_amount" />
 
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchShowMessage"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Exibir mensagem" />
+                    android:text="@string/alert_show_message" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -384,14 +384,14 @@
                     style="@style/TextAppearance.LivePix.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Animação, duração e som" />
+                    android:text="@string/alerts_anim_title" />
 
                 <TextView
                     style="@style/TextAppearance.LivePix.Label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Animação de entrada" />
+                    android:text="@string/alert_enter_anim" />
 
                 <Spinner
                     android:id="@+id/spinnerEnter"
@@ -404,7 +404,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Animação de saída" />
+                    android:text="@string/alert_exit_anim" />
 
                 <Spinner
                     android:id="@+id/spinnerExit"
@@ -418,7 +418,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Tempo de exibição: 6,0 s" />
+                    android:text="@string/alert_duration_label" />
 
                 <com.google.android.material.slider.Slider
                     android:id="@+id/sliderDuration"
@@ -435,7 +435,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="Som nos alertas de teste" />
+                    android:text="@string/alert_sound_test" />
 
                 <TextView
                     android:id="@+id/lblVolume"
@@ -443,7 +443,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="Volume do som de teste: 80%" />
+                    android:text="@string/alert_volume_label" />
 
                 <com.google.android.material.slider.Slider
                     android:id="@+id/sliderVolume"
@@ -473,7 +473,7 @@
                     style="@style/TextAppearance.LivePix.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Fila e histórico" />
+                    android:text="@string/alerts_queue_title" />
 
                 <TextView
                     android:id="@+id/txtQueue"
@@ -481,7 +481,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="Fila: 0 alerta(s) aguardando" />
+                    android:text="@string/alerts_queue_initial" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -495,7 +495,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Limpar fila" />
+                        android:text="@string/alert_clear_queue" />
 
                     <Space
                         android:layout_width="10dp"
@@ -507,7 +507,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Limpar histórico" />
+                        android:text="@string/alert_clear_history" />
                 </LinearLayout>
 
                 <androidx.recyclerview.widget.RecyclerView
@@ -523,7 +523,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="Nenhum alerta no histórico." />
+                    android:text="@string/alerts_history_empty" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

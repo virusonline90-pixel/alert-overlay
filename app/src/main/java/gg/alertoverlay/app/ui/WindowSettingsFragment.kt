@@ -18,6 +18,7 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.slider.Slider
 import com.google.android.material.textfield.TextInputEditText
 import gg.alertoverlay.app.R
+import gg.alertoverlay.app.util.displayName
 import gg.alertoverlay.app.storage.AppSettings
 import gg.alertoverlay.app.storage.MAX_WINDOWS
 import gg.alertoverlay.app.storage.OverlayConfig
@@ -99,35 +100,35 @@ class WindowSettingsFragment : Fragment() {
 
         btnAddWindow.setOnClickListener {
             if (vm.settings.value.windows.size >= MAX_WINDOWS) {
-                toast("Limite de $MAX_WINDOWS janelas simultâneas atingido.")
+                toast(getString(R.string.toast_window_limit_fmt, MAX_WINDOWS))
             } else {
                 val w = vm.addWindow()
-                if (w != null) toast("${w.name} adicionada. Configure a URL dela abaixo.")
-                else toast("Limite de $MAX_WINDOWS janelas simultâneas atingido.")
+                if (w != null) toast(getString(R.string.toast_window_added_fmt, w.displayName(requireContext())))
+                else toast(getString(R.string.toast_window_limit_fmt, MAX_WINDOWS))
             }
         }
         btnRemoveWindow.setOnClickListener {
             val s = vm.settings.value
             if (s.windows.size <= 1) {
-                toast("É necessário manter pelo menos uma janela.")
+                toast(getString(R.string.toast_keep_one_window))
                 return@setOnClickListener
             }
             val id = vm.selectedWindowId.value
-            val name = s.windows.firstOrNull { it.id == id }?.name ?: "Janela"
+            val name = s.windows.firstOrNull { it.id == id }?.displayName(requireContext()) ?: getString(R.string.window_default_name)
             vm.removeWindow(id)
-            toast("$name removida.")
+            toast(getString(R.string.toast_window_removed_fmt, name))
         }
         btnSaveUrl.setOnClickListener {
             val id = vm.selectedWindowId.value
             val raw = editUrl.text?.toString().orEmpty()
             val url = normalizeUrl(raw)
             if (url == null) {
-                toast("URL inválida. Use um endereço http:// ou https:// completo.")
+                toast(getString(R.string.toast_invalid_url))
                 return@setOnClickListener
             }
             vm.updateWindow(id) { it.copy(url = url) }
             editUrl.clearFocus()
-            toast("URL aplicada. A janela será recarregada.")
+            toast(getString(R.string.toast_url_applied))
         }
 
         view.findViewById<MaterialButton>(R.id.btnApplyCoords).setOnClickListener {
@@ -135,23 +136,23 @@ class WindowSettingsFragment : Fragment() {
             val ys = editY.text?.toString()?.trim().orEmpty()
             if (xs.isEmpty() && ys.isEmpty()) {
                 edit { it.copy(x = -1, y = -1) }
-                toast("Posição padrão restaurada.")
+                toast(getString(R.string.toast_default_position_restored))
                 return@setOnClickListener
             }
             val x = xs.toIntOrNull()
             val y = ys.toIntOrNull()
             if (x == null || y == null) {
-                toast("Informe X e Y numéricos (ou deixe ambos em branco).")
+                toast(getString(R.string.toast_enter_xy))
             } else {
                 edit { it.copy(x = x, y = y) }
-                toast("Coordenadas aplicadas.")
+                toast(getString(R.string.toast_coords_applied))
             }
         }
         view.findViewById<MaterialButton>(R.id.btnResetPos).setOnClickListener {
             edit { it.copy(x = -1, y = -1) }
             editX.setText("")
             editY.setText("")
-            toast("Posição restaurada para o padrão.")
+            toast(getString(R.string.toast_position_restored_default))
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -174,7 +175,7 @@ class WindowSettingsFragment : Fragment() {
                                 chipWindows.removeAllViews()
                                 s.windows.forEach { w ->
                                     val chip = Chip(requireContext()).apply {
-                                        text = w.name
+                                        text = w.displayName(requireContext())
                                         isCheckable = true
                                         isChecked = w.id == window.id
                                         setOnClickListener { vm.selectWindow(w.id) }
@@ -185,8 +186,12 @@ class WindowSettingsFragment : Fragment() {
                             }
 
                             syncing = true
-                            txtWindowHint.text =
-                                "Janela selecionada: ${window.name} (${s.windows.indexOfFirst { it.id == window.id } + 1} de ${s.windows.size})"
+                            txtWindowHint.text = getString(
+                                R.string.window_selected_fmt,
+                                window.displayName(requireContext()),
+                                s.windows.indexOfFirst { it.id == window.id } + 1,
+                                s.windows.size
+                            )
                             btnRemoveWindow.isEnabled = s.windows.size > 1
                             btnAddWindow.isEnabled = s.windows.size < MAX_WINDOWS
                             if (lastUrlWindowId != window.id) {
@@ -208,12 +213,12 @@ class WindowSettingsFragment : Fragment() {
                             if (!editY.hasFocus()) editY.setText(if (c.y >= 0) c.y.toString() else "")
                             syncing = false
 
-                            lblWidth.text = "Largura: ${c.widthDp} dp"
-                            lblHeight.text = "Altura: ${c.heightDp} dp"
-                            lblOpacity.text = "Opacidade: ${(c.opacity * 100).roundToInt()}%"
-                            lblRadius.text = "Cantos arredondados: ${c.cornerRadiusDp} dp"
-                            lblBorder.text = "Borda: ${c.borderWidthDp} dp"
-                            lblMargin.text = "Margem da tela: ${c.marginDp} dp"
+                            lblWidth.text = getString(R.string.window_width_fmt, c.widthDp)
+                            lblHeight.text = getString(R.string.window_height_fmt, c.heightDp)
+                            lblOpacity.text = getString(R.string.window_opacity_fmt, (c.opacity * 100).roundToInt())
+                            lblRadius.text = getString(R.string.window_radius_fmt, c.cornerRadiusDp)
+                            lblBorder.text = getString(R.string.window_border_fmt, c.borderWidthDp)
+                            lblMargin.text = getString(R.string.window_margin_fmt, c.marginDp)
                         }
                 }
                 launch {
@@ -223,9 +228,13 @@ class WindowSettingsFragment : Fragment() {
                                 ?: st.windowStates.values.firstOrNull()
                             val r = ws?.rect
                             txtGeometry.text = if (r == null) {
-                                "Posição atual: janela oculta"
+                                getString(R.string.window_current_hidden)
                             } else {
-                                "Janela: x=${r.left}, y=${r.top}, ${r.width()}×${r.height()} px · tela ${ws.screenWidth}×${ws.screenHeight} px"
+                                getString(
+                                    R.string.window_geometry_fmt,
+                                    r.left, r.top, r.width(), r.height(),
+                                    ws.screenWidth, ws.screenHeight
+                                )
                             }
                         }
                 }

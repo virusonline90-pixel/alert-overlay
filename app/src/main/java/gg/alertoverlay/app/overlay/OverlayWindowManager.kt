@@ -19,6 +19,7 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import gg.alertoverlay.app.R
 import gg.alertoverlay.app.alerts.AlertCardFactory
 import gg.alertoverlay.app.alerts.AlertEvent
 import gg.alertoverlay.app.alerts.AlertHost
@@ -28,6 +29,7 @@ import gg.alertoverlay.app.storage.AlertSettings
 import gg.alertoverlay.app.storage.GamingSettings
 import gg.alertoverlay.app.storage.OverlayConfig
 import gg.alertoverlay.app.util.WindowGeometry
+import gg.alertoverlay.app.util.locString
 import gg.alertoverlay.app.util.dpToPx
 import gg.alertoverlay.app.util.screenSize
 import gg.alertoverlay.app.web.WidgetWebView
@@ -137,7 +139,7 @@ class OverlayWindowManager(
     fun attach() {
         if (attached || destroyed) return
         if (!Settings.canDrawOverlays(context)) {
-            host.onAttachError("Permissao de sobreposicao nao concedida.")
+            host.onAttachError(context.locString(R.string.overlay_perm_missing))
             return
         }
         val views = createViews()
@@ -161,7 +163,7 @@ class OverlayWindowManager(
             root = null
             params = null
             destroyed = true
-            host.onAttachError("Falha ao adicionar a janela flutuante.")
+            host.onAttachError(context.locString(R.string.overlay_attach_add_failed))
             return
         }
         attached = true
@@ -212,7 +214,8 @@ class OverlayWindowManager(
     fun setRetryCountdown(seconds: Int) {
         if (!errorVisible) return
         retryText?.text =
-            if (seconds > 0) "Reconectando em ${seconds}s…" else "Tentar novamente"
+            if (seconds > 0) context.locString(R.string.overlay_retry_countdown, seconds)
+            else context.locString(R.string.overlay_retry)
     }
 
     fun onConfigurationChanged() {
@@ -240,7 +243,8 @@ class OverlayWindowManager(
         topBar?.visibility = if (showControls) View.VISIBLE else View.GONE
         moveButton?.visibility = if (config.locked) View.GONE else View.VISIBLE
         moveButton?.contentDescription =
-            if (moveMode) "Desativar modo mover" else "Ativar modo mover"
+            if (moveMode) context.locString(R.string.overlay_desc_move_off)
+            else context.locString(R.string.overlay_desc_move_on)
         moveButton?.setTextColor(
             if (moveMode) 0xFF38BDF8.toInt() else 0xFFF5F3FF.toInt()
         )
@@ -381,7 +385,7 @@ class OverlayWindowManager(
             maxLines = 4
         }
         val rt = TextView(ctx).apply {
-            text = "Tentar novamente"
+            text = context.locString(R.string.overlay_retry)
             setTextColor(0xFF38BDF8.toInt())
             textSize = 13f
             setTypeface(typeface, Typeface.BOLD)
@@ -419,7 +423,7 @@ class OverlayWindowManager(
 
         // Aviso curto de "conectado, aguardando alertas"
         val hint = TextView(ctx).apply {
-            text = "Conectado — aguardando alertas"
+            text = context.locString(R.string.overlay_connected_waiting)
             textSize = 11f
             setTextColor(0xFFCBD5E1.toInt())
             gravity = Gravity.CENTER
@@ -485,14 +489,14 @@ class OverlayWindowManager(
                 if (onClick != null) setOnClickListener { onClick() }
             }
 
-        val dragGlyph = glyph("⠿", "Arrastar")
+        val dragGlyph = glyph("⠿", context.locString(R.string.overlay_desc_drag))
         val moveBtn = TextView(ctx).apply {
             text = "✥"
             textSize = 10f
             setTextColor(0xFFF5F3FF.toInt())
             gravity = Gravity.CENTER
             setPadding(ctx.dpToPx(2), ctx.dpToPx(2), ctx.dpToPx(2), ctx.dpToPx(2))
-            contentDescription = "Ativar modo mover"
+            contentDescription = context.locString(R.string.overlay_desc_move_on)
             setOnClickListener {
                 if (!config.locked && !gamingProfile) {
                     moveMode = !moveMode
@@ -501,8 +505,8 @@ class OverlayWindowManager(
             }
         }
         moveButton = moveBtn
-        val reloadBtn = glyph("⟳", "Recarregar") { host.onRequestReload() }
-        val closeBtn = glyph("✕", "Fechar janela") { host.onRequestClose() }
+        val reloadBtn = glyph("⟳", context.locString(R.string.overlay_desc_reload)) { host.onRequestReload() }
+        val closeBtn = glyph("✕", context.locString(R.string.overlay_desc_close)) { host.onRequestClose() }
 
         bar.addView(dragGlyph)
         bar.addView(
@@ -535,7 +539,7 @@ class OverlayWindowManager(
             setTextColor(0xFF38BDF8.toInt())
             gravity = Gravity.BOTTOM or Gravity.END
             setPadding(ctx.dpToPx(4), ctx.dpToPx(4), ctx.dpToPx(4), ctx.dpToPx(4))
-            contentDescription = "Redimensionar"
+            contentDescription = context.locString(R.string.overlay_desc_resize)
             setOnTouchListener(resizeListener())
         }
         cr.addView(
@@ -769,7 +773,7 @@ class OverlayWindowManager(
         val hint = idleHint ?: return
         if (!config.visible) return
         if (gamingProfile && gamingSettings.showOnlyOnAlert && !gamingReveal) return
-        hint.text = "Conectado — aguardando alertas"
+        hint.text = context.locString(R.string.overlay_connected_waiting)
         hint.visibility = View.VISIBLE
         uiHandler.removeCallbacks(hideHintRunnable)
         uiHandler.postDelayed(hideHintRunnable, 8_000L)
