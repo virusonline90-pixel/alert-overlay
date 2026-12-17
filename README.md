@@ -13,8 +13,9 @@ captura** via `MediaProjection`.
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL padrão (editável por janela):**
   `https://widget.livepix.gg/embed/291aae3a-f84f-47b9-bb43-0b35711486a2`
-- **APK de debug pronto:** `AlertOverlay-debug.apk` (na raiz do projeto; cópia em
-  `/storage/emulated/0/Download/AlertOverlay-debug.apk`)
+- **Baixar o APK pronto (não precisa compilar):**
+  [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `7e357a78c72a83253222557d913d9188eb246f516613dfbfd334dde8aebdc9ce`)
 
 > Leia também [`LIMITACOES.md`](LIMITACOES.md) e [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md).
 > Em resumo: o APK foi compilado e verificado estruturalmente neste ambiente, mas
