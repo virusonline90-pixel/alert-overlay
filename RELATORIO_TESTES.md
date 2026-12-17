@@ -24,12 +24,24 @@ dependências).
 | Inspeção do conteúdo | `unzip -l` | OK — `AndroidManifest.xml`, `resources.arsc`, `classes.dex`, `assets/dom_observer.js`, `res/raw/alert_preview.wav`, layouts/drawables presentes |
 | Verificação de recursos referenciados | build falha se algum `@layout/@id/@string/@drawable` não existir | OK (link concluído) |
 
-APK final (build 13, versão 2.1.3): `AlertOverlay-debug.apk`, 7022970 bytes,
+APK final (build 14, versão 2.1.4): `AlertOverlay-debug.apk`, 7027066 bytes,
 SHA-256
-`379829f89c3af83fa36e33b3bb7a22113b7c21513979f0abb9d6d30c0690f0c6`
+`90b497d9a83ae71fd54f36ae68ac4eb8d36bcfa099791781770e9a02685f5950`
 (cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
-`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 6, versionName
-2.1.3), `apksigner verify` (v2 e v3 = true).
+`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 7, versionName
+2.1.4), `apksigner verify` (v2 e v3 = true).
+
+**Build 14 (2.1.4 — botão de modo mover na janela):**
+- Adicionado um botão pequeno `✥` na barra de ferramentas da janela. Ao tocar,
+  entra no **modo mover**: uma camada transparente cobre toda a janela e o
+  arraste passa a funcionar de qualquer ponto dela, não só pela barra. O botão
+  fica azul enquanto o modo está ativo e um novo toque desativa.
+- O modo mover é encerrado automaticamente se a janela for bloqueada ou o Modo
+  Jogo for ativado; a barra continua por cima da camada, então recarregar,
+  fechar e desativar o modo seguem clicáveis.
+- Compilação e verificação estrutural neste ciclo; validação em aparelho
+  (arrastar pelo modo mover, botão com toque confortável) depende do teste
+  manual.
 
 **Build 13 (2.1.3 — novas janelas e desempenho ao mover/redimensionar):**
 - **Novas janelas não apareciam:** `OverlayService.onSettings` só chamava

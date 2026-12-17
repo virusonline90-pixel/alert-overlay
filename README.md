@@ -8,14 +8,14 @@ LivePix, mas pode ser trocada por qualquer endereço de alertas em HTML. Inclui
 **Modo Jogo** genérico (compatível com qualquer jogo, sem exclusividade de
 título) e **diagnóstico de captura** via `MediaProjection`.
 
-- **Pacote:** `gg.alertoverlay.app` (versão 2.1.3 / versionCode 6; pacote novo, instale
+- **Pacote:** `gg.alertoverlay.app` (versão 2.1.4 / versionCode 7; pacote novo, instale
   como app novo — não atualiza por cima do antigo `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL padrão (editável por janela):**
   `https://widget.livepix.gg/embed/291aae3a-f84f-47b9-bb43-0b35711486a2`
 - **Baixar o APK pronto (não precisa compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `379829f89c3af83fa36e33b3bb7a22113b7c21513979f0abb9d6d30c0690f0c6`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `90b497d9a83ae71fd54f36ae68ac4eb8d36bcfa099791781770e9a02685f5950`)
 
 > Leia também [`LIMITACOES.md`](LIMITACOES.md) e [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md).
 > Em resumo: o APK foi compilado e verificado estruturalmente neste ambiente, mas
@@ -148,6 +148,8 @@ título) e **diagnóstico de captura** via `MediaProjection`.
 ### Interface
 - Tema escuro com detalhes roxo/azul, Material 3, cantos arredondados, navegação
   inferior com 5 telas: **Início**, **Janelas**, **Alertas**, **Jogo**, **Sistema**.
+- Barra da janela: arrastar `⠿`, **modo mover `✥`** (botão pequeno que ativa uma
+  camada de arraste em toda a janela, para reposicionar de qualquer ponto), recarregar `⟳` e fechar `✕`.
 - Tela Início: status do overlay, estado do widget/conexão, modo ativo
   (Normal/Jogo) e passivo, ativar/desativar, mostrar/ocultar, recarregar, testar
   alerta e atalho para o Modo Jogo.

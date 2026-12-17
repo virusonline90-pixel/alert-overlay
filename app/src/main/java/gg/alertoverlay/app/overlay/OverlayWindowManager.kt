@@ -75,6 +75,9 @@ class OverlayWindowManager(
     private var errorText: TextView? = null
     private var retryText: TextView? = null
     private var topBar: LinearLayout? = null
+    private var moveOverlay: View? = null
+    private var moveButton: TextView? = null
+    private var moveMode: Boolean = false
     private var resizeHandle: TextView? = null
     private var idleHint: TextView? = null
     private var alertHost: FrameLayout? = null
@@ -181,6 +184,8 @@ class OverlayWindowManager(
         errorText = null
         retryText = null
         topBar = null
+        moveOverlay = null
+        moveButton = null
         resizeHandle = null
         idleHint = null
         alertHost = null
@@ -231,7 +236,16 @@ class OverlayWindowManager(
             (gamingProfile && gamingSettings.showOnlyOnAlert && !gamingReveal)
         val passiveEffective = hiddenWindow || (gamingProfile && gamingSettings.passive)
         val showControls = config.showControls && !gamingProfile && !passiveEffective
+        if (config.locked || gamingProfile) moveMode = false
         topBar?.visibility = if (showControls) View.VISIBLE else View.GONE
+        moveButton?.visibility = if (config.locked) View.GONE else View.VISIBLE
+        moveButton?.contentDescription =
+            if (moveMode) "Desativar modo mover" else "Ativar modo mover"
+        moveButton?.setTextColor(
+            if (moveMode) 0xFF38BDF8.toInt() else 0xFFF5F3FF.toInt()
+        )
+        moveOverlay?.visibility =
+            if (moveMode && showControls && !hiddenWindow) View.VISIBLE else View.GONE
         resizeHandle?.visibility = if (showControls && !config.locked) View.VISIBLE else View.GONE
 
         val desiredW: Int
@@ -434,6 +448,22 @@ class OverlayWindowManager(
         )
         idleHint = hint
 
+        // Camada de toque do "modo mover": cobre a janela para arrastar de
+        // qualquer ponto. Fica abaixo da barra, entao o botao de sair continua
+        // clicavel.
+        val moverLayer = View(ctx).apply {
+            visibility = View.GONE
+            setOnTouchListener(dragListener())
+        }
+        cr.addView(
+            moverLayer,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        )
+        moveOverlay = moverLayer
+
         // Barra de controles (tambem area de arraste)
         val bar = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -456,10 +486,33 @@ class OverlayWindowManager(
             }
 
         val dragGlyph = glyph("⠿", "Arrastar")
+        val moveBtn = TextView(ctx).apply {
+            text = "✥"
+            textSize = 10f
+            setTextColor(0xFFF5F3FF.toInt())
+            gravity = Gravity.CENTER
+            setPadding(ctx.dpToPx(2), ctx.dpToPx(2), ctx.dpToPx(2), ctx.dpToPx(2))
+            contentDescription = "Ativar modo mover"
+            setOnClickListener {
+                if (!config.locked && !gamingProfile) {
+                    moveMode = !moveMode
+                    render()
+                }
+            }
+        }
+        moveButton = moveBtn
         val reloadBtn = glyph("⟳", "Recarregar") { host.onRequestReload() }
         val closeBtn = glyph("✕", "Fechar janela") { host.onRequestClose() }
 
-        listOf(dragGlyph, reloadBtn, closeBtn).forEach { bar.addView(it) }
+        bar.addView(dragGlyph)
+        bar.addView(
+            moveBtn,
+            LinearLayout.LayoutParams(ctx.dpToPx(22), ctx.dpToPx(22)).apply {
+                gravity = Gravity.CENTER_VERTICAL
+            }
+        )
+        bar.addView(reloadBtn)
+        bar.addView(closeBtn)
         bar.setOnTouchListener(dragListener())
         dragGlyph.setOnTouchListener(dragListener())
         cr.addView(
