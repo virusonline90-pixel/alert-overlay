@@ -1,0 +1,336 @@
+# Alert Overlay (Android)
+
+Aplicativo Android nativo (Kotlin, Views + Material 3, MVVM, DataStore, Coroutines)
+**universal**: exibe até **3 janelas flutuantes simultâneas**
+(`SYSTEM_ALERT_WINDOW`) sobre outros aplicativos, cada uma com **URL própria**
+(http/https) e estilo de alerta próprio. A URL padrão é o widget oficial do
+LivePix, mas pode ser trocada por qualquer endereço de alertas em HTML. Inclui
+**Gaming Mode** pensado para Mobile Legends: Bang Bang (MLBB) e **diagnóstico de
+captura** via `MediaProjection`.
+
+- **Pacote:** `gg.alertoverlay.app` (build 9 / versão 2.0.0; pacote novo, instale
+  como app novo — não atualiza por cima do antigo `gg.livepix.overlay`)
+- **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
+- **URL padrão (editável por janela):**
+  `https://widget.livepix.gg/embed/291aae3a-f84f-47b9-bb43-0b35711486a2`
+- **APK de debug pronto:** `AlertOverlay-debug.apk` (na raiz do projeto; cópia em
+  `/storage/emulated/0/Download/AlertOverlay-debug.apk`)
+
+> Leia também [`LIMITACOES.md`](LIMITACOES.md) e [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md).
+> Em resumo: o APK foi compilado e verificado estruturalmente neste ambiente, mas
+> **não foi possível executá-lo em um aparelho** durante o desenvolvimento. A
+> compatibilidade com o app oficial da Twitch **não foi comprovada** e depende de
+> um teste de transmissão feito por você (roteiro abaixo).
+
+---
+
+## 1. Funcionalidades implementadas
+
+### Múltiplas janelas e URL própria
+- Até **3 janelas simultâneas** (cada uma é uma WebView própria), com **URL,
+  nome, tamanho, posição, opacidade, escala, borda e estilo de alerta
+  independentes** (salvos no DataStore por janela).
+- Na aba **Janelas**: chips para selecionar a janela ativa, botões **Adicionar
+  janela** / **Remover janela** e campo **URL da janela (http/https)** com
+  **Aplicar URL e recarregar**. A URL é validada (`http://` ou `https://` com
+  host); ao mudar, a janela recarrega a nova página.
+- Cada janela tem sua própria barra de controles (recarregar, bloquear,
+  minimizar, ocultar, fechar) e pode ser fechada individualmente; fechar a última
+  encerra o serviço. A notificação e a tela Início mostram o estado consolidado.
+- O teste de alerta nativo é exibido na **janela selecionada** na aba Janelas.
+- HTTP em texto claro está habilitado (`usesCleartextTraffic=true`) para aceitar
+  URLs http:// escolhidas pelo usuário; HTTPS continua recomendado.
+
+### Widget (WebView transparente)
+- **Importante:** o template oficial do widget LivePix (tipo `notification`) só
+  desenha o cartão quando chega um alerta. Entre alertas a janela fica
+  transparente/vazia; isso é o comportamento normal do widget, não uma falha. Use
+  **Testar alerta** para confirmar que a janela está funcionando.
+- O cartão do widget LivePix tem **600×130 CSS px**. Por isso a janela nasce em
+  **600×172 dp** (cabe o cartão inteiro em paisagem). `dom_observer.js` só aplica
+  ajustes específicos do LivePix (`#app` e `fit` do contêiner `.livepix--widget--animation-container`)
+  quando o host é `livepix.gg`; nas demais URLs o script apenas tenta deixar o
+  fundo transparente e observar alertas.
+- Ao conectar, aparece por 8 s o aviso "Conectado — aguardando alertas".
+- Sem barra de endereço, abas, zoom ou controles de navegador; fundo transparente;
+  JavaScript/DOM storage habilitados; áudio liberado sem gesto do usuário
+  (`mediaPlaybackRequiresUserGesture = false`); `allowFileAccess = false`.
+- Navegação restrita ao host da URL configurada e seus subdomínios (ignorando
+  `www.`); qualquer outro link é bloqueado dentro do overlay e aberto no
+  navegador externo. O bridge JS só recebe eventos de páginas dentro do domínio
+  configurado.
+- Erros de SSL **não** são ignorados (o handler cancela a conexão).
+- Tratamento de erro de carregamento (erro de rede/HTTP/SSL/renderizador) com
+  mensagem na janela e **reconexão automática com backoff** (2 s, 4 s, 8 s, 16 s,
+  32 s, 60 s) e contagem regressiva na notificação e na tela inicial.
+- Injeção de script (best-effort) em `assets/dom_observer.js`:
+  1. tenta deixar o fundo do documento transparente;
+  2. observa inserções no DOM para **detectar** alertas exibidos pelo widget e
+     alimentar fila/histórico do app. Não forja nem substitui alertas reais.
+- Nenhum dado pessoal é coletado; histórico de alertas e capturas ficam apenas no
+  armazenamento privado do app (`filesDir`).
+
+### Janela flutuante (`WindowManager`)
+- `TYPE_APPLICATION_OVERLAY` com:
+  - `FLAG_NOT_FOCUSABLE` — nunca rouba foco/teclado do jogo;
+  - `FLAG_NOT_TOUCH_MODAL` — toques fora da janela seguem para a camada de baixo;
+  - `FLAG_HARDWARE_ACCELERATED`;
+  - `FLAG_NOT_TOUCHABLE` no **modo passivo** (toques atravessam para o MLBB).
+- Limitação importante: `FLAG_NOT_TOUCHABLE` é tudo-ou-nada — no modo passivo os
+  controles internos (arrastar/redimensionar/botões) não recebem toques. Nesse
+  modo use a notificação do serviço ou o app. Exceção: a bolha do modo minimizado
+  no perfil Normal continua clicável para restaurar a janela.
+- Personalização: largura, altura, escala, opacidade, cantos arredondados, borda,
+  margem, presets de tamanho (Cartão 600×172, Médio 480×190, Grande 720×260,
+  Esticado 800×200), bloqueio de posição, modo compacto (oculta controles), modo
+  passivo, mostrar/ocultar, minimizar (bolha "LP") e restaurar, fechar overlay,
+  recarregar widget.
+- No perfil **Normal** a janela é **interativa por padrão** (arrastar, botões e
+  alça de redimensionar funcionam). O modo passivo é opcional. Com o modo passivo
+  ligado, os controles ficam ocultos automaticamente (a janela não recebe toques);
+  use a notificação ou o app. No **Gaming Mode** o padrão é passivo.
+- Em Android 12+ o sistema limita a opacidade de janelas `FLAG_NOT_TOUCHABLE` a
+  80% (proteção contra toques enganosos); isso é comportamento do Android.
+- Arrastar pela barra superior; redimensionar pela alça no canto inferior direito
+  (respeita tamanho mínimo/máximo e margens). Posição e tamanho são salvos
+  automaticamente (DataStore) e restaurados ao reabrir.
+- Posicionamento por coordenadas (X/Y em pixels) e restauração da posição padrão.
+
+### Alertas
+- Fila FIFO com limite configurável, botão **limpar fila**, histórico persistido
+  (máx. 100 por padrão) com botão **limpar histórico**.
+- Botão **Testar alerta**: exibe um cartão nativo de teste dentro do overlay
+  (marcado como "ALERTA DE TESTE"; **não** é um alerta real do LivePix).
+- Estilo configurável **por janela** (fonte, **tamanho próprio da mensagem**,
+  cores, fundo, opacidade, preenchimento, espaçamento, cantos, exibir
+  nome/valor/mensagem, tempo de exibição, animação de entrada/saída, som e
+  volume) aplicado aos **alertas nativos de teste/pré-visualização** e à escala
+  do alerta real daquela janela. A aba Alertas sempre edita a janela selecionada
+  na aba Janelas.
+- O controle **“Tamanho do alerta”** (aba Alertas, **10%–200%**) escala o
+  cartão inteiro (textos, espaçamentos, preenchimento, cantos) sem mudar o
+  tamanho da janela nem a barra de controles. No cartão nativo de
+  teste/pré-visualização a escala é exata; nos alertas reais o app mede o
+  WebView com largura mínima de 600 CSS px (o cartão nativo do widget),
+  centraliza e escala o próprio WebView (zoom visual estilo navegador), que
+  pega tudo o que o widget desenha — inclusive conteúdo em iframe. Em 100% o
+  alerta ocupa a largura da janela sem cortar nas laterais, mesmo em janelas
+  menores que 600 dp; abaixo de 100% sobram margens transparentes dos lados.
+  Acima de 100% o alerta pode ultrapassar os limites da janela e ser cortado;
+  redimensione a janela se quiser vê-lo maior.
+- O controle **“Tamanho da mensagem”** (aba Alertas, **10%–200%**) altera somente o texto da
+  mensagem, sem mudar o tamanho da janela nem o nome/valor. Em alertas de teste
+  ele atua no cartão nativo; nos alertas reais ele injeta CSS no widget
+  (best-effort) para reduzir/ampliar o texto da mensagem. A aparência e o áudio dos
+  alertas **reais** são definidos pelo próprio widget do LivePix — o app não
+  consegue reestilizar o conteúdo interno dele (ver `LIMITACOES.md`).
+
+### Gaming Mode
+- O Gaming Mode é uma configuração global (não altera os tamanhos/posições/estilos
+  individuais das janelas): quando ativado, todas as janelas passam a usar
+  posicionamento por canto seguro, modo passivo, redução de animações e duração
+  de alerta do jogo. A aba **Janelas** continua editando a janela selecionada.
+- "Mostrar somente durante alertas": a janela fica colapsada (1×1 px, invisível,
+  não tocável, WebView continua carregada) e aparece só quando há alerta.
+- Modo passivo, redução de animações e duração de alerta específicas do jogo.
+- Posicionamento seguro: canto preferido + catálogo de áreas proibidas
+  (minimapa, habilidades, joystick, HUD superior, em coordenadas relativas à tela
+  em paisagem). `SafeAreaManager` testa o canto preferido e, se colidir, escolhe
+  o próximo canto livre.
+
+### Diagnóstico de captura e Twitch
+- `CaptureDiagnosticService` (FGS `mediaProjection`, consentimento explícito via
+  `createScreenCaptureIntent` a cada teste):
+  1. esconde o overlay e captura o quadro A;
+  2. mostra o overlay e captura o quadro B;
+  3. compara os pixels dentro da área do overlay × fora dela.
+- Resultado salvo em `filesDir/captures/` (PNGs + relatório `.txt`) e exibido na
+  tela **Sistema**, com botão de copiar relatório.
+- O teste responde **somente** se a projeção de tela do próprio Android inclui a
+  janela `SYSTEM_ALERT_WINDOW`. Ele **não** acessa nem avalia o app da Twitch.
+
+### Interface
+- Tema escuro com detalhes roxo/azul, Material 3, cantos arredondados, navegação
+  inferior com 5 telas: **Início**, **Janelas**, **Alertas**, **Gaming**, **Sistema**.
+- Tela Início: status do overlay, estado do widget/conexão, modo/passivo,
+  ativar/desativar, mostrar/ocultar, recarregar, testar alerta, atalhos para
+  Gaming Mode e diagnóstico.
+- Tela Sistema: permissões (sobreposição, notificações, otimização de bateria),
+  início automático no boot, diagnóstico de captura, status Twitch/MLBB instalados,
+  informações do app e dicas de economia de recursos.
+
+---
+
+## 2. Arquitetura
+
+```
+app/src/main/java/gg/alertoverlay/app/
+  AlertOverlayApp.kt            Application (inicializa DataStore/AlertCenter)
+  MainActivity.kt               Activity única + BottomNavigationView
+  BootReceiver.kt               Início automático opcional (BOOT_COMPLETED)
+  storage/
+    AppSettings.kt              Modelos + JSON manual (org.json); janelas, URL e estilos por janela
+    SettingsRepository.kt       DataStore Preferences (documento JSON versionado)
+  overlay/
+    OverlayController.kt        StateFlow de estado + OverlayCommands (Intents)
+    OverlayService.kt           FGS specialUse; orquestra até 3 janelas, URLs, fila, notificação
+    OverlayWindowManager.kt     WindowManager por janela, flags, layout, arrastar/redimensionar, minimizar
+  web/
+    WidgetWebView.kt            WebView transparente por janela, URL configurável + backoff de reconexão
+    WidgetWebClient.kt          Restrição ao host configurado, erros, injeção de script
+    AlertJsBridge.kt            @JavascriptInterface -> AlertEvent (sanitizado)
+  alerts/
+    AlertEvent.kt / AlertCenter.kt  Modelo, histórico persistido, fila, presenter
+    AlertPresenter.kt           Exibição sequencial, animações, revelar/ocultar no Gaming
+    AlertCardFactory.kt         Cartão nativo (teste/pré-visualização)
+    AlertSound.kt               Som curto de teste (SoundPool + res/raw/alert_preview.wav)
+  gaming/
+    SafeAreaManager.kt          Canto seguro / áreas proibidas / clamp na tela
+  capture/
+    CaptureDiagnosticService.kt FGS mediaProjection + ImageReader + VirtualDisplay
+    CaptureAnalyzer.kt          Diff de quadros por região
+    CaptureReport.kt            Relatório/veredito
+  ui/
+    MainViewModel.kt            MVVM (StateFlows derivados do DataStore/Controlador)
+    HomeFragment.kt / WindowSettingsFragment.kt / AlertSettingsFragment.kt
+    GamingModeFragment.kt / SystemFragment.kt / AlertHistoryAdapter.kt
+  util/
+    Ui.kt (dp/px, tamanho de tela) / Permissions.kt
+app/src/main/assets/dom_observer.js
+app/src/main/res/              layouts, tema Material 3, ícones vetoriais, menu
+```
+
+- Kotlin + AndroidX + Material 3 + ConstraintLayout + RecyclerView + Lifecycle/ViewModel
+  + DataStore Preferences + Coroutines. Sem bibliotecas desnecessárias.
+- Permissões: `INTERNET`, `ACCESS_NETWORK_STATE`, `SYSTEM_ALERT_WINDOW`,
+  `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE`,
+  `FOREGROUND_SERVICE_MEDIA_PROJECTION`, `POST_NOTIFICATIONS`,
+  `RECEIVE_BOOT_COMPLETED`. Não usa root, ADB, acessibilidade, localização,
+  câmera, microfone ou contatos.
+
+---
+
+## 3. Como compilar
+
+### Opção A — Android Studio (recomendado)
+1. Abra a pasta `LivePixOverlay` no Android Studio (Ladybug/2024.2+; AGP 8.7.3,
+   Kotlin 2.0.21, Gradle 8.9 via wrapper).
+2. Aceite o download do Android SDK 35 / build-tools.
+3. `Build > Build Bundle(s)/APK(s) > Build APK(s)` ou `./gradlew assembleDebug`
+   (no Windows `gradlew.bat assembleDebug`).
+4. APK gerado em `app/build/outputs/apk/debug/app-debug.apk`.
+
+### Opção B — Script manual no Termux (foi como o APK entregue foi gerado)
+O ambiente de desenvolvimento era um Infinix X6531 (Android 14, arm64) com Termux,
+sem Android SDK x86_64. O script usa as ferramentas nativas do Termux:
+
+```bash
+pkg install openjdk-17 gradle kotlin aapt2 d8 apksigner zip unzip python
+mkdir -p ~/sdk && cd ~/sdk
+curl -L -o platform-35.zip https://dl.google.com/android/repository/platform-35_r02.zip
+unzip -q platform-35.zip -d .
+cd ~/LivePixOverlay
+./scripts/build-apk.sh            # gera AlertOverlay-debug.apk
+# Variáveis opcionais: ANDROID_JAR=... KOTLIN_LIB=...
+```
+O script: resolve as dependências Android via Gradle (`tools/deps`, projeto auxiliar
+que baixa AARs/JARs do Google Maven/Maven Central), compila recursos com `aapt2`
+(incluindo recursos das AARs), compila `R.java` e o código Kotlin, gera o DEX com
+`d8`, empacota e assina com `apksigner` usando uma keystore de debug própria
+(`debug.keystore`, senha `android`, alias `androiddebugkey`).
+
+---
+
+## 4. Instalação e primeiro uso
+
+1. Copie o APK para o aparelho e instale (permita "instalar apps desconhecidos"
+   para o gerenciador de arquivos). Requer Android 8.0+.
+2. Abra **Alert Overlay** (instale como app novo; o pacote mudou para
+   `gg.alertoverlay.app`).
+3. Aba **Sistema** → **Conceder sobreposição** (o Android abre "Exibir sobre outros
+   apps" → permita). Conceda também notificações (Android 13+). Opcional: desative
+   a otimização de bateria para o app e ative "Iniciar overlay ao ligar o aparelho".
+4. Aba **Início** → **Ativar overlay**. A notificação persistente "Alert Overlay —
+   Ativo" aparece; a janela flutuante carrega a URL configurada (padrão: widget
+   oficial do LivePix).
+5. Aba **Janelas**: escolha a janela nos chips, edite a **URL** (qualquer
+   http/https), adicione até 3 janelas e ajuste tamanho/posição/aparência de cada
+   uma. Toque em **Testar alerta** na aba **Início** ou **Alertas** para confirmar
+   que a janela selecionada e o cartão de teste aparecem.
+6. Para o jogo: aba **Gaming** → ativar **Gaming Mode**, escolher canto preferido e
+   áreas proibidas. Inicie o MLBB e a transmissão no app oficial da Twitch.
+
+---
+
+## 5. Validação da compatibilidade com a Twitch (roteiro)
+
+O app **não** pode afirmar que o overlay aparece na transmissão da Twitch, porque
+quem cria a projeção de tela é o app da Twitch, não o Alert Overlay.
+
+1. **Teste local (Android):** aba **Sistema** → **Testar captura do sistema**, com o
+   overlay ativo e visível, de preferência com a tela parada. Aceite o aviso do
+   Android. Veredito esperado se a projeção do Android for padrão:
+   *"Overlay CAPTURADO na projeção local"*. Isso comprova que janelas
+   `SYSTEM_ALERT_WINDOW` entram na composição capturada pelo `MediaProjection`.
+2. **Teste na Twitch:** inicie uma transmissão de teste **privada** no app oficial da
+   Twitch, com o overlay visível sobre o jogo. Abra a transmissão em outro
+   aparelho/navegador e acione **Testar alerta** (ou aguarde um alerta real). Se o
+   cartão aparecer na transmissão, o app da Twitch está incluindo a janela flutuante.
+3. **Se não aparecer:** o app da Twitch provavelmente captura apenas a superfície do
+   jogo/sua própria composição, ou o fabricante aplica restrição. Alternativas
+   tecnicamente viáveis (sem abandonar o projeto):
+   - transmitir pelo **OBS Studio** (PC ou Android) com captura de tela do aparelho
+     (USB/ADB ou captura de tela do Android) e enviar para a Twitch pelo OBS;
+   - usar o app de câmera/OBS Connect como fonte intermediária;
+   - usar um segundo aparelho/câmera apontada para a tela (menor qualidade, mas
+     sempre funciona).
+   O Alert Overlay **não** implementa transmissão própria para a Twitch (o próprio
+   enunciado pede uma arquitetura separada antes disso).
+
+Investigações técnicas resumidas (detalhes em `LIMITACOES.md`):
+- `MediaProjection` captura a composição da tela, incluindo overlays
+  `TYPE_APPLICATION_OVERLAY` (validável no passo 1); janelas `FLAG_SECURE`/DRM ficam
+  fora da captura — não usamos `FLAG_SECURE`, então esse não é o problema.
+- Android 14: o app que captura precisa de um FGS `mediaProjection` iniciado antes de
+  `getMediaProjection`, consentimento único por sessão, `registerCallback` antes de
+  `createVirtualDisplay`. O diagnóstico implementa exatamente isso.
+- Fabricante (Infinix/XOS): pode restringir FGS/segundo plano (bateria). Por isso há
+  atalho para as configurações de bateria.
+
+---
+
+## 6. Testes realizados
+
+Ver [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md). Em resumo:
+- Compilação completa validada (aapt2 compile/link, javac, kotlinc, d8, apksigner).
+- `aapt2 dump badging` e `apksigner verify` executados no APK final.
+- Testes em aparelho (abertura, widget, toques no MLBB, transmissão Twitch) **não
+  puderam ser executados** neste ambiente e estão descritos como roteiro de
+  validação manual no relatório.
+
+## 7. Código aberto e contribuição
+- Licença **MIT** (veja [`LICENSE`](LICENSE)) — use, modifique, distribua e
+  contribua livremente, mantendo o aviso de copyright.
+- Guia de contribuição em [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- O workflow `.github/workflows/android.yml` compila o APK de debug no GitHub
+  Actions a cada push/PR em `main`.
+- Para publicar no GitHub:
+  ```bash
+  git init -b main
+  git add .
+  git commit -m "Initial commit: Alert Overlay"
+  git remote add origin https://github.com/SEU_USUARIO/alert-overlay.git
+  git push -u origin main
+  ```
+- **Nunca** envie `debug.keystore`, `*.jks`, `*.apk`, `local.properties`,
+  `build/` ou `tools/deps/out/` — o `.gitignore` já os exclui. Para releases,
+  gere uma keystore própria e guarde-a fora do repositório.
+
+## 8. Privacidade e segurança
+- Sem coleta de dados, sem analytics, sem root/ADB/acessibilidade.
+- `allowBackup=false`; SSL inválido é rejeitado. HTTP em texto claro é permitido
+  apenas porque o usuário pode configurar URLs http:// próprias; prefira https://.
+- Cada WebView só navega no domínio da URL configurada; links externos abrem no
+  navegador. O bridge JS só recebe eventos desse domínio.
+- O bridge JS aceita apenas texto sanitizado/tamanho limitado (sem HTML).
+- O histórico de alertas e as capturas de diagnóstico ficam em `filesDir` do app.

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="lp_bg">#0B0912</color>
+    <color name="lp_surface">#16121F</color>
+    <color name="lp_surface_high">#1F1830</color>
+    <color name="lp_primary">#8B5CF6</color>
+    <color name="lp_on_primary">#FFFFFF</color>
+    <color name="lp_primary_container">#2E1F52</color>
+    <color name="lp_accent">#38BDF8</color>
+    <color name="lp_on_accent">#06222E</color>
+    <color name="lp_on_surface">#F5F3FF</color>
+    <color name="lp_on_surface_variant">#A9A2BF</color>
+    <color name="lp_outline">#3A2F55</color>
+    <color name="lp_success">#34D399</color>
+    <color name="lp_error">#F87171</color>
+    <color name="lp_warning">#FBBF24</color>
+</resources>

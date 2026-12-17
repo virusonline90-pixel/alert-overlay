@@ -1,0 +1,30 @@
+# Android / Gradle
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+.kotlin/
+
+# Dependencias baixadas pelo script manual
+tools/deps/out/
+tools/deps/.gradle/
+tools/deps/build/
+
+# Artefatos de build e assinatura (nunca versionar chaves/APKs)
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.idsig
+*.keystore
+*.jks
+keystore.properties
+signing.properties
+
+# Logs e arquivos temporarios
+*.log
+*.swp
+.DS_Store
