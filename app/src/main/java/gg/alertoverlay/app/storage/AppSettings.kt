@@ -1,6 +1,5 @@
 package gg.alertoverlay.app.storage
 
-import gg.alertoverlay.app.util.isLikelyStaticImage
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -183,7 +182,7 @@ fun normalizeUrl(raw: String): String? {
 /** Serializacao manual em JSON (org.json, sem dependencias externas). */
 object SettingsJson {
 
-    private const val CURRENT_VERSION = 6
+    private const val CURRENT_VERSION = 5
 
     fun encode(s: AppSettings): String = JSONObject().apply {
         put("version", CURRENT_VERSION)
@@ -232,19 +231,12 @@ object SettingsJson {
                     if (version < 5 && url.contains("widget.livepix.gg/embed/")) {
                         url = ""
                     }
-                    var config = overlayFromJson(w.optJSONObject("config"), OverlayConfig())
-                    // v6: janelas de imagem/QR code nao recebem alertas. Marca
-                    // como "manter visivel no Modo Jogo" para nao sumirem. O
-                    // usuario ainda pode desligar a opcao depois.
-                    if (version < 6 && isLikelyStaticImage(url)) {
-                        config = config.copy(keepVisibleInGame = true)
-                    }
                     list.add(
                         WindowProfile(
                             id = id,
                             name = w.optString("name", "Janela ${list.size + 1}").ifBlank { "Janela ${list.size + 1}" },
                             url = url,
-                            config = config,
+                            config = overlayFromJson(w.optJSONObject("config"), OverlayConfig()),
                             alerts = alertFromJson(w.optJSONObject("alerts"))
                         )
                     )

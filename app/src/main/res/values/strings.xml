@@ -93,7 +93,7 @@
     <string name="system_twitch_desc">O app oficial da Twitch controla a própria captura de tela; não é possível verificar de dentro deste app se ele inclui janelas SYSTEM_ALERT_WINDOW. Roteiro de validação: (a) rode o teste de captura do sistema acima; (b) se ele capturar o overlay, inicie uma transmissão de teste privada no app da Twitch com o overlay visível e verifique em outro dispositivo se o alerta aparece; (c) acione \'Testar alerta\'. Se o overlay não aparecer na transmissão, a Twitch não está capturando a janela flutuante — nesse caso use uma fonte de captura externa (ex.: OBS Studio com captura de tela do Android ou transmissão pelo modo câmera do OBS para a Twitch). O app não implementa transmissão própria.</string>
     <string name="system_perf_title">Economia de recursos</string>
     <string name="system_perf_desc">O overlay é uma WebView por janela carregando a URL configurada. Para reduzir consumo: use menos janelas, ative o Modo Jogo com \'Mostrar somente durante alertas\' e \'Reduzir animações\', desative o overlay quando não estiver transmitindo e evite larguras muito grandes. O overlay não solicita localização, câmera, microfone, contatos ou acessibilidade.</string>
-    <string name="system_app_version">Alert Overlay 2.2.3</string>
+    <string name="system_app_version">Alert Overlay 2.2.4</string>
     <string name="system_url_note">Cada janela carrega a URL http/https que você definir na aba Janelas. Não há URL padrão embutida.</string>
     <string name="window_title">Janelas flutuantes</string>
     <string name="window_intro">Cada janela tem URL, tamanho, posição e estilo de alerta próprios. Até 3 janelas simultâneas. A seguir estão as configurações da janela selecionada.</string>
@@ -113,7 +113,6 @@
     <string name="window_lock">Bloquear posição (impede arrastar/redimensionar)</string>
     <string name="window_show_controls">Mostrar controles na janela</string>
     <string name="window_keep_visible_game">Manter visível no Modo Jogo (ex.: QR code)</string>
-    <string name="window_keep_visible_game_desc">Imagens (PNG, JPG, GIF, WebP, SVG) e links de geradores de QR code são reconhecidos e ativados automaticamente. Você pode desligar esta opção a qualquer momento.</string>
     <string name="window_position_title">Posição</string>
     <string name="window_position_desc">Coordenadas em pixels a partir do canto superior esquerdo. Deixe em branco para usar o posicionamento padrão (canto superior direito). Arraste a janela pela barra superior para reposicionar.</string>
     <string name="window_apply_coords">Aplicar coordenadas</string>

@@ -269,13 +269,6 @@
                     android:layout_marginTop="6dp"
                     android:text="@string/window_keep_visible_game" />
 
-                <TextView
-                    style="@style/TextAppearance.LivePix.Label"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/window_keep_visible_game_desc" />
-
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

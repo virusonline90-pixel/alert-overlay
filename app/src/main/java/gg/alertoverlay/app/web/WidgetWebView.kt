@@ -38,6 +38,7 @@ class WidgetWebView(
     private var messageScale: Float = 1f
     private var alertScale: Float = 1f
     private var pageUrl: String = WIDGET_URL
+    private var widgetClient: WidgetWebClient? = null
     private var pageHost: String? =
         WIDGET_URL.takeIf { it.isNotBlank() }
             ?.let { runCatching { android.net.Uri.parse(it).host }.getOrNull() }
@@ -103,7 +104,7 @@ class WidgetWebView(
             AlertJsBridge.NAME
         )
 
-        webViewClient = WidgetWebClient(
+        val client = WidgetWebClient(
             context = context,
             scriptProvider = { scriptText(context) },
             messageScaleProvider = { messageScale },
@@ -131,6 +132,8 @@ class WidgetWebView(
                 }
             }
         )
+        widgetClient = client
+        webViewClient = client
     }
 
     /**
@@ -155,6 +158,7 @@ class WidgetWebView(
             return
         }
         pageHost = runCatching { android.net.Uri.parse(target).host }.getOrNull()
+        widgetClient?.beginNavigation()
         runCatching { loadUrl(target) }
             .onFailure { handleLoadError(context.locString(R.string.overlay_load_start_failed)) }
     }
@@ -216,15 +220,37 @@ class WidgetWebView(
             return
         }
         val cardW = cardWidthPx()
-        val virtualW = maxOf(parentW, cardW)
+        // Abaixo de 100% o cartao/imagem deve encolher de verdade (10%..99%).
+        // Nesse caso medimos a WebView no tamanho normal e aplicamos a escala,
+        // como antes; assim o limite de textura nao arredonda 10% para ~40%.
+        if (alertScale < 1f) {
+            val fit = if (parentW < cardW) parentW.toFloat() / cardW else 1f
+            val eff = (alertScale * fit).coerceAtLeast(0.05f)
+            super.onMeasure(
+                MeasureSpec.makeMeasureSpec(maxOf(parentW, cardW), MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(parentH, MeasureSpec.EXACTLY)
+            )
+            scaleX = eff
+            scaleY = eff
+            return
+        }
+        // De 100% para cima, viewport virtual com a MESMA proporcao da janela:
+        // depois da escala, a WebView cobre a janela inteira (largura e altura).
+        // Antes so a largura era ajustada e a altura ficava encolhida junto com
+        // a escala, deixando alertas/imagens recortados e sem usar toda a janela.
+        val maxDim = MAX_VIRTUAL_PX
+        var virtualW = maxOf(parentW / alertScale, cardW.toFloat())
+        var eff = parentW / virtualW
+        // Limita o tamanho da textura (escalas muito pequenas).
+        eff = maxOf(eff, parentW.toFloat() / maxDim, parentH.toFloat() / maxDim, 0.05f)
+        virtualW = parentW / eff
+        val virtualH = parentH / eff
         super.onMeasure(
-            MeasureSpec.makeMeasureSpec(virtualW, MeasureSpec.EXACTLY),
-            MeasureSpec.makeMeasureSpec(parentH, MeasureSpec.EXACTLY)
+            MeasureSpec.makeMeasureSpec(virtualW.toInt().coerceAtLeast(1), MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(virtualH.toInt().coerceAtLeast(1), MeasureSpec.EXACTLY)
         )
-        val fit = if (parentW < cardW) parentW.toFloat() / cardW else 1f
-        val eff = (alertScale * fit).coerceAtLeast(0.05f)
-        // Pivot padrao e' o centro; o pai (Gravity.CENTER) centraliza o View
-        // com largura virtual maior que a janela.
+        // Pivot padrao e' o centro; o pai (Gravity.CENTER) centraliza a View
+        // maior que a janela e a escala a faz coincidir com ela.
         scaleX = eff
         scaleY = eff
     }
@@ -276,6 +302,9 @@ class WidgetWebView(
     companion object {
         /** Largura nativa do cartao do template oficial do widget, em CSS px. */
         private const val CARD_WIDTH_CSS = 600f
+
+        /** Maior lado (px) do viewport virtual da WebView. */
+        private const val MAX_VIRTUAL_PX = 4096
 
         @Volatile
         private var cachedScript: String? = null

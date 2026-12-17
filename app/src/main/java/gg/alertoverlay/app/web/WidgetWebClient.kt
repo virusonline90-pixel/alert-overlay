@@ -40,10 +40,33 @@ class WidgetWebClient(
     private val events: WidgetEvents
 ) : WebViewClient() {
 
+    // Hosts alcancados por redirecionamentos da navegacao inicial (ex.: URL de
+    // imagem/QR code que redireciona para um CDN). Zerado a cada novo loadWidget.
+    private val redirectHosts = mutableSetOf<String>()
+
+    fun beginNavigation() {
+        redirectHosts.clear()
+    }
+
+    private fun isTrustedHost(host: String?): Boolean {
+        if (isAllowedHost(host, pageHostProvider())) return true
+        val h = host?.lowercase()?.removePrefix("www.") ?: return false
+        return h in redirectHosts
+    }
+
     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
         val uri = request.url
-        if (isAllowedHost(uri.host, pageHostProvider())) return false
+        if (isTrustedHost(uri.host)) return false
         val scheme = uri.scheme?.lowercase()
+        // Redirecionamento do servidor (sem toque do usuario) na pagina
+        // principal faz parte da URL que o usuario configurou: segue dentro da
+        // janela em vez de abrir o navegador e deixar a janela vazia.
+        if (request.isForMainFrame && request.isRedirect && !request.hasGesture() &&
+            (scheme == "http" || scheme == "https")
+        ) {
+            uri.host?.lowercase()?.removePrefix("www.")?.let { redirectHosts.add(it) }
+            return false
+        }
         if (scheme == "http" || scheme == "https") {
             events.onBlockedNavigation(uri.toString())
             openExternally(uri)
@@ -55,8 +78,11 @@ class WidgetWebClient(
     override fun onPageFinished(view: WebView, url: String) {
         super.onPageFinished(view, url)
         val host = runCatching { Uri.parse(url).host }.getOrNull()
-        if (!isAllowedHost(host, pageHostProvider())) return
+        if (!isTrustedHost(host)) return
         events.onWidgetLoaded()
+        // Pagina que e' so uma imagem (ex.: QR code): preenche a janela inteira
+        // mantendo a proporcao, sem recorte nem margens do visualizador padrao.
+        view.evaluateJavascript(IMAGE_DOC_JS, null)
         val script = scriptProvider()
         if (script.isNotBlank()) {
             view.evaluateJavascript(script, null)
@@ -116,6 +142,17 @@ class WidgetWebClient(
 
     companion object {
         private const val TAG = "WidgetWebClient"
+
+        private const val IMAGE_DOC_JS =
+            "(function(){try{if(!document.contentType||document.contentType.indexOf('image/')!==0)return;" +
+                "var i=document.images&&document.images[0];if(!i)return;" +
+                "var s=document.createElement('style');" +
+                "s.textContent='html,body{margin:0!important;width:100%!important;height:100%!important;" +
+                "overflow:hidden!important;background:transparent!important;}" +
+                "img{position:fixed!important;inset:0!important;margin:0!important;width:100%!important;" +
+                "height:100%!important;max-width:none!important;max-height:none!important;" +
+                "object-fit:contain!important;cursor:default!important;}';" +
+                "document.head.appendChild(s);}catch(e){}})();"
 
         /**
          * Considera permitido o proprio host configurado e seus subdominios

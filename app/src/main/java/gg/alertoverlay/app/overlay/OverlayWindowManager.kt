@@ -96,6 +96,7 @@ class OverlayWindowManager(
     private var attached: Boolean = false
     private var destroyed: Boolean = false
     private var gamingReveal: Boolean = false
+    private var wasHiddenWindow: Boolean = false
     private var errorVisible: Boolean = false
 
     // estado de arraste/redimensionamento
@@ -109,6 +110,14 @@ class OverlayWindowManager(
     private var resizing = false
 
     val isAttached: Boolean get() = attached
+
+    /**
+     * Janela estatica (QR code, imagem): nunca recebe alertas, entao o Modo Jogo
+     * "somente durante alertas" nao pode escondê-la. Vale a opcao manual ou
+     * uma URL que aponta direto para uma imagem.
+     */
+    private fun keepVisibleEffective(): Boolean =
+        config.keepVisibleInGame || isImageUrl(url)
 
     fun updateWindow(
         url: String,
@@ -239,7 +248,7 @@ class OverlayWindowManager(
 
         val hiddenWindow = !config.visible ||
             (gamingProfile && gamingSettings.showOnlyOnAlert && !gamingReveal &&
-                !config.keepVisibleInGame)
+                !keepVisibleEffective())
         val passiveEffective = hiddenWindow || (gamingProfile && gamingSettings.passive)
         val showControls = config.showControls && !gamingProfile && !passiveEffective
         if (config.locked || gamingProfile) moveMode = false
@@ -312,6 +321,14 @@ class OverlayWindowManager(
         }
 
         runCatching { windowManager.updateViewLayout(r, p) }
+
+        // Uma pagina de imagem carregada enquanto a janela estava em 1x1/alpha 0
+        // fica com o zoom de "visao geral" calculado para 1 px e nao reaparece
+        // ao voltar: recarrega quando a janela estatica volta a ficar visivel.
+        if (wasHiddenWindow && !hiddenWindow && keepVisibleEffective()) {
+            webView?.reloadWidget()
+        }
+        wasHiddenWindow = hiddenWindow
 
         host.onWindowState(
             OverlayController.WindowUiState(
@@ -781,7 +798,7 @@ class OverlayWindowManager(
         }
         if (gamingProfile && gamingSettings.showOnlyOnAlert && !gamingReveal) return
         // Janela estatica (ex.: QR code) nao deve receber o aviso de espera.
-        if (config.keepVisibleInGame) {
+        if (keepVisibleEffective()) {
             hint.visibility = View.GONE
             return
         }
@@ -808,4 +825,21 @@ class OverlayWindowManager(
     override fun onWidgetRetry(seconds: Int) = host.onWidgetRetry(seconds)
     override fun onBlockedNavigation(url: String) = host.onBlockedNavigation(url)
 
+
+    companion object {
+        private val IMAGE_EXT = setOf("png", "jpg", "jpeg", "gif", "webp", "svg", "bmp", "avif")
+
+        /** True se a URL aponta direto para uma imagem (extensao ou gerador de QR code). */
+        fun isImageUrl(url: String): Boolean {
+            val uri = runCatching { java.net.URI(url.trim()) }.getOrNull() ?: return false
+            val path = uri.path?.lowercase().orEmpty()
+            val ext = path.substringAfterLast('.', "")
+            if (ext in IMAGE_EXT) return true
+            val host = uri.host?.lowercase().orEmpty()
+            val query = uri.query?.lowercase().orEmpty()
+            val fmt = query.split('&').firstOrNull { it.startsWith("format=") }?.substringAfter('=')
+            return host.contains("qrserver") || host.contains("qrcode") ||
+                path.contains("qrcode") || path.contains("qr-code") || fmt in IMAGE_EXT
+        }
+    }
 }
