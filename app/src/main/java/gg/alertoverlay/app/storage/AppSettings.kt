@@ -167,6 +167,7 @@ object SettingsJson {
                 })
             }
         })
+        put("gamingSettings", gamingModeToJson(s.gamingSettings))
         put("system", JSONObject().apply {
             put("autoStart", s.system.autoStart)
         })

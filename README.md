@@ -8,14 +8,14 @@ LivePix, mas pode ser trocada por qualquer endereço de alertas em HTML. Inclui
 **Modo Jogo** genérico (compatível com qualquer jogo, sem exclusividade de
 título) e **diagnóstico de captura** via `MediaProjection`.
 
-- **Pacote:** `gg.alertoverlay.app` (versão 2.1.1 / versionCode 4; pacote novo, instale
+- **Pacote:** `gg.alertoverlay.app` (versão 2.1.2 / versionCode 5; pacote novo, instale
   como app novo — não atualiza por cima do antigo `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL padrão (editável por janela):**
   `https://widget.livepix.gg/embed/291aae3a-f84f-47b9-bb43-0b35711486a2`
 - **Baixar o APK pronto (não precisa compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `c27e8ef60b46c20bb464df277db205881a3e165e6896f0dc82bf5cd7424e8e13`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `9e02aab96549ef3f8def0082c1b33946743bdf25968aa81ab3a3678aacc65115`)
 
 > Leia também [`LIMITACOES.md`](LIMITACOES.md) e [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md).
 > Em resumo: o APK foi compilado e verificado estruturalmente neste ambiente, mas

@@ -24,12 +24,23 @@ dependências).
 | Inspeção do conteúdo | `unzip -l` | OK — `AndroidManifest.xml`, `resources.arsc`, `classes.dex`, `assets/dom_observer.js`, `res/raw/alert_preview.wav`, layouts/drawables presentes |
 | Verificação de recursos referenciados | build falha se algum `@layout/@id/@string/@drawable` não existir | OK (link concluído) |
 
-APK final (build 11, versão 2.1.1): `AlertOverlay-debug.apk`, 7.022.970 bytes,
+APK final (build 12, versão 2.1.2): `AlertOverlay-debug.apk`, 7022970 bytes,
 SHA-256
-`c27e8ef60b46c20bb464df277db205881a3e165e6896f0dc82bf5cd7424e8e13`
+`9e02aab96549ef3f8def0082c1b33946743bdf25968aa81ab3a3678aacc65115`
 (cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
-`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 4, versionName
-2.1.1), `apksigner verify` (v2 e v3 = true).
+`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 5, versionName
+2.1.2), `apksigner verify` (v2 e v3 = true).
+
+**Build 12 (2.1.2 — correção do Modo Jogo que não persistia):**
+- Bug encontrado em teste no aparelho: `SettingsJson.encode` não gravava
+  `gamingSettings` no JSON. Assim, qualquer alteração de configuração descartava
+  o Modo Jogo e voltava aos padrões (desativado), fazendo os controles da aba
+  Jogo não terem efeito no serviço/janela. Corrigido com
+  `put("gamingSettings", gamingModeToJson(s.gamingSettings))` no encode.
+- Conferido no aparelho que a aba Jogo abre, os switches alternam e a UI reflete
+  o estado, além de o widget carregar normalmente no modo normal. A persistência
+  do Modo Jogo e o efeito no overlay precisam ser reconfirmados após instalar
+  esta build.
 
 **Build 11 (2.1.1 — Modo Jogo genérico restaurado):**
 - O Modo Jogo foi mantido/restaurado como recurso global, porém **sem

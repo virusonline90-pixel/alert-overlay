@@ -211,7 +211,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Alert Overlay 2.1.1" />
+                    android:text="Alert Overlay 2.1.2" />
 
                 <TextView
                     style="@style/TextAppearance.LivePix.Label"
