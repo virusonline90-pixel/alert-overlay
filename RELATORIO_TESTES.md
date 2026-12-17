@@ -24,13 +24,34 @@ dependências).
 | Inspeção do conteúdo | `unzip -l` | OK — `AndroidManifest.xml`, `resources.arsc`, `classes.dex`, `assets/dom_observer.js`, `res/raw/alert_preview.wav`, layouts/drawables presentes |
 | Verificação de recursos referenciados | build falha se algum `@layout/@id/@string/@drawable` não existir | OK (link concluído) |
 
-APK final (build 15, versão 2.1.5): `AlertOverlay-debug.apk`, 7027066 bytes,
+APK final (build 16, versão 2.1.6): `AlertOverlay-debug.apk`, 7039424 bytes,
 SHA-256
-`0a8fbd2d83b33135ec59f2052a087a13d0dfd26fe128bb61ec856ad2146d6b69`
+`df7bc8f5bfe747f3f6555605ef3e699de2921f6e3e2b356aeb5fada5ed9e31b6`
 (cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
-`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 8, versionName
-2.1.5), `apksigner verify` (v2 e v3 = true), APK descompactado sem ocorrências
-do link pessoal removido.
+`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 9, versionName
+2.1.6, permissão `REQUEST_INSTALL_PACKAGES`), `apksigner verify` (v2 e v3 =
+true).
+
+**Build 16 (2.1.6 — atualização obrigatória interna):**
+- Nova checagem no início do app (e ao voltar ao primeiro plano após 1 h):
+  consulta `releases/latest` do repositório via HTTPS com `User-Agent`; compara
+  a versão da tag com o `versionName` instalado. Falhas de rede são ignoradas
+  sem bloquear o uso.
+- Se houver versão mais nova, exibe diálogo **não cancelável** (sem botão de
+  fechar, back e toque fora bloqueados) que baixa o APK diretamente dentro do
+  app com barra de progresso, verifica o SHA-256 quando a API da release o
+  informa e abre o instalador do Android via `FileProvider`
+  (`gg.alertoverlay.app.updates`, cache privado `cache/updates/`), sem abrir o
+  GitHub nem o navegador.
+- Adicionada a permissão `REQUEST_INSTALL_PACKAGES`; se "instalar apps
+  desconhecidos" ainda não estiver liberado para o app, o diálogo explica e
+  abre o atalho `ACTION_MANAGE_UNKNOWN_APP_SOURCES`; ao voltar com a permissão
+  concedida, o instalador abre automaticamente. O download é feito mesmo antes
+  dessa permissão, permanecendo o diálogo bloqueando o app até a instalação.
+- Em erro de download, o diálogo permanece e oferece "Tentar novamente".
+- Compilação e verificação estrutural neste ciclo; o fluxo real de atualização
+  (publicar 2.1.7, abrir a 2.1.6, baixar e instalar) depende de teste manual no
+  aparelho.
 
 **Build 15 (2.1.5 — remoção do link pessoal padrão):**
 - Removido o link pessoal do LivePix que era usado como URL padrão embutida no

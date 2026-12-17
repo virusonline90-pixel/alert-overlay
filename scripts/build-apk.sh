@@ -87,7 +87,7 @@ aapt2 link -o "$BUILD/apk/base.apk" \
   --custom-package gg.alertoverlay.app \
   --extra-packages "$EXTRA_PKGS" \
   --min-sdk-version 26 --target-sdk-version 34 \
-  --version-code 8 --version-name 2.1.5 \
+  --version-code 9 --version-name 2.1.6 \
   --auto-add-overlay
 
 step "Compilando R.java"

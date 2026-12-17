@@ -8,13 +8,13 @@ padrão embutida. Inclui
 **Modo Jogo** genérico (compatível com qualquer jogo, sem exclusividade de
 título) e **diagnóstico de captura** via `MediaProjection`.
 
-- **Pacote:** `gg.alertoverlay.app` (versão 2.1.5 / versionCode 8; pacote novo, instale
+- **Pacote:** `gg.alertoverlay.app` (versão 2.1.6 / versionCode 9; pacote novo, instale
   como app novo — não atualiza por cima do antigo `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL:** definida pelo usuário em cada janela (aba **Janelas**); o app não traz URL padrão embutida
 - **Baixar o APK pronto (não precisa compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `0a8fbd2d83b33135ec59f2052a087a13d0dfd26fe128bb61ec856ad2146d6b69`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `df7bc8f5bfe747f3f6555605ef3e699de2921f6e3e2b356aeb5fada5ed9e31b6`)
 
 > Leia também [`LIMITACOES.md`](LIMITACOES.md) e [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md).
 > Em resumo: o APK foi compilado e verificado estruturalmente neste ambiente, mas
@@ -132,6 +132,12 @@ título) e **diagnóstico de captura** via `MediaProjection`.
   região proibida ativa, escolhe o próximo canto livre (`SafeAreaManager`).
 - Duração própria dos alertas no jogo e opção de reduzir animações para economizar
   CPU/GPU.
+
+### Atualização obrigatória interna
+- Ao abrir (ou voltar ao app após 1 h), o app consulta a última release pública no GitHub (`releases/latest`) por HTTPS. Se houver uma versão mais nova que a instalada, mostra um diálogo **não cancelável** de atualização obrigatória, bloqueando o uso do app.
+- O APK é **baixado dentro do próprio app** (com barra de progresso e verificação SHA-256 quando a release informa o digest) e gravado no cache privado. O app nunca abre o GitHub nem o navegador para atualizar.
+- Se o Android ainda não permitir "instalar apps desconhecidos" para o Alert Overlay, o diálogo explica e oferece o atalho de permissão; ao voltar, o instalador do sistema abre automaticamente. A confirmação final é feita na tela padrão do Android (ação do usuário exigida pelo sistema).
+- Sem internet ou se a API falhar, o app abre normalmente e tenta de novo depois; a checagem não atrapalha o uso offline.
 
 ### Diagnóstico de captura e Twitch
 - `CaptureDiagnosticService` (FGS `mediaProjection`, consentimento explícito via

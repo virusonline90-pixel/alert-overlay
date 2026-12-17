@@ -19,6 +19,9 @@
     <!-- Inicio automatico opcional -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Atualizacao interna: instalar o APK baixado pelo proprio app -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <queries>
         <package android:name="tv.twitch.android.app" />
     </queries>
@@ -57,6 +60,16 @@
             android:name=".capture.CaptureDiagnosticService"
             android:exported="false"
             android:foregroundServiceType="mediaProjection" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="gg.alertoverlay.app.updates"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/update_paths" />
+        </provider>
 
         <receiver
             android:name=".BootReceiver"
