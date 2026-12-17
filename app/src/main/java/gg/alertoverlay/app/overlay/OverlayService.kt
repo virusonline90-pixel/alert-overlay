@@ -137,9 +137,8 @@ class OverlayService : Service() {
             }
             m.updateWindow(w.url, w.config, s.gamingSettings.enabled, s.gamingSettings, w.alerts)
         }
-        syncController()
-
-        if (!ready) {
+        val initial = !ready
+        if (initial) {
             ready = true
             if (!Settings.canDrawOverlays(this)) {
                 OverlayController.update {
@@ -153,17 +152,20 @@ class OverlayService : Service() {
                 return
             }
             AlertCenter.setPresenter { presenter.onAlertQueued() }
-            managers.values.forEach { it.attach() }
-            if (managers.values.none { it.isAttached }) {
-                OverlayController.update {
-                    it.copy(
-                        serviceRunning = false,
-                        windowAttached = false,
-                        widgetError = "Nao foi possivel anexar nenhuma janela flutuante."
-                    )
-                }
-                stopSelf()
+        }
+        // Anexa tanto as janelas iniciais quanto as adicionadas depois que o
+        // servico ja esta rodando (antes novas janelas ficavam sem WindowManager).
+        managers.values.forEach { m -> if (!m.isAttached) m.attach() }
+        syncController()
+        if (initial && managers.values.none { it.isAttached }) {
+            OverlayController.update {
+                it.copy(
+                    serviceRunning = false,
+                    windowAttached = false,
+                    widgetError = "Nao foi possivel anexar nenhuma janela flutuante."
+                )
             }
+            stopSelf()
         }
     }
 

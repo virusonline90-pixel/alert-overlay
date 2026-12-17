@@ -84,11 +84,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         var n = s.windows.size + 1
         while ("w$n" in used) n++
         val id = "w$n"
+        val density = getApplication<Application>().resources.displayMetrics.density
+        val cascade = (s.windows.size.coerceAtMost(2) * 28 * density).toInt()
         val profile = WindowProfile(
             id = id,
             name = "Janela $n",
             url = WIDGET_URL,
-            config = OverlayConfig(),
+            config = OverlayConfig(x = cascade, y = cascade),
             alerts = s.windows.firstOrNull()?.alerts ?: AlertSettings()
         )
         viewModelScope.launch {

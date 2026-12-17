@@ -8,6 +8,7 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.Gravity
 import android.view.MotionEvent
@@ -493,89 +494,157 @@ class OverlayWindowManager(
         return r to wv
     }
 
-    private fun dragListener() = View.OnTouchListener { _, ev ->
-        if (config.locked || gamingProfile) return@OnTouchListener false
-        val p = params ?: return@OnTouchListener false
-        val r = root ?: return@OnTouchListener false
-        when (ev.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                downRawX = ev.rawX
-                downRawY = ev.rawY
-                startX = p.x
-                startY = p.y
-                dragging = true
-            }
-            MotionEvent.ACTION_MOVE -> {
-                if (!dragging) return@OnTouchListener true
-                val screen = context.screenSize()
-                val marginPx = context.dpToPx(config.marginDp)
-                val nx = startX + (ev.rawX - downRawX).toInt()
-                val ny = startY + (ev.rawY - downRawY).toInt()
-                val (cx, cy) = WindowGeometry.clampFree(
-                    nx, ny, p.width, p.height, screen.width, screen.height, marginPx
-                )
-                p.x = cx
-                p.y = cy
-                runCatching { windowManager.updateViewLayout(r, p) }
-            }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                if (dragging) {
-                    dragging = false
-                    config = config.copy(x = p.x, y = p.y)
-                    host.onGeometrySaved(p.x, p.y, config.widthDp, config.heightDp)
-                    render()
+    private fun dragListener(): View.OnTouchListener {
+        var screenW = 0
+        var screenH = 0
+        var marginPx = 0
+        var lastApplyAt = 0L
+        var pending = false
+        var pendingX = 0
+        var pendingY = 0
+        return View.OnTouchListener { _, ev ->
+            if (config.locked || gamingProfile) return@OnTouchListener false
+            val p = params ?: return@OnTouchListener false
+            val r = root ?: return@OnTouchListener false
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downRawX = ev.rawX
+                    downRawY = ev.rawY
+                    startX = p.x
+                    startY = p.y
+                    val screen = context.screenSize()
+                    screenW = screen.width
+                    screenH = screen.height
+                    marginPx = context.dpToPx(config.marginDp)
+                    lastApplyAt = 0L
+                    pending = false
+                    dragging = true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (!dragging) return@OnTouchListener true
+                    val nx = startX + (ev.rawX - downRawX).toInt()
+                    val ny = startY + (ev.rawY - downRawY).toInt()
+                    val (cx, cy) = WindowGeometry.clampFree(
+                        nx, ny, p.width, p.height, screenW, screenH, marginPx
+                    )
+                    if (cx == p.x && cy == p.y && !pending) return@OnTouchListener true
+                    val now = SystemClock.uptimeMillis()
+                    if (now - lastApplyAt >= 16L) {
+                        p.x = cx
+                        p.y = cy
+                        try {
+                            windowManager.updateViewLayout(r, p)
+                        } catch (_: Throwable) {
+                        }
+                        lastApplyAt = now
+                        pending = false
+                    } else {
+                        pendingX = cx
+                        pendingY = cy
+                        pending = true
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    if (dragging) {
+                        if (pending) {
+                            p.x = pendingX
+                            p.y = pendingY
+                            try {
+                                windowManager.updateViewLayout(r, p)
+                            } catch (_: Throwable) {
+                            }
+                            pending = false
+                        }
+                        dragging = false
+                        config = config.copy(x = p.x, y = p.y)
+                        host.onGeometrySaved(p.x, p.y, config.widthDp, config.heightDp)
+                        render()
+                    }
                 }
             }
+            true
         }
-        true
     }
 
-    private fun resizeListener() = View.OnTouchListener { _, ev ->
-        if (config.locked || gamingProfile) return@OnTouchListener false
-        val p = params ?: return@OnTouchListener false
-        val r = root ?: return@OnTouchListener false
-        when (ev.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                downRawX = ev.rawX
-                downRawY = ev.rawY
-                startW = p.width
-                startH = p.height
-                startX = p.x
-                startY = p.y
-                resizing = true
-            }
-            MotionEvent.ACTION_MOVE -> {
-                if (!resizing) return@OnTouchListener true
-                val screen = context.screenSize()
-                val marginPx = context.dpToPx(config.marginDp)
-                val minPx = context.dpToPx(OverlayConfig.MIN_SIZE_DP)
-                val maxW = (screen.width - startX - marginPx).coerceAtLeast(minPx)
-                val maxH = (screen.height - startY - marginPx).coerceAtLeast(minPx)
-                val newW = (startW + (ev.rawX - downRawX).toInt()).coerceIn(minPx, maxW)
-                val newH = (startH + (ev.rawY - downRawY).toInt()).coerceIn(minPx, maxH)
-                p.width = newW
-                p.height = newH
-                runCatching { windowManager.updateViewLayout(r, p) }
-            }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                if (resizing) {
-                    resizing = false
-                    val newWidthDp =
-                        (p.width / density).roundToInt().coerceIn(1, OverlayConfig.MAX_SIZE_DP)
-                    val newHeightDp =
-                        (p.height / density).roundToInt().coerceIn(1, OverlayConfig.MAX_SIZE_DP)
-                    config = config.copy(
-                        widthDp = newWidthDp,
-                        heightDp = newHeightDp,
-                        x = p.x,
-                        y = p.y
-                    )
-                    host.onGeometrySaved(p.x, p.y, newWidthDp, newHeightDp)
-                    render()
+    private fun resizeListener(): View.OnTouchListener {
+        var maxW = 0
+        var maxH = 0
+        var minPx = 0
+        var lastApplyAt = 0L
+        var pending = false
+        var pendingW = 0
+        var pendingH = 0
+        return View.OnTouchListener { _, ev ->
+            if (config.locked || gamingProfile) return@OnTouchListener false
+            val p = params ?: return@OnTouchListener false
+            val r = root ?: return@OnTouchListener false
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downRawX = ev.rawX
+                    downRawY = ev.rawY
+                    startW = p.width
+                    startH = p.height
+                    startX = p.x
+                    startY = p.y
+                    val screen = context.screenSize()
+                    val marginPx = context.dpToPx(config.marginDp)
+                    minPx = context.dpToPx(OverlayConfig.MIN_SIZE_DP)
+                    maxW = (screen.width - startX - marginPx).coerceAtLeast(minPx)
+                    maxH = (screen.height - startY - marginPx).coerceAtLeast(minPx)
+                    lastApplyAt = 0L
+                    pending = false
+                    resizing = true
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (!resizing) return@OnTouchListener true
+                    val newW = (startW + (ev.rawX - downRawX).toInt()).coerceIn(minPx, maxW)
+                    val newH = (startH + (ev.rawY - downRawY).toInt()).coerceIn(minPx, maxH)
+                    if (newW == p.width && newH == p.height && !pending) return@OnTouchListener true
+                    val now = SystemClock.uptimeMillis()
+                    if (now - lastApplyAt >= 16L) {
+                        p.width = newW
+                        p.height = newH
+                        try {
+                            windowManager.updateViewLayout(r, p)
+                        } catch (_: Throwable) {
+                        }
+                        lastApplyAt = now
+                        pending = false
+                    } else {
+                        pendingW = newW
+                        pendingH = newH
+                        pending = true
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    if (resizing) {
+                        if (pending) {
+                            p.width = pendingW
+                            p.height = pendingH
+                            try {
+                                windowManager.updateViewLayout(r, p)
+                            } catch (_: Throwable) {
+                            }
+                            pending = false
+                        }
+                        resizing = false
+                        val newWidthDp =
+                            (p.width / density).roundToInt().coerceIn(1, OverlayConfig.MAX_SIZE_DP)
+                        val newHeightDp =
+                            (p.height / density).roundToInt().coerceIn(1, OverlayConfig.MAX_SIZE_DP)
+                        config = config.copy(
+                            widthDp = newWidthDp,
+                            heightDp = newHeightDp,
+                            x = p.x,
+                            y = p.y
+                        )
+                        host.onGeometrySaved(p.x, p.y, newWidthDp, newHeightDp)
+                        render()
+                    }
                 }
             }
+            true
         }
-        true
     }
 
     // ------------------------------------------------------------- AlertHost

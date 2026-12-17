@@ -24,12 +24,28 @@ dependências).
 | Inspeção do conteúdo | `unzip -l` | OK — `AndroidManifest.xml`, `resources.arsc`, `classes.dex`, `assets/dom_observer.js`, `res/raw/alert_preview.wav`, layouts/drawables presentes |
 | Verificação de recursos referenciados | build falha se algum `@layout/@id/@string/@drawable` não existir | OK (link concluído) |
 
-APK final (build 12, versão 2.1.2): `AlertOverlay-debug.apk`, 7022970 bytes,
+APK final (build 13, versão 2.1.3): `AlertOverlay-debug.apk`, 7022970 bytes,
 SHA-256
-`9e02aab96549ef3f8def0082c1b33946743bdf25968aa81ab3a3678aacc65115`
+`379829f89c3af83fa36e33b3bb7a22113b7c21513979f0abb9d6d30c0690f0c6`
 (cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
-`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 5, versionName
-2.1.2), `apksigner verify` (v2 e v3 = true).
+`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 6, versionName
+2.1.3), `apksigner verify` (v2 e v3 = true).
+
+**Build 13 (2.1.3 — novas janelas e desempenho ao mover/redimensionar):**
+- **Novas janelas não apareciam:** `OverlayService.onSettings` só chamava
+  `attach()` na primeira carga; janelas adicionadas depois criavam o
+  `OverlayWindowManager` mas nunca eram anexadas ao `WindowManager`. Agora
+  qualquer gerenciador ainda não anexado é anexado durante o ciclo de
+  configurações. Novas janelas também nascem em posição cascateada (28 dp de
+  deslocamento por janela) para não ficarem exatamente sobre as existentes.
+- **Arrastar/redimensionar lento:** eliminadas consultas repetidas de tamanho de
+  tela/densidade/margem a cada evento de toque (agora cacheadas no ACTION_DOWN),
+  movimentos limitados a ~60 atualizações por segundo (16 ms), eventos sem
+  mudança de posição/tamanho ignorados e `updateViewLayout` com try/catch direto
+  em vez de `runCatching` por evento. A posição/tamanho final pendente é aplicada
+  no ACTION_UP antes de salvar e chamar `render()` uma única vez.
+- Compilação e verificação estrutural neste ciclo; validação em aparelho
+  (arrastar, redimensionar e adicionar 2–3 janelas) depende do teste manual.
 
 **Build 12 (2.1.2 — correção do Modo Jogo que não persistia):**
 - Bug encontrado em teste no aparelho: `SettingsJson.encode` não gravava
