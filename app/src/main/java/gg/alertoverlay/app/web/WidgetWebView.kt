@@ -37,6 +37,7 @@ class WidgetWebView(
     private var lastError: String? = null
     private var messageScale: Float = 1f
     private var alertScale: Float = 1f
+    private var controlsVisible: Boolean = true
     private var pageUrl: String = WIDGET_URL
     private var widgetClient: WidgetWebClient? = null
     private var pageHost: String? =
@@ -108,6 +109,8 @@ class WidgetWebView(
             context = context,
             scriptProvider = { scriptText(context) },
             messageScaleProvider = { messageScale },
+            alertScaleProvider = { alertScale },
+            controlsVisibleProvider = { controlsVisible },
             pageHostProvider = { pageHost },
             events = object : WidgetEvents {
                 override fun onWidgetLoaded() {
@@ -204,6 +207,24 @@ class WidgetWebView(
         if (alertScale == clamped) return
         alertScale = clamped
         requestLayout()
+        evaluateJavascript(
+            "(function(){try{if(window.__lpSetAlertScale)window.__lpSetAlertScale($clamped);}catch(e){}})();",
+            null
+        )
+    }
+
+    /**
+     * Avisa o observador se a barra de controles esta visivel. No Modo Jogo a
+     * barra some e a faixa de 34 px no topo do widget deixa de ser reservada,
+     * evitando recorte do cartao em janelas baixas.
+     */
+    fun setControlsVisible(visible: Boolean) {
+        if (destroyed || controlsVisible == visible) return
+        controlsVisible = visible
+        evaluateJavascript(
+            "(function(){try{if(window.__lpSetControlsVisible)window.__lpSetControlsVisible($visible);}catch(e){}})();",
+            null
+        )
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -219,25 +240,11 @@ class WidgetWebView(
             scaleY = eff
             return
         }
+        // Viewport virtual com a MESMA proporcao da janela: depois da escala,
+        // a WebView cobre a janela inteira (largura e altura). O observador do
+        // widget aplica o zoom do cartao dentro desse viewport, entao a escala
+        // do alerta (10%..200%) nao depende do limite de textura.
         val cardW = cardWidthPx()
-        // Abaixo de 100% o cartao/imagem deve encolher de verdade (10%..99%).
-        // Nesse caso medimos a WebView no tamanho normal e aplicamos a escala,
-        // como antes; assim o limite de textura nao arredonda 10% para ~40%.
-        if (alertScale < 1f) {
-            val fit = if (parentW < cardW) parentW.toFloat() / cardW else 1f
-            val eff = (alertScale * fit).coerceAtLeast(0.05f)
-            super.onMeasure(
-                MeasureSpec.makeMeasureSpec(maxOf(parentW, cardW), MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec(parentH, MeasureSpec.EXACTLY)
-            )
-            scaleX = eff
-            scaleY = eff
-            return
-        }
-        // De 100% para cima, viewport virtual com a MESMA proporcao da janela:
-        // depois da escala, a WebView cobre a janela inteira (largura e altura).
-        // Antes so a largura era ajustada e a altura ficava encolhida junto com
-        // a escala, deixando alertas/imagens recortados e sem usar toda a janela.
         val maxDim = MAX_VIRTUAL_PX
         var virtualW = maxOf(parentW / alertScale, cardW.toFloat())
         var eff = parentW / virtualW

@@ -11,6 +11,7 @@ title-specific exclusivity) and a **capture diagnostic** based on
 `MediaProjection`.
 
 ### What is new in 2.2.0
+- **2.2.5 fix:** the widget now uses the window's usable width and height (proportional zoom), the 34 px controls strip is removed in Game Mode, and the 10%-200% alert scale is applied to the content without cropping at normal size.
 - **2.2.4 fix:** alerts and images now fill the whole window (width and height) instead of being cropped; image/QR pages are fitted to the window keeping their aspect ratio.
 - **2.2.3 fix:** image URLs (e.g. a QR code) now show in Game Mode: image/QR URLs stay visible automatically, redirects to another host (CDN) are followed inside the window instead of opening the browser, and the image reloads when the window becomes visible again.
 - **2.2.2 fix:** static content windows (e.g. a donation QR code) can stay visible in Game Mode even with “Show overlay only during alerts” on. Enable “Keep visible in Game Mode” in the Windows tab.
@@ -22,13 +23,13 @@ title-specific exclusivity) and a **capture diagnostic** based on
 - **Mandatory update** with a 2-day warning before blocking, release notes in the dialog and mandatory SHA-256 verification.
 - **Gradle 8.9 wrapper** included in the project, so `./gradlew assembleDebug` works.
 
-- **Package:** `gg.alertoverlay.app` (version 2.2.4 / versionCode 15; new package,
+- **Package:** `gg.alertoverlay.app` (version 2.2.5 / versionCode 16; new package,
   install it as a new app — it does not update over the old `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL:** set by the user for each window (**Windows** tab); the app ships with no default URL
 - **Download the ready-made APK (no build required):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (local build: `AlertOverlay-debug.apk`; SHA-256 `17d3b73e0e125f07cfed9236b5f126acc6c3ed9863d9a7d2d1e0b4ffdc2b7330`)
+  (local build: `AlertOverlay-debug.apk`; SHA-256 `08a93070f40433b2148aad0f3e3acba40f7bd70f5002ad81717d31a079cfa76f`)
 
 > Also read [`LIMITACOES.md`](LIMITACOES.md) and [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md)
 > (currently in Portuguese). In short: the APK was compiled and structurally

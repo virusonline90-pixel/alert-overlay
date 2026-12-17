@@ -93,7 +93,7 @@
     <string name="system_twitch_desc">La app oficial de Twitch controla su propia captura de pantalla; no es posible comprobar desde esta app si incluye ventanas SYSTEM_ALERT_WINDOW. Guía de validación: (a) ejecuta la prueba de captura del sistema de arriba; (b) si captura el overlay, inicia una transmisión de prueba privada en la app de Twitch con el overlay visible y comprueba en otro dispositivo si aparece la alerta; (c) pulsa \'Probar alerta\'. Si el overlay no aparece en la transmisión, Twitch no está capturando la ventana flotante; en ese caso usa una fuente de captura externa (p. ej. OBS Studio con captura de pantalla de Android o transmisión por modo cámara de OBS a Twitch). Esta app no implementa transmisión propia.</string>
     <string name="system_perf_title">Ahorro de recursos</string>
     <string name="system_perf_desc">El overlay es un WebView por ventana que carga la URL configurada. Para reducir el consumo: usa menos ventanas, activa el Modo Juego con \'Mostrar overlay solo durante alertas\' y \'Reducir animaciones\', desactiva el overlay cuando no estés transmitiendo y evita anchos muy grandes. El overlay no solicita ubicación, cámara, micrófono, contactos ni accesibilidad.</string>
-    <string name="system_app_version">Alert Overlay 2.2.4</string>
+    <string name="system_app_version">Alert Overlay 2.2.5</string>
     <string name="system_url_note">Cada ventana carga la URL http/https que definas en la pestaña Ventanas. No hay URL predeterminada integrada.</string>
     <string name="window_title">Ventanas flotantes</string>
     <string name="window_intro">Cada ventana tiene su propia URL, tamaño, posición y estilo de alerta. Hasta 3 ventanas simultáneas. A continuación están los ajustes de la ventana seleccionada.</string>

@@ -251,6 +251,7 @@ class OverlayWindowManager(
                 !keepVisibleEffective())
         val passiveEffective = hiddenWindow || (gamingProfile && gamingSettings.passive)
         val showControls = config.showControls && !gamingProfile && !passiveEffective
+        webView?.setControlsVisible(showControls)
         if (config.locked || gamingProfile) moveMode = false
         topBar?.visibility = if (showControls) View.VISIBLE else View.GONE
         moveButton?.visibility = if (config.locked) View.GONE else View.VISIBLE

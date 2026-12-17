@@ -36,6 +36,8 @@ class WidgetWebClient(
     private val context: Context,
     private val scriptProvider: () -> String,
     private val messageScaleProvider: () -> Float,
+    private val alertScaleProvider: () -> Float,
+    private val controlsVisibleProvider: () -> Boolean,
     private val pageHostProvider: () -> String?,
     private val events: WidgetEvents
 ) : WebViewClient() {
@@ -90,6 +92,16 @@ class WidgetWebClient(
             val scale = messageScaleProvider().coerceIn(0.1f, 2f)
             view.evaluateJavascript(
                 "(function(){try{if(window.__lpSetMessageScale)window.__lpSetMessageScale($scale);}catch(e){}})();",
+                null
+            )
+            // Estado da janela: faixa dos controles e escala do alerta.
+            val showControls = controlsVisibleProvider()
+            val alertScale = alertScaleProvider().coerceIn(0.1f, 2f)
+            view.evaluateJavascript(
+                "(function(){try{" +
+                    "if(window.__lpSetControlsVisible)window.__lpSetControlsVisible($showControls);" +
+                    "if(window.__lpSetAlertScale)window.__lpSetAlertScale($alertScale);" +
+                    "}catch(e){}})();",
                 null
             )
         }

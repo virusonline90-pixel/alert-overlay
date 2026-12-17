@@ -31,9 +31,6 @@
     st.textContent =
       'html,body,#app{background:transparent !important;background-color:transparent !important;}' +
       '*{scrollbar-width:none;}' +
-      ((location.hostname || '').indexOf('livepix.gg') >= 0
-        ? '#app{padding-top:34px;box-sizing:border-box;}'
-        : '') +
       'html,body{margin:0 !important;padding:0 !important;overflow:hidden !important;}';
     (document.head || document.documentElement).appendChild(st);
   } catch (e) {}
@@ -62,27 +59,62 @@
   }
   window.__lpSetMessageScale = applyMessageScale;
 
-  // 2) Auto-ajuste do cartao de 600px a largura real da WebView
+  // 2) Auto-ajuste do cartao ao espaco util da janela (largura E altura),
+  //    respeitando a escala do alerta (10%..200%). O zoom no cartao usa o
+  //    viewport virtual da WebView, entao nao fica limitado pela textura.
   var CARD_W = 600;
+  var CARD_H = 130;
+  var alertScale = 1;
+  var isLivepixPage = (location.hostname || '').indexOf('livepix.gg') >= 0;
+  var controlsPad = isLivepixPage ? 34 : 0;
+
   function findContainer() {
     var list = document.querySelectorAll('.livepix--widget--animation-container');
     return list && list.length ? list[list.length - 1] : null;
   }
+
   function fit() {
     try {
       var w = window.innerWidth || document.documentElement.clientWidth || 0;
+      var h = window.innerHeight || document.documentElement.clientHeight || 0;
       // Quando a janela esta colapsada (1x1) nao mexe no zoom.
-      if (w < 50) return;
-      var z = Math.min(1, w / CARD_W);
-      if (z >= 0.999) z = 1;
-      if (w < 50) return;
+      if (w < 50 || h < 30) return;
+      var usableH = Math.max(1, h - controlsPad);
+      var z = Math.min(w / CARD_W, usableH / CARD_H) * alertScale;
+      z = Math.max(0.05, Math.min(4, z));
+      if (Math.abs(z - 1) < 0.001) z = 1;
       var el = findContainer();
       if (el) {
-        var val = z >= 0.999 ? '' : String(Math.round(z * 1000) / 1000);
+        var val = z === 1 ? '' : String(Math.round(z * 1000) / 1000);
         if (el.style.zoom !== val) el.style.zoom = val;
       }
     } catch (e) {}
   }
+
+  // A faixa de 34 px no topo so existe quando a barra de controles aparece.
+  function setControlsVisible(visible) {
+    controlsPad = (isLivepixPage && visible) ? 34 : 0;
+    var el = document.getElementById('__lp_controls_pad');
+    if (!el) {
+      el = document.createElement('style');
+      el.id = '__lp_controls_pad';
+      (document.head || document.documentElement).appendChild(el);
+    }
+    el.textContent = '#app{padding-top:' + controlsPad +
+      'px !important;box-sizing:border-box !important;}';
+    fit();
+  }
+  window.__lpSetControlsVisible = setControlsVisible;
+
+  function setAlertScale(scale) {
+    var n = Number(scale);
+    alertScale = (isFinite(n) && n > 0) ? Math.max(0.1, Math.min(2, n)) : 1;
+    fit();
+  }
+  window.__lpSetAlertScale = setAlertScale;
+
+  // Padrao: controles visiveis. O app envia o estado real ao carregar a pagina.
+  setControlsVisible(true);
   try {
     window.addEventListener('resize', fit);
     if (typeof ResizeObserver !== 'undefined') {

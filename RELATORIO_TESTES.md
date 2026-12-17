@@ -24,13 +24,27 @@ dependências).
 | Inspeção do conteúdo | `unzip -l` | OK — `AndroidManifest.xml`, `resources.arsc`, `classes.dex`, `assets/dom_observer.js`, `res/raw/alert_preview.wav`, layouts/drawables presentes |
 | Verificação de recursos referenciados | build falha se algum `@layout/@id/@string/@drawable` não existir | OK (link concluído) |
 
-APK final (build 22, versão 2.2.4): `AlertOverlay-debug.apk`, 7334547 bytes,
+APK final (build 23, versão 2.2.5): `AlertOverlay-debug.apk`, 7334547 bytes,
 SHA-256
-`17d3b73e0e125f07cfed9236b5f126acc6c3ed9863d9a7d2d1e0b4ffdc2b7330`
+`08a93070f40433b2148aad0f3e3acba40f7bd70f5002ad81717d31a079cfa76f`
 (cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
-`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 15, versionName
-2.2.4, permissão `REQUEST_INSTALL_PACKAGES`), `apksigner verify` (v2 e v3 =
+`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 16, versionName
+2.2.5, permissão `REQUEST_INSTALL_PACKAGES`), `apksigner verify` (v2 e v3 =
 true).
+
+**Build 23 (2.2.5 — widget usando o espaço da janela):**
+- O observador do widget calcula o zoom pelo menor fator entre largura e altura
+  úteis, então o cartão usa o máximo de espaço disponível sem recorte no
+  tamanho normal.
+- A faixa de 34 px reservada para a barra de controles só é aplicada quando a
+  barra está visível; no Modo Jogo ela é removida e o cartão sobe.
+- A escala do alerta (10% a 200%) passou a ser aplicada no conteúdo pelo
+  observador, permitindo 10% e 200% reais mesmo com o limite de textura da
+  WebView.
+- Teste matemático do cálculo em janelas de 200x60 a 900x200: o cartão cabe
+  inteiro no tamanho normal; 200% amplia e recorta de propósito.
+- Compilação estrutural; validação em aparelho (widget preenchendo a janela no
+  Modo Jogo) depende de teste manual.
 
 **Build 22 (2.2.4 — imagens/QR code no Modo Jogo):**
 - URLs de imagem/QR são reconhecidas em tempo de execução e a janela não é
