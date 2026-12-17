@@ -24,13 +24,23 @@ dependências).
 | Inspeção do conteúdo | `unzip -l` | OK — `AndroidManifest.xml`, `resources.arsc`, `classes.dex`, `assets/dom_observer.js`, `res/raw/alert_preview.wav`, layouts/drawables presentes |
 | Verificação de recursos referenciados | build falha se algum `@layout/@id/@string/@drawable` não existir | OK (link concluído) |
 
-APK final (build 18, versão 2.2.0): `AlertOverlay-debug.apk`, 7326355 bytes,
+APK final (build 19, versão 2.2.1): `AlertOverlay-debug.apk`, 7326355 bytes,
 SHA-256
-`9a881db3d29cd72dba19f514f5189e8a5fbd29a98e220db3bd42de0039bfcfed`
+`45e351fee4835a91fd5c726cc493b0321ebceda1e7b1be0cfa8c7cf280e720e6`
 (cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
-`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 11, versionName
-2.2.0, permissão `REQUEST_INSTALL_PACKAGES`), `apksigner verify` (v2 e v3 =
+`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 12, versionName
+2.2.1, permissão `REQUEST_INSTALL_PACKAGES`), `apksigner verify` (v2 e v3 =
 true).
+
+**Build 19 (2.2.1 — correção da duração no Modo Jogo):**
+- O Modo Jogo não substitui mais a duração configurada do alerta por
+  `alertDurationMs`. Agora a duração configurada em Alertas (ou na faixa por
+  valor) prevalece, e a duração do Modo Jogo funciona apenas como piso. Isso
+  evita o alerta sumir antes do tempo configurado.
+- O rótulo do controle passou a ser “Duração mínima do alerta no jogo” nos três
+  idiomas, refletindo o comportamento.
+- Compilação estrutural; validação em aparelho (alerta no jogo durando o tempo
+  configurado) depende de teste manual.
 
 **Build 18 (2.2.0 — doações reais, TTS, faixas, backup e atualização):**
 - **Cartão nativo para doações reais:** nova opção por janela em Alertas

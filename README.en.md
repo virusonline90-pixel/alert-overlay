@@ -11,6 +11,7 @@ title-specific exclusivity) and a **capture diagnostic** based on
 `MediaProjection`.
 
 ### What is new in 2.2.0
+- **2.2.1 fix:** in Game Mode the alert is no longer shortened; the configured duration prevails and the in-game duration acts as a floor.
 - **Native card for real donations** (optional, per window): uses the same card as the test instead of the widget visual; the WebView stays loaded to detect donations.
 - **Voice reading (TTS)** of the message, with volume, character limit and a blocked-word list.
 - **Amount tiers** (small/medium/large) with their own duration, alert size and sound; unreadable amounts use the small tier.
@@ -18,13 +19,13 @@ title-specific exclusivity) and a **capture diagnostic** based on
 - **Mandatory update** with a 2-day warning before blocking, release notes in the dialog and mandatory SHA-256 verification.
 - **Gradle 8.9 wrapper** included in the project, so `./gradlew assembleDebug` works.
 
-- **Package:** `gg.alertoverlay.app` (version 2.2.0 / versionCode 11; new package,
+- **Package:** `gg.alertoverlay.app` (version 2.2.1 / versionCode 12; new package,
   install it as a new app — it does not update over the old `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL:** set by the user for each window (**Windows** tab); the app ships with no default URL
 - **Download the ready-made APK (no build required):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (local build: `AlertOverlay-debug.apk`; SHA-256 `9a881db3d29cd72dba19f514f5189e8a5fbd29a98e220db3bd42de0039bfcfed`)
+  (local build: `AlertOverlay-debug.apk`; SHA-256 `45e351fee4835a91fd5c726cc493b0321ebceda1e7b1be0cfa8c7cf280e720e6`)
 
 > Also read [`LIMITACOES.md`](LIMITACOES.md) and [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md)
 > (currently in Portuguese). In short: the APK was compiled and structurally

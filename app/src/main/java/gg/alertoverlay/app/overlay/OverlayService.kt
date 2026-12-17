@@ -85,12 +85,18 @@ class OverlayService : Service() {
                     ?: AlertSettings()
             },
             durationProvider = { id ->
-                if (settings.gamingSettings.enabled) {
-                    settings.gamingSettings.alertDurationMs
+                val s = settings
+                (s.windows.firstOrNull { it.id == id } ?: s.windows.firstOrNull())
+                    ?.alerts?.durationMs ?: 6000
+            },
+            minimumDurationProvider = { id ->
+                if (!settings.gamingSettings.enabled) {
+                    0
                 } else {
                     val s = settings
-                    (s.windows.firstOrNull { it.id == id } ?: s.windows.firstOrNull())
-                        ?.alerts?.durationMs ?: 6000
+                    val configured = (s.windows.firstOrNull { it.id == id }
+                        ?: s.windows.firstOrNull())?.alerts?.durationMs ?: 6000
+                    maxOf(configured, s.gamingSettings.alertDurationMs)
                 }
             },
             reduceMotionProvider = {

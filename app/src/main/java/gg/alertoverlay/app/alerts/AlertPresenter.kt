@@ -32,6 +32,7 @@ class AlertPresenter(
     private val hostProvider: (String?) -> AlertHost?,
     private val styleProvider: (String?) -> AlertSettings,
     private val durationProvider: (String?) -> Int,
+    private val minimumDurationProvider: (String?) -> Int,
     private val reduceMotionProvider: () -> Boolean
 ) {
 
@@ -108,9 +109,12 @@ class AlertPresenter(
             speaker.speak(event.message, style.ttsVolume, style.ttsMaxChars, style.ttsBlockedWords)
         }
 
-        val duration = donation?.let {
+        val configuredDuration = donation?.let {
             DonationTierResolver.durationMs(it.tier, style.tiers)
         } ?: durationProvider(event.windowId)
+        // O Modo Jogo nunca encurta o alerta: ele define apenas uma duracao
+        // minima. Assim o tempo configurado em Alertas (ou na faixa) prevalece.
+        val duration = maxOf(configuredDuration, minimumDurationProvider(event.windowId))
         delay(duration.coerceIn(800, 60_000).toLong())
 
         if (view != null) {
