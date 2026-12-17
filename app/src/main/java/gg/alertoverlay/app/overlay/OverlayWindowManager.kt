@@ -22,10 +22,9 @@ import gg.alertoverlay.app.alerts.AlertCardFactory
 import gg.alertoverlay.app.alerts.AlertEvent
 import gg.alertoverlay.app.alerts.AlertHost
 import gg.alertoverlay.app.alerts.AlertScaleLayout
-import gg.alertoverlay.app.gaming.SafeAreaManager
 import gg.alertoverlay.app.storage.AlertSettings
-import gg.alertoverlay.app.storage.GamingSettings
 import gg.alertoverlay.app.storage.OverlayConfig
+import gg.alertoverlay.app.util.WindowGeometry
 import gg.alertoverlay.app.util.dpToPx
 import gg.alertoverlay.app.util.screenSize
 import gg.alertoverlay.app.web.WidgetWebView
@@ -38,13 +37,7 @@ import kotlin.math.roundToInt
  * Flags usadas:
  *  - FLAG_NOT_FOCUSABLE: a janela nunca rouba foco/teclado do jogo ou de outro app.
  *  - FLAG_NOT_TOUCH_MODAL: toques fora da janela seguem para a camada de baixo.
- *  - FLAG_NOT_TOUCHABLE (modo passivo): todos os toques atravessam a janela e vao
- *    para o MLBB. Nesse modo a janela nao pode ser arrastada/fechada por toque;
- *    o controle e' feito pela notificacao ou pelo app.
  *  - FLAG_HARDWARE_ACCELERATED: composicao acelerada da WebView.
- *
- * Limitacao conhecida: FLAG_NOT_TOUCHABLE e' tudo-ou-nada. Se a janela estiver
- * passiva, nenhum controle interno (botoes/arrastar) recebe toques.
  */
 class OverlayWindowManager(
     private val context: Context,
@@ -55,12 +48,8 @@ class OverlayWindowManager(
     interface Host {
         fun onRequestReload()
         fun onRequestClose()
-        fun onRequestToggleLock()
-        fun onRequestMinimize()
-        fun onRequestRestore()
-        fun onRequestHide()
         fun onWebAlert(event: AlertEvent)
-        fun onGeometrySaved(gaming: Boolean, x: Int, y: Int, widthDp: Int, heightDp: Int)
+        fun onGeometrySaved(x: Int, y: Int, widthDp: Int, heightDp: Int)
         fun onAttachError(message: String)
         fun onWidgetLoaded()
         fun onWidgetReady(url: String)
@@ -81,8 +70,6 @@ class OverlayWindowManager(
     private var errorText: TextView? = null
     private var retryText: TextView? = null
     private var topBar: LinearLayout? = null
-    private var lockButton: TextView? = null
-    private var bubble: TextView? = null
     private var resizeHandle: TextView? = null
     private var idleHint: TextView? = null
     private var alertHost: FrameLayout? = null
@@ -92,21 +79,11 @@ class OverlayWindowManager(
 
     private var config: OverlayConfig = OverlayConfig()
     private var url: String = gg.alertoverlay.app.storage.WIDGET_URL
-    private var gamingProfile: Boolean = false
-    private var gamingSettings: GamingSettings = GamingSettings()
     private var alertStyle: AlertSettings = AlertSettings()
 
     private var attached: Boolean = false
     private var destroyed: Boolean = false
-    private var minimized: Boolean = false
-    private var gamingReveal: Boolean = false
     private var errorVisible: Boolean = false
-
-    private var lastX: Int = 0
-    private var lastY: Int = 0
-    private var lastW: Int = 0
-    private var lastH: Int = 0
-    private var lastHidden: Boolean = true
 
     // estado de arraste/redimensionamento
     private var downRawX = 0f
@@ -119,29 +96,18 @@ class OverlayWindowManager(
     private var resizing = false
 
     val isAttached: Boolean get() = attached
-    val isCollapsed: Boolean get() = lastHidden || minimized
 
     fun updateWindow(
         url: String,
         config: OverlayConfig,
-        gamingProfile: Boolean,
-        gamingSettings: GamingSettings,
         alertStyle: AlertSettings
     ) {
-        val profileChanged = this.gamingProfile != gamingProfile
         val urlChanged = this.url != url
         this.url = url
         this.config = config
-        this.gamingProfile = gamingProfile
-        this.gamingSettings = gamingSettings
         this.alertStyle = alertStyle
         webView?.setMessageScale(alertStyle.messageScale)
         webView?.setAlertScale(alertStyle.alertScale)
-        if ((profileChanged || urlChanged) && attached) {
-            // Ao trocar de perfil/URL, nao herda o estado minimizado anterior.
-            minimized = false
-            gamingReveal = false
-        }
         if (urlChanged && attached) {
             errorVisible = false
             webView?.loadWidget(url)
@@ -199,8 +165,6 @@ class OverlayWindowManager(
         errorText = null
         retryText = null
         topBar = null
-        lockButton = null
-        bubble = null
         resizeHandle = null
         idleHint = null
         alertHost = null
@@ -211,20 +175,6 @@ class OverlayWindowManager(
 
     fun reloadWidget() {
         webView?.reloadWidget()
-    }
-
-    fun minimize() {
-        if (!minimized) {
-            minimized = true
-            render()
-        }
-    }
-
-    fun restoreFromMinimize() {
-        if (minimized) {
-            minimized = false
-            render()
-        }
     }
 
     fun hideError() {
@@ -261,24 +211,10 @@ class OverlayWindowManager(
 
         applyContainerStyle(r, cr)
 
-        val hiddenWindow = !config.visible ||
-            (gamingProfile && gamingSettings.showOnlyOnAlert && !gamingReveal)
-        // No perfil normal, a bolha do modo minimizado continua clicavel mesmo
-        // com o modo passivo ligado (unica excecao ao FLAG_NOT_TOUCHABLE).
-        val bubbleTouchable = minimized && !gamingProfile && config.visible
-        val passiveEffective = hiddenWindow ||
-            (gamingProfile && gamingSettings.passive) ||
-            (config.passive && !bubbleTouchable)
-
-        // Com FLAG_NOT_TOUCHABLE a janela nao recebe toque nenhum; mostrar
-        // botoes/alcancas nesse estado so confundiria o usuario.
-        val controlsAllowed = !gamingProfile && !passiveEffective
-        val showControls = config.showControls && !config.compact && controlsAllowed && !minimized
+        val hiddenWindow = !config.visible
+        val showControls = config.showControls
         topBar?.visibility = if (showControls) View.VISIBLE else View.GONE
         resizeHandle?.visibility = if (showControls && !config.locked) View.VISIBLE else View.GONE
-        bubble?.visibility = if (minimized) View.VISIBLE else View.GONE
-        cr.visibility = if (minimized) View.GONE else View.VISIBLE
-        lockButton?.text = if (config.locked) "🔒" else "🔓"
 
         val desiredW: Int
         val desiredH: Int
@@ -290,39 +226,18 @@ class OverlayWindowManager(
             desiredH = 1
             desiredX = 0
             desiredY = 0
-        } else if (minimized) {
-            val size = context.dpToPx(BUBBLE_DP)
-            desiredW = size
-            desiredH = size
-            desiredX = (screen.width - size - marginPx).coerceAtLeast(0)
-            desiredY = marginPx.coerceAtLeast(0)
         } else {
             val maxW = (screen.width - 2 * marginPx).coerceAtLeast(48)
             val maxH = (screen.height - 2 * marginPx).coerceAtLeast(48)
             desiredW = context.dpToPx(config.effectiveWidthDp()).coerceIn(48, maxW)
             desiredH = context.dpToPx(config.effectiveHeightDp()).coerceIn(48, maxH)
-
-            if (gamingProfile) {
-                val placement = SafeAreaManager.place(
-                    overlayW = desiredW,
-                    overlayH = desiredH,
-                    screenW = screen.width,
-                    screenH = screen.height,
-                    marginPx = marginPx,
-                    preferred = gamingSettings.corner,
-                    forbidden = gamingSettings.forbidden
-                )
-                desiredX = placement.x
-                desiredY = placement.y
-            } else {
-                val ix = if (config.x >= 0 && config.y >= 0) config.x else screen.width - desiredW - marginPx
-                val iy = if (config.x >= 0 && config.y >= 0) config.y else marginPx
-                val (cx, cy) = SafeAreaManager.clampFree(
-                    ix, iy, desiredW, desiredH, screen.width, screen.height, marginPx
-                )
-                desiredX = cx
-                desiredY = cy
-            }
+            val ix = if (config.x >= 0 && config.y >= 0) config.x else screen.width - desiredW - marginPx
+            val iy = if (config.x >= 0 && config.y >= 0) config.y else marginPx
+            val (cx, cy) = WindowGeometry.clampFree(
+                ix, iy, desiredW, desiredH, screen.width, screen.height, marginPx
+            )
+            desiredX = cx
+            desiredY = cy
         }
 
         p.width = desiredW
@@ -331,13 +246,9 @@ class OverlayWindowManager(
         p.y = desiredY
         p.alpha = if (hiddenWindow) 0f else 1f
 
-        var flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+        p.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
             WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
             WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED
-        if (passiveEffective) {
-            flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-        }
-        p.flags = flags
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             p.layoutInDisplayCutoutMode =
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
@@ -345,19 +256,11 @@ class OverlayWindowManager(
 
         runCatching { windowManager.updateViewLayout(r, p) }
 
-        lastX = desiredX
-        lastY = desiredY
-        lastW = desiredW
-        lastH = desiredH
-        lastHidden = hiddenWindow
-
         host.onWindowState(
             OverlayController.WindowUiState(
                 attached = attached,
-                visible = !hiddenWindow && !minimized,
-                passive = passiveEffective,
-                minimized = minimized,
-                rect = if (!hiddenWindow && !minimized) {
+                visible = !hiddenWindow,
+                rect = if (!hiddenWindow) {
                     Rect(desiredX, desiredY, desiredX + desiredW, desiredY + desiredH)
                 } else null,
                 screenWidth = screen.width,
@@ -516,14 +419,10 @@ class OverlayWindowManager(
             }
 
         val dragGlyph = glyph("⠿", "Arrastar")
-        val reloadBtn = glyph("⟳", "Recarregar widget") { host.onRequestReload() }
-        val lockBtn = glyph("🔓", "Bloquear posicao") { host.onRequestToggleLock() }
-        val minBtn = glyph("—", "Minimizar") { host.onRequestMinimize() }
-        val hideBtn = glyph("▢", "Ocultar overlay") { host.onRequestHide() }
-        val closeBtn = glyph("✕", "Fechar overlay") { host.onRequestClose() }
+        val reloadBtn = glyph("⟳", "Recarregar") { host.onRequestReload() }
+        val closeBtn = glyph("✕", "Fechar janela") { host.onRequestClose() }
 
-        listOf(dragGlyph, reloadBtn, lockBtn, minBtn, hideBtn, closeBtn).forEach { bar.addView(it) }
-        lockButton = lockBtn
+        listOf(dragGlyph, reloadBtn, closeBtn).forEach { bar.addView(it) }
         bar.setOnTouchListener(dragListener())
         dragGlyph.setOnTouchListener(dragListener())
         cr.addView(
@@ -555,37 +454,11 @@ class OverlayWindowManager(
         )
         resizeHandle = handle
 
-        // Bolha do modo minimizado
-        val b = TextView(ctx).apply {
-            text = "A"
-            textSize = 13f
-            setTypeface(typeface, Typeface.BOLD)
-            setTextColor(0xFFFFFFFF.toInt())
-            gravity = Gravity.CENTER
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(0xFF8B5CF6.toInt())
-                setStroke(ctx.dpToPx(2), 0xFF38BDF8.toInt())
-            }
-            visibility = View.GONE
-            contentDescription = "Restaurar overlay"
-            setOnClickListener { host.onRequestRestore() }
-        }
-        r.addView(
-            b,
-            FrameLayout.LayoutParams(
-                context.dpToPx(BUBBLE_DP),
-                context.dpToPx(BUBBLE_DP),
-                Gravity.CENTER
-            )
-        )
-        bubble = b
-
         return r to wv
     }
 
     private fun dragListener() = View.OnTouchListener { _, ev ->
-        if (config.locked || gamingProfile) return@OnTouchListener false
+        if (config.locked) return@OnTouchListener false
         val p = params ?: return@OnTouchListener false
         val r = root ?: return@OnTouchListener false
         when (ev.actionMasked) {
@@ -602,21 +475,18 @@ class OverlayWindowManager(
                 val marginPx = context.dpToPx(config.marginDp)
                 val nx = startX + (ev.rawX - downRawX).toInt()
                 val ny = startY + (ev.rawY - downRawY).toInt()
-                val (cx, cy) = SafeAreaManager.clampFree(
+                val (cx, cy) = WindowGeometry.clampFree(
                     nx, ny, p.width, p.height, screen.width, screen.height, marginPx
                 )
                 p.x = cx
                 p.y = cy
                 runCatching { windowManager.updateViewLayout(r, p) }
-                lastX = cx
-                lastY = cy
-                publishGeometry()
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 if (dragging) {
                     dragging = false
                     config = config.copy(x = p.x, y = p.y)
-                    host.onGeometrySaved(false, p.x, p.y, config.widthDp, config.heightDp)
+                    host.onGeometrySaved(p.x, p.y, config.widthDp, config.heightDp)
                     render()
                 }
             }
@@ -625,7 +495,7 @@ class OverlayWindowManager(
     }
 
     private fun resizeListener() = View.OnTouchListener { _, ev ->
-        if (config.locked || gamingProfile) return@OnTouchListener false
+        if (config.locked) return@OnTouchListener false
         val p = params ?: return@OnTouchListener false
         val r = root ?: return@OnTouchListener false
         when (ev.actionMasked) {
@@ -650,34 +520,26 @@ class OverlayWindowManager(
                 p.width = newW
                 p.height = newH
                 runCatching { windowManager.updateViewLayout(r, p) }
-                lastW = newW
-                lastH = newH
-                publishGeometry()
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 if (resizing) {
                     resizing = false
-                    val scale = config.scale.coerceAtLeast(0.1f)
                     val newWidthDp =
-                        ((p.width / density) / scale).roundToInt().coerceIn(1, OverlayConfig.MAX_SIZE_DP)
+                        (p.width / density).roundToInt().coerceIn(1, OverlayConfig.MAX_SIZE_DP)
                     val newHeightDp =
-                        ((p.height / density) / scale).roundToInt().coerceIn(1, OverlayConfig.MAX_SIZE_DP)
+                        (p.height / density).roundToInt().coerceIn(1, OverlayConfig.MAX_SIZE_DP)
                     config = config.copy(
                         widthDp = newWidthDp,
                         heightDp = newHeightDp,
                         x = p.x,
                         y = p.y
                     )
-                    host.onGeometrySaved(false, p.x, p.y, newWidthDp, newHeightDp)
+                    host.onGeometrySaved(p.x, p.y, newWidthDp, newHeightDp)
                     render()
                 }
             }
         }
         true
-    }
-
-    private fun publishGeometry() {
-        // O estado consolidado e' publicado em render() ao fim do gesto.
     }
 
     // ------------------------------------------------------------- AlertHost
@@ -719,19 +581,9 @@ class OverlayWindowManager(
         }
     }
 
-    override fun revealForAlert() {
-        if (gamingProfile && gamingSettings.showOnlyOnAlert && !gamingReveal) {
-            gamingReveal = true
-            render()
-        }
-    }
+    override fun revealForAlert() = Unit
 
-    override fun hideAfterAlert() {
-        if (gamingProfile && gamingSettings.showOnlyOnAlert && gamingReveal) {
-            gamingReveal = false
-            render()
-        }
-    }
+    override fun hideAfterAlert() = Unit
 
     // ----------------------------------------------------------- WidgetEvents
 
@@ -747,7 +599,7 @@ class OverlayWindowManager(
      */
     private fun showIdleHint() {
         val hint = idleHint ?: return
-        if (minimized || !config.visible) return
+        if (!config.visible) return
         hint.text = "Conectado — aguardando alertas"
         hint.visibility = View.VISIBLE
         uiHandler.removeCallbacks(hideHintRunnable)
@@ -758,7 +610,4 @@ class OverlayWindowManager(
     override fun onWidgetRetry(seconds: Int) = host.onWidgetRetry(seconds)
     override fun onBlockedNavigation(url: String) = host.onBlockedNavigation(url)
 
-    companion object {
-        private const val BUBBLE_DP = 50
-    }
 }

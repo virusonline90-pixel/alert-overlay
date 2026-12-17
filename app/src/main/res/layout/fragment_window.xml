@@ -122,7 +122,7 @@
                     style="@style/TextAppearance.LivePix.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Tamanho e escala" />
+                    android:text="Tamanho" />
 
                 <TextView
                     android:id="@+id/lblWidth"
@@ -159,65 +159,6 @@
                     android:valueFrom="120"
                     android:valueTo="1200" />
 
-                <TextView
-                    android:id="@+id/lblScale"
-                    style="@style/TextAppearance.LivePix.Label"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Escala: 100%" />
-
-                <com.google.android.material.slider.Slider
-                    android:id="@+id/sliderScale"
-                    style="@style/Widget.LivePix.Slider"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:stepSize="0.05"
-                    android:value="1.0"
-                    android:valueFrom="0.5"
-                    android:valueTo="2.0" />
-
-                <TextView
-                    style="@style/TextAppearance.LivePix.Label"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="PRESETS DE TAMANHO" />
-
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/presetGroup"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    app:singleSelection="false">
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipSmall"
-                        style="@style/Widget.Material3.Chip.Assist"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Cartão 600×172" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipMedium"
-                        style="@style/Widget.Material3.Chip.Assist"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Médio 480×190" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipLarge"
-                        style="@style/Widget.Material3.Chip.Assist"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Grande 720×260" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipWide"
-                        style="@style/Widget.Material3.Chip.Assist"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Esticado 800×200" />
-                </com.google.android.material.chip.ChipGroup>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -252,10 +193,10 @@
                     style="@style/Widget.LivePix.Slider"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:stepSize="0.05"
-                    android:value="1.0"
-                    android:valueFrom="0.1"
-                    android:valueTo="1.0" />
+                    android:stepSize="5"
+                    android:value="100"
+                    android:valueFrom="10"
+                    android:valueTo="100" />
 
                 <TextView
                     android:id="@+id/lblRadius"
@@ -321,17 +262,6 @@
                     android:layout_height="wrap_content"
                     android:text="Mostrar controles na janela" />
 
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switchCompact"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Modo compacto (oculta controles)" />
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switchPassive"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Modo passivo (toques passam para o jogo)" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

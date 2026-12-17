@@ -5,17 +5,16 @@ Aplicativo Android nativo (Kotlin, Views + Material 3, MVVM, DataStore, Coroutin
 (`SYSTEM_ALERT_WINDOW`) sobre outros aplicativos, cada uma com **URL própria**
 (http/https) e estilo de alerta próprio. A URL padrão é o widget oficial do
 LivePix, mas pode ser trocada por qualquer endereço de alertas em HTML. Inclui
-**Gaming Mode** pensado para Mobile Legends: Bang Bang (MLBB) e **diagnóstico de
-captura** via `MediaProjection`.
+**diagnóstico de captura** via `MediaProjection`.
 
-- **Pacote:** `gg.alertoverlay.app` (build 9 / versão 2.0.0; pacote novo, instale
+- **Pacote:** `gg.alertoverlay.app` (versão 2.1.0 / versionCode 3; pacote novo, instale
   como app novo — não atualiza por cima do antigo `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL padrão (editável por janela):**
   `https://widget.livepix.gg/embed/291aae3a-f84f-47b9-bb43-0b35711486a2`
 - **Baixar o APK pronto (não precisa compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `7e357a78c72a83253222557d913d9188eb246f516613dfbfd334dde8aebdc9ce`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `b13f51ae88fdcaf6b9cd799c8d44cf4c7a137bee3cd37e4f88cb7f5e984d5d94`)
 
 > Leia também [`LIMITACOES.md`](LIMITACOES.md) e [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md).
 > Em resumo: o APK foi compilado e verificado estruturalmente neste ambiente, mas
@@ -29,15 +28,15 @@ captura** via `MediaProjection`.
 
 ### Múltiplas janelas e URL própria
 - Até **3 janelas simultâneas** (cada uma é uma WebView própria), com **URL,
-  nome, tamanho, posição, opacidade, escala, borda e estilo de alerta
+  nome, tamanho, posição, opacidade, borda e estilo de alerta
   independentes** (salvos no DataStore por janela).
 - Na aba **Janelas**: chips para selecionar a janela ativa, botões **Adicionar
   janela** / **Remover janela** e campo **URL da janela (http/https)** com
   **Aplicar URL e recarregar**. A URL é validada (`http://` ou `https://` com
   host); ao mudar, a janela recarrega a nova página.
-- Cada janela tem sua própria barra de controles (recarregar, bloquear,
-  minimizar, ocultar, fechar) e pode ser fechada individualmente; fechar a última
-  encerra o serviço. A notificação e a tela Início mostram o estado consolidado.
+- Cada janela tem sua própria barra de controles enxuta (arrastar, recarregar,
+  fechar) e pode ser fechada individualmente; fechar a última encerra o serviço.
+  A notificação e a tela Início mostram o estado consolidado.
 - O teste de alerta nativo é exibido na **janela selecionada** na aba Janelas.
 - HTTP em texto claro está habilitado (`usesCleartextTraffic=true`) para aceitar
   URLs http:// escolhidas pelo usuário; HTTPS continua recomendado.
@@ -75,26 +74,14 @@ captura** via `MediaProjection`.
 - `TYPE_APPLICATION_OVERLAY` com:
   - `FLAG_NOT_FOCUSABLE` — nunca rouba foco/teclado do jogo;
   - `FLAG_NOT_TOUCH_MODAL` — toques fora da janela seguem para a camada de baixo;
-  - `FLAG_HARDWARE_ACCELERATED`;
-  - `FLAG_NOT_TOUCHABLE` no **modo passivo** (toques atravessam para o MLBB).
-- Limitação importante: `FLAG_NOT_TOUCHABLE` é tudo-ou-nada — no modo passivo os
-  controles internos (arrastar/redimensionar/botões) não recebem toques. Nesse
-  modo use a notificação do serviço ou o app. Exceção: a bolha do modo minimizado
-  no perfil Normal continua clicável para restaurar a janela.
-- Personalização: largura, altura, escala, opacidade, cantos arredondados, borda,
-  margem, presets de tamanho (Cartão 600×172, Médio 480×190, Grande 720×260,
-  Esticado 800×200), bloqueio de posição, modo compacto (oculta controles), modo
-  passivo, mostrar/ocultar, minimizar (bolha "LP") e restaurar, fechar overlay,
-  recarregar widget.
-- No perfil **Normal** a janela é **interativa por padrão** (arrastar, botões e
-  alça de redimensionar funcionam). O modo passivo é opcional. Com o modo passivo
-  ligado, os controles ficam ocultos automaticamente (a janela não recebe toques);
-  use a notificação ou o app. No **Gaming Mode** o padrão é passivo.
-- Em Android 12+ o sistema limita a opacidade de janelas `FLAG_NOT_TOUCHABLE` a
-  80% (proteção contra toques enganosos); isso é comportamento do Android.
-- Arrastar pela barra superior; redimensionar pela alça no canto inferior direito
-  (respeita tamanho mínimo/máximo e margens). Posição e tamanho são salvos
-  automaticamente (DataStore) e restaurados ao reabrir.
+  - `FLAG_HARDWARE_ACCELERATED`.
+- Personalização: largura, altura, opacidade, cantos arredondados, borda,
+  margem, bloqueio de posição, mostrar/ocultar controles, mostrar/ocultar janela
+  e fechar overlay.
+- A janela é **interativa por padrão** (arrastar, botões e alça de redimensionar
+  funcionam). Arrastar pela barra superior; redimensionar pela alça no canto
+  inferior direito (respeita tamanho mínimo/máximo e margens). Posição e tamanho
+  são salvos automaticamente (DataStore) e restaurados ao reabrir.
 - Posicionamento por coordenadas (X/Y em pixels) e restauração da posição padrão.
 
 ### Alertas
@@ -126,19 +113,6 @@ captura** via `MediaProjection`.
   alertas **reais** são definidos pelo próprio widget do LivePix — o app não
   consegue reestilizar o conteúdo interno dele (ver `LIMITACOES.md`).
 
-### Gaming Mode
-- O Gaming Mode é uma configuração global (não altera os tamanhos/posições/estilos
-  individuais das janelas): quando ativado, todas as janelas passam a usar
-  posicionamento por canto seguro, modo passivo, redução de animações e duração
-  de alerta do jogo. A aba **Janelas** continua editando a janela selecionada.
-- "Mostrar somente durante alertas": a janela fica colapsada (1×1 px, invisível,
-  não tocável, WebView continua carregada) e aparece só quando há alerta.
-- Modo passivo, redução de animações e duração de alerta específicas do jogo.
-- Posicionamento seguro: canto preferido + catálogo de áreas proibidas
-  (minimapa, habilidades, joystick, HUD superior, em coordenadas relativas à tela
-  em paisagem). `SafeAreaManager` testa o canto preferido e, se colidir, escolhe
-  o próximo canto livre.
-
 ### Diagnóstico de captura e Twitch
 - `CaptureDiagnosticService` (FGS `mediaProjection`, consentimento explícito via
   `createScreenCaptureIntent` a cada teste):
@@ -152,12 +126,11 @@ captura** via `MediaProjection`.
 
 ### Interface
 - Tema escuro com detalhes roxo/azul, Material 3, cantos arredondados, navegação
-  inferior com 5 telas: **Início**, **Janelas**, **Alertas**, **Gaming**, **Sistema**.
-- Tela Início: status do overlay, estado do widget/conexão, modo/passivo,
-  ativar/desativar, mostrar/ocultar, recarregar, testar alerta, atalhos para
-  Gaming Mode e diagnóstico.
+  inferior com 4 telas: **Início**, **Janelas**, **Alertas**, **Sistema**.
+- Tela Início: status do overlay, estado do widget/conexão, ativar/desativar,
+  mostrar/ocultar, recarregar e testar alerta.
 - Tela Sistema: permissões (sobreposição, notificações, otimização de bateria),
-  início automático no boot, diagnóstico de captura, status Twitch/MLBB instalados,
+  início automático no boot, diagnóstico de captura, status Twitch instalado,
   informações do app e dicas de economia de recursos.
 
 ---
@@ -175,18 +148,16 @@ app/src/main/java/gg/alertoverlay/app/
   overlay/
     OverlayController.kt        StateFlow de estado + OverlayCommands (Intents)
     OverlayService.kt           FGS specialUse; orquestra até 3 janelas, URLs, fila, notificação
-    OverlayWindowManager.kt     WindowManager por janela, flags, layout, arrastar/redimensionar, minimizar
+    OverlayWindowManager.kt     WindowManager por janela, flags, layout, arrastar/redimensionar
   web/
     WidgetWebView.kt            WebView transparente por janela, URL configurável + backoff de reconexão
     WidgetWebClient.kt          Restrição ao host configurado, erros, injeção de script
     AlertJsBridge.kt            @JavascriptInterface -> AlertEvent (sanitizado)
   alerts/
     AlertEvent.kt / AlertCenter.kt  Modelo, histórico persistido, fila, presenter
-    AlertPresenter.kt           Exibição sequencial, animações, revelar/ocultar no Gaming
+    AlertPresenter.kt           Exibição sequencial e animações
     AlertCardFactory.kt         Cartão nativo (teste/pré-visualização)
     AlertSound.kt               Som curto de teste (SoundPool + res/raw/alert_preview.wav)
-  gaming/
-    SafeAreaManager.kt          Canto seguro / áreas proibidas / clamp na tela
   capture/
     CaptureDiagnosticService.kt FGS mediaProjection + ImageReader + VirtualDisplay
     CaptureAnalyzer.kt          Diff de quadros por região
@@ -194,9 +165,9 @@ app/src/main/java/gg/alertoverlay/app/
   ui/
     MainViewModel.kt            MVVM (StateFlows derivados do DataStore/Controlador)
     HomeFragment.kt / WindowSettingsFragment.kt / AlertSettingsFragment.kt
-    GamingModeFragment.kt / SystemFragment.kt / AlertHistoryAdapter.kt
+    SystemFragment.kt / AlertHistoryAdapter.kt
   util/
-    Ui.kt (dp/px, tamanho de tela) / Permissions.kt
+    Ui.kt (dp/px, tamanho de tela) / Permissions.kt / WindowGeometry.kt (clamp na tela)
 app/src/main/assets/dom_observer.js
 app/src/main/res/              layouts, tema Material 3, ícones vetoriais, menu
 ```
@@ -258,8 +229,8 @@ que baixa AARs/JARs do Google Maven/Maven Central), compila recursos com `aapt2`
    http/https), adicione até 3 janelas e ajuste tamanho/posição/aparência de cada
    uma. Toque em **Testar alerta** na aba **Início** ou **Alertas** para confirmar
    que a janela selecionada e o cartão de teste aparecem.
-6. Para o jogo: aba **Gaming** → ativar **Gaming Mode**, escolher canto preferido e
-   áreas proibidas. Inicie o MLBB e a transmissão no app oficial da Twitch.
+6. Para transmitir: inicie a transmissão no app oficial da Twitch e posicione a
+   janela onde preferir (arrastando pela barra ou pelos campos de posição).
 
 ---
 
@@ -305,7 +276,7 @@ Investigações técnicas resumidas (detalhes em `LIMITACOES.md`):
 Ver [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md). Em resumo:
 - Compilação completa validada (aapt2 compile/link, javac, kotlinc, d8, apksigner).
 - `aapt2 dump badging` e `apksigner verify` executados no APK final.
-- Testes em aparelho (abertura, widget, toques no MLBB, transmissão Twitch) **não
+- Testes em aparelho (abertura, widget, transmissão Twitch) **não
   puderam ser executados** neste ambiente e estão descritos como roteiro de
   validação manual no relatório.
 

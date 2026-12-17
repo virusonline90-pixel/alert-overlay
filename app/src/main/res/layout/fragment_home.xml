@@ -55,14 +55,6 @@
                     android:layout_marginTop="4dp"
                     android:text="Conexão do widget: —" />
 
-                <TextView
-                    android:id="@+id/statusMode"
-                    style="@style/TextAppearance.LivePix.Label"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="Modo: —" />
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -152,14 +144,6 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:text="Fila: 0 · Histórico: 0" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnGoGaming"
-                    style="@style/Widget.LivePix.TonalButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="Abrir Gaming Mode" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

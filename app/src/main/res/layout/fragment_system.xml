@@ -203,7 +203,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:text="O overlay é uma WebView com o widget oficial. Para reduzir consumo: ative o Gaming Mode com 'Mostrar somente durante alertas' e 'Reduzir animações'; desative o overlay quando não estiver transmitindo; evite larguras muito grandes. O overlay não solicita localização, câmera, microfone, contatos ou acessibilidade." />
+                    android:text="O overlay é uma WebView por janela carregando a URL configurada. Para reduzir consumo: use menos janelas, desative o overlay quando não estiver transmitindo e evite larguras muito grandes. O overlay não solicita localização, câmera, microfone, contatos ou acessibilidade." />
 
                 <TextView
                     android:id="@+id/txtAppInfo"
@@ -211,7 +211,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Alert Overlay 2.0.0" />
+                    android:text="Alert Overlay 2.1.0" />
 
                 <TextView
                     style="@style/TextAppearance.LivePix.Label"

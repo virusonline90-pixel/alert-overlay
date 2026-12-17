@@ -15,22 +15,12 @@ const val MAX_WINDOWS = 3
 
 enum class AlertAnim { NONE, FADE, SLIDE_UP, SLIDE_SIDE, SCALE }
 
-enum class GamingCorner {
-    TOP_START, TOP_END, BOTTOM_START, BOTTOM_END;
-
-    companion object {
-        fun fromName(name: String?): GamingCorner =
-            entries.firstOrNull { it.name == name } ?: TOP_END
-    }
-}
-
 data class OverlayConfig(
     // O template oficial do widget ao vivo (notification/code) tem um cartao
     // fixo de 600x130 CSS px. O padrao 600x172dp mostra o cartao inteiro; o
     // observador injetado reduz (zoom) quando a janela e' menor que 600dp.
     val widthDp: Int = 600,
     val heightDp: Int = 172,
-    val scale: Float = 1f,
     val x: Int = -1,
     val y: Int = -1,
     val opacity: Float = 1f,
@@ -40,31 +30,16 @@ data class OverlayConfig(
     val backgroundColor: Int = 0x00000000,
     val locked: Boolean = false,
     val showControls: Boolean = true,
-    // Normal: interativo por padrao (botoes/arrastar/redimensionar funcionam).
-    // O modo passivo (FLAG_NOT_TOUCHABLE) e' opt-in no perfil Normal e padrao
-    // no perfil Gaming.
-    val passive: Boolean = false,
     val visible: Boolean = true,
-    val marginDp: Int = 8,
-    val compact: Boolean = false
+    val marginDp: Int = 8
 ) {
-    /** Tamanho efetivo com escala aplicada, ja limitado por MIN/MAX. */
-    fun effectiveWidthDp(): Int = (widthDp * scale).toInt().coerceIn(MIN_SIZE_DP, MAX_SIZE_DP)
-    fun effectiveHeightDp(): Int = (heightDp * scale).toInt().coerceIn(MIN_SIZE_DP, MAX_SIZE_DP)
+    /** Tamanho efetivo, ja limitado por MIN/MAX. */
+    fun effectiveWidthDp(): Int = widthDp.coerceIn(MIN_SIZE_DP, MAX_SIZE_DP)
+    fun effectiveHeightDp(): Int = heightDp.coerceIn(MIN_SIZE_DP, MAX_SIZE_DP)
 
     companion object {
         const val MIN_SIZE_DP = 120
         const val MAX_SIZE_DP = 1200
-
-        fun gamingDefault() = OverlayConfig(
-            widthDp = 480,
-            heightDp = 150,
-            opacity = 1f,
-            borderWidthDp = 0,
-            passive = true,
-            showControls = false,
-            visible = true
-        )
     }
 }
 
@@ -92,44 +67,6 @@ data class AlertSettings(
     val historyLimit: Int = 100
 )
 
-data class ForbiddenArea(
-    val id: String,
-    val label: String,
-    val left: Float,
-    val top: Float,
-    val right: Float,
-    val bottom: Float
-) {
-    fun intersects(x: Int, y: Int, w: Int, h: Int, screenW: Int, screenH: Int): Boolean {
-        val al = (left * screenW).toInt()
-        val at = (top * screenH).toInt()
-        val ar = (right * screenW).toInt()
-        val ab = (bottom * screenH).toInt()
-        return x < ar && x + w > al && y < ab && y + h > at
-    }
-}
-
-data class GamingSettings(
-    val enabled: Boolean = false,
-    val showOnlyOnAlert: Boolean = true,
-    val corner: GamingCorner = GamingCorner.TOP_END,
-    val alertDurationMs: Int = 5000,
-    val reduceMotion: Boolean = true,
-    val passive: Boolean = true,
-    val forbidden: List<ForbiddenArea> = defaultForbidden()
-) {
-    companion object {
-        // Coordenadas relativas medidas sobre a tela em paisagem (MLBB).
-        // O usuario pode ativar/desativar cada area na tela Gaming Mode.
-        fun defaultForbidden() = listOf(
-            ForbiddenArea("minimap", "Minimapa (sup. esq.)", 0f, 0f, 0.24f, 0.26f),
-            ForbiddenArea("skills", "Habilidades (inf. dir.)", 0.58f, 0.58f, 1f, 1f),
-            ForbiddenArea("joystick", "Joystick (inf. esq.)", 0f, 0.52f, 0.32f, 1f),
-            ForbiddenArea("top_hud", "HUD superior", 0f, 0f, 1f, 0.09f)
-        )
-    }
-}
-
 data class SystemSettings(
     val autoStart: Boolean = false
 )
@@ -145,7 +82,6 @@ data class WindowProfile(
 
 data class AppSettings(
     val windows: List<WindowProfile> = listOf(WindowProfile()),
-    val gamingSettings: GamingSettings = GamingSettings(),
     val system: SystemSettings = SystemSettings()
 )
 
@@ -163,7 +99,7 @@ fun normalizeUrl(raw: String): String? {
 /** Serializacao manual em JSON (org.json, sem dependencias externas). */
 object SettingsJson {
 
-    private const val CURRENT_VERSION = 3
+    private const val CURRENT_VERSION = 4
 
     fun encode(s: AppSettings): String = JSONObject().apply {
         put("version", CURRENT_VERSION)
@@ -178,7 +114,6 @@ object SettingsJson {
                 })
             }
         })
-        put("gamingSettings", gamingModeToJson(s.gamingSettings))
         put("system", JSONObject().apply {
             put("autoStart", s.system.autoStart)
         })
@@ -189,7 +124,6 @@ object SettingsJson {
         return try {
             val o = JSONObject(raw)
             val version = o.optInt("version", 1)
-            val gamingSettings = gamingModeFromJson(o.optJSONObject("gamingSettings"))
             val system = SystemSettings(
                 autoStart = o.optJSONObject("system")?.optBoolean("autoStart", false) ?: false
             )
@@ -217,7 +151,7 @@ object SettingsJson {
                     )
                 }
                 if (list.isNotEmpty()) {
-                    return AppSettings(list, gamingSettings, system)
+                    return AppSettings(list, system)
                 }
             }
             // Migracao v1/v2: um unico overlay (normal) + alertas globais.
@@ -225,9 +159,7 @@ object SettingsJson {
             if (version < 2) {
                 normal = normal.copy(
                     widthDp = 600,
-                    heightDp = 172,
-                    scale = 1f,
-                    passive = false
+                    heightDp = 172
                 )
             }
             AppSettings(
@@ -240,7 +172,6 @@ object SettingsJson {
                         alerts = alertFromJson(o.optJSONObject("alerts"))
                     )
                 ),
-                gamingSettings = gamingSettings,
                 system = system
             )
         } catch (t: Throwable) {
@@ -251,7 +182,6 @@ object SettingsJson {
     private fun overlayToJson(c: OverlayConfig) = JSONObject().apply {
         put("widthDp", c.widthDp)
         put("heightDp", c.heightDp)
-        put("scale", c.scale.toDouble())
         put("x", c.x)
         put("y", c.y)
         put("opacity", c.opacity.toDouble())
@@ -261,10 +191,8 @@ object SettingsJson {
         put("backgroundColor", c.backgroundColor)
         put("locked", c.locked)
         put("showControls", c.showControls)
-        put("passive", c.passive)
         put("visible", c.visible)
         put("marginDp", c.marginDp)
-        put("compact", c.compact)
     }
 
     private fun overlayFromJson(o: JSONObject?, def: OverlayConfig): OverlayConfig {
@@ -272,7 +200,6 @@ object SettingsJson {
         return def.copy(
             widthDp = o.optInt("widthDp", def.widthDp),
             heightDp = o.optInt("heightDp", def.heightDp),
-            scale = o.optFloat("scale", def.scale),
             x = o.optInt("x", def.x),
             y = o.optInt("y", def.y),
             opacity = o.optFloat("opacity", def.opacity),
@@ -282,10 +209,8 @@ object SettingsJson {
             backgroundColor = o.optInt("backgroundColor", def.backgroundColor),
             locked = o.optBoolean("locked", def.locked),
             showControls = o.optBoolean("showControls", def.showControls),
-            passive = o.optBoolean("passive", def.passive),
             visible = o.optBoolean("visible", def.visible),
-            marginDp = o.optInt("marginDp", def.marginDp),
-            compact = o.optBoolean("compact", def.compact)
+            marginDp = o.optInt("marginDp", def.marginDp)
         )
     }
 
@@ -338,59 +263,6 @@ object SettingsJson {
             volume = o.optFloat("volume", def.volume),
             queueLimit = o.optInt("queueLimit", def.queueLimit),
             historyLimit = o.optInt("historyLimit", def.historyLimit)
-        )
-    }
-
-    private fun gamingModeToJson(g: GamingSettings) = JSONObject().apply {
-        put("enabled", g.enabled)
-        put("showOnlyOnAlert", g.showOnlyOnAlert)
-        put("corner", g.corner.name)
-        put("alertDurationMs", g.alertDurationMs)
-        put("reduceMotion", g.reduceMotion)
-        put("passive", g.passive)
-        put("forbidden", JSONArray().apply {
-            g.forbidden.forEach { area ->
-                put(JSONObject().apply {
-                    put("id", area.id)
-                    put("label", area.label)
-                    put("left", area.left.toDouble())
-                    put("top", area.top.toDouble())
-                    put("right", area.right.toDouble())
-                    put("bottom", area.bottom.toDouble())
-                })
-            }
-        })
-    }
-
-    private fun gamingModeFromJson(o: JSONObject?): GamingSettings {
-        val def = GamingSettings()
-        if (o == null) return def
-        val areas = o.optJSONArray("forbidden")?.let { arr ->
-            buildList {
-                for (i in 0 until arr.length()) {
-                    val a = arr.optJSONObject(i) ?: continue
-                    add(
-                        ForbiddenArea(
-                            id = a.optString("id", "area_$i"),
-                            label = a.optString("label", "Area $i"),
-                            left = a.optFloat("left", 0f),
-                            top = a.optFloat("top", 0f),
-                            right = a.optFloat("right", 1f),
-                            bottom = a.optFloat("bottom", 1f)
-                        )
-                    )
-                }
-            }
-        } ?: def.forbidden
-
-        return def.copy(
-            enabled = o.optBoolean("enabled", def.enabled),
-            showOnlyOnAlert = o.optBoolean("showOnlyOnAlert", def.showOnlyOnAlert),
-            corner = GamingCorner.fromName(o.optString("corner", def.corner.name)),
-            alertDurationMs = o.optInt("alertDurationMs", def.alertDurationMs),
-            reduceMotion = o.optBoolean("reduceMotion", def.reduceMotion),
-            passive = o.optBoolean("passive", def.passive),
-            forbidden = areas
         )
     }
 

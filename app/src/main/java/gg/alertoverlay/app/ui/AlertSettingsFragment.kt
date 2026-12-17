@@ -102,7 +102,7 @@ class AlertSettingsFragment : Fragment() {
         }
 
         sliderFont.addOnChangeListener { _, v, fromUser ->
-            if (fromUser) editAlerts { it.copy(fontScale = (v * 20).roundToInt() / 20f) }
+            if (fromUser) editAlerts { it.copy(fontScale = (v / 100f * 20).roundToInt() / 20f) }
         }
         sliderAlertScale.addOnChangeListener { _, v, fromUser ->
             // Escala o cartao inteiro do alerta (10% a 200%); a janela nao muda.
@@ -125,7 +125,7 @@ class AlertSettingsFragment : Fragment() {
             if (fromUser) editAlerts { it.copy(durationMs = v.roundToInt()) }
         }
         sliderVolume.addOnChangeListener { _, v, fromUser ->
-            if (fromUser) editAlerts { it.copy(volume = (v * 20).roundToInt() / 20f) }
+            if (fromUser) editAlerts { it.copy(volume = (v / 100f * 20).roundToInt() / 20f) }
         }
 
         switchShowName.setOnCheckedChangeListener { _, c ->
@@ -207,14 +207,14 @@ class AlertSettingsFragment : Fragment() {
                         val a = (s.windows.firstOrNull { it.id == id } ?: s.windows.firstOrNull())?.alerts
                             ?: AlertSettings()
                         syncing = true
-                        setSlider(sliderFont, a.fontScale)
+                        setSlider(sliderFont, a.fontScale * 100f)
                         setSlider(sliderAlertScale, a.alertScale * 100f)
                         setSlider(sliderMessageScale, a.messageScale * 100f)
                         setSlider(sliderPadding, a.paddingDp.toFloat())
                         setSlider(sliderSpacing, a.spacingDp.toFloat())
                         setSlider(sliderAlertRadius, a.cornerRadiusDp.toFloat())
                         setSlider(sliderDuration, a.durationMs.toFloat())
-                        setSlider(sliderVolume, a.volume)
+                        setSlider(sliderVolume, a.volume * 100f)
                         switchShowName.isChecked = a.showName
                         switchShowAmount.isChecked = a.showAmount
                         switchShowMessage.isChecked = a.showMessage
@@ -320,10 +320,16 @@ class AlertSettingsFragment : Fragment() {
 
     private fun setSlider(slider: Slider, value: Float) {
         val from = slider.valueFrom
+        val to = slider.valueTo
         val step = slider.stepSize
-        val snapped = if (step > 0f) from + ((value - from) / step).roundToInt() * step else value
-        val clamped = snapped.coerceIn(slider.valueFrom, slider.valueTo)
-        if (abs(slider.value - clamped) > 0.0005f) slider.value = clamped
+        val target = if (step > 0f) {
+            val maxIndex = ((to - from) / step + 0.0001f).toInt().coerceAtLeast(0)
+            val index = ((value - from) / step).roundToInt().coerceIn(0, maxIndex)
+            from + index * step
+        } else {
+            value.coerceIn(from, to)
+        }
+        if (abs(slider.value - target) > 0.0005f) slider.value = target
     }
 
     private fun toast(msg: String) {

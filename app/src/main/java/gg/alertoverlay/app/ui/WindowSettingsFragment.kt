@@ -55,22 +55,18 @@ class WindowSettingsFragment : Fragment() {
 
         val sliderWidth = view.findViewById<Slider>(R.id.sliderWidth)
         val sliderHeight = view.findViewById<Slider>(R.id.sliderHeight)
-        val sliderScale = view.findViewById<Slider>(R.id.sliderScale)
         val sliderOpacity = view.findViewById<Slider>(R.id.sliderOpacity)
         val sliderRadius = view.findViewById<Slider>(R.id.sliderRadius)
         val sliderBorder = view.findViewById<Slider>(R.id.sliderBorder)
         val sliderMargin = view.findViewById<Slider>(R.id.sliderMargin)
         val lblWidth = view.findViewById<TextView>(R.id.lblWidth)
         val lblHeight = view.findViewById<TextView>(R.id.lblHeight)
-        val lblScale = view.findViewById<TextView>(R.id.lblScale)
         val lblOpacity = view.findViewById<TextView>(R.id.lblOpacity)
         val lblRadius = view.findViewById<TextView>(R.id.lblRadius)
         val lblBorder = view.findViewById<TextView>(R.id.lblBorder)
         val lblMargin = view.findViewById<TextView>(R.id.lblMargin)
         val switchLocked = view.findViewById<MaterialSwitch>(R.id.switchLocked)
         val switchControls = view.findViewById<MaterialSwitch>(R.id.switchControls)
-        val switchCompact = view.findViewById<MaterialSwitch>(R.id.switchCompact)
-        val switchPassive = view.findViewById<MaterialSwitch>(R.id.switchPassive)
         val editX = view.findViewById<TextInputEditText>(R.id.editX)
         val editY = view.findViewById<TextInputEditText>(R.id.editY)
         val txtGeometry = view.findViewById<TextView>(R.id.txtGeometry)
@@ -81,11 +77,8 @@ class WindowSettingsFragment : Fragment() {
         sliderHeight.addOnChangeListener { _, v, fromUser ->
             if (fromUser) edit { it.copy(heightDp = v.roundToInt()) }
         }
-        sliderScale.addOnChangeListener { _, v, fromUser ->
-            if (fromUser) edit { it.copy(scale = (v * 20).roundToInt() / 20f) }
-        }
         sliderOpacity.addOnChangeListener { _, v, fromUser ->
-            if (fromUser) edit { it.copy(opacity = (v * 20).roundToInt() / 20f) }
+            if (fromUser) edit { it.copy(opacity = (v / 100f * 20).roundToInt() / 20f) }
         }
         sliderRadius.addOnChangeListener { _, v, fromUser ->
             if (fromUser) edit { it.copy(cornerRadiusDp = v.roundToInt()) }
@@ -102,12 +95,6 @@ class WindowSettingsFragment : Fragment() {
         }
         switchControls.setOnCheckedChangeListener { _, checked ->
             if (!syncing) edit { it.copy(showControls = checked) }
-        }
-        switchCompact.setOnCheckedChangeListener { _, checked ->
-            if (!syncing) edit { it.copy(compact = checked) }
-        }
-        switchPassive.setOnCheckedChangeListener { _, checked ->
-            if (!syncing) edit { it.copy(passive = checked) }
         }
 
         btnAddWindow.setOnClickListener {
@@ -142,17 +129,6 @@ class WindowSettingsFragment : Fragment() {
             editUrl.clearFocus()
             toast("URL aplicada. A janela será recarregada.")
         }
-
-        fun presetChip(id: Int, w: Int, h: Int) {
-            view.findViewById<Chip>(id).setOnClickListener {
-                edit { it.copy(widthDp = w, heightDp = h) }
-                toast("Preset aplicado: ${w}×${h} dp")
-            }
-        }
-        presetChip(R.id.chipSmall, 600, 172)
-        presetChip(R.id.chipMedium, 480, 190)
-        presetChip(R.id.chipLarge, 720, 260)
-        presetChip(R.id.chipWide, 800, 200)
 
         view.findViewById<MaterialButton>(R.id.btnApplyCoords).setOnClickListener {
             val xs = editX.text?.toString()?.trim().orEmpty()
@@ -222,22 +198,18 @@ class WindowSettingsFragment : Fragment() {
                             }
                             setSlider(sliderWidth, c.widthDp.toFloat())
                             setSlider(sliderHeight, c.heightDp.toFloat())
-                            setSlider(sliderScale, c.scale)
-                            setSlider(sliderOpacity, c.opacity)
+                            setSlider(sliderOpacity, c.opacity * 100f)
                             setSlider(sliderRadius, c.cornerRadiusDp.toFloat())
                             setSlider(sliderBorder, c.borderWidthDp.toFloat())
                             setSlider(sliderMargin, c.marginDp.toFloat())
                             switchLocked.isChecked = c.locked
                             switchControls.isChecked = c.showControls
-                            switchCompact.isChecked = c.compact
-                            switchPassive.isChecked = c.passive
                             if (!editX.hasFocus()) editX.setText(if (c.x >= 0) c.x.toString() else "")
                             if (!editY.hasFocus()) editY.setText(if (c.y >= 0) c.y.toString() else "")
                             syncing = false
 
-                            lblWidth.text = "Largura: ${c.widthDp} dp (efetiva ${c.effectiveWidthDp()} dp)"
-                            lblHeight.text = "Altura: ${c.heightDp} dp (efetiva ${c.effectiveHeightDp()} dp)"
-                            lblScale.text = "Escala: ${(c.scale * 100).roundToInt()}%"
+                            lblWidth.text = "Largura: ${c.widthDp} dp"
+                            lblHeight.text = "Altura: ${c.heightDp} dp"
                             lblOpacity.text = "Opacidade: ${(c.opacity * 100).roundToInt()}%"
                             lblRadius.text = "Cantos arredondados: ${c.cornerRadiusDp} dp"
                             lblBorder.text = "Borda: ${c.borderWidthDp} dp"
@@ -251,7 +223,7 @@ class WindowSettingsFragment : Fragment() {
                                 ?: st.windowStates.values.firstOrNull()
                             val r = ws?.rect
                             txtGeometry.text = if (r == null) {
-                                "Posição atual: janela oculta ou minimizada"
+                                "Posição atual: janela oculta"
                             } else {
                                 "Janela: x=${r.left}, y=${r.top}, ${r.width()}×${r.height()} px · tela ${ws.screenWidth}×${ws.screenHeight} px"
                             }
@@ -267,10 +239,16 @@ class WindowSettingsFragment : Fragment() {
 
     private fun setSlider(slider: Slider, value: Float) {
         val from = slider.valueFrom
+        val to = slider.valueTo
         val step = slider.stepSize
-        val snapped = if (step > 0f) from + ((value - from) / step).roundToInt() * step else value
-        val clamped = snapped.coerceIn(slider.valueFrom, slider.valueTo)
-        if (abs(slider.value - clamped) > 0.0005f) slider.value = clamped
+        val target = if (step > 0f) {
+            val maxIndex = ((to - from) / step + 0.0001f).toInt().coerceAtLeast(0)
+            val index = ((value - from) / step).roundToInt().coerceIn(0, maxIndex)
+            from + index * step
+        } else {
+            value.coerceIn(from, to)
+        }
+        if (abs(slider.value - target) > 0.0005f) slider.value = target
     }
 
     private fun toast(msg: String) {

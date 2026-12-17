@@ -30,8 +30,7 @@ class AlertPresenter(
     private val sound: AlertSound,
     private val hostProvider: (String?) -> AlertHost?,
     private val styleProvider: (String?) -> AlertSettings,
-    private val durationProvider: (String?) -> Int,
-    private val reduceMotionProvider: () -> Boolean
+    private val durationProvider: (String?) -> Int
 ) {
 
     private var job: Job? = null
@@ -70,10 +69,9 @@ class AlertPresenter(
     private suspend fun showOnce(event: AlertEvent) {
         val host = hostProvider(event.windowId) ?: return
         val style = styleProvider(event.windowId)
-        val reduce = reduceMotionProvider()
         // Alertas REAIS ja sao desenhados pelo proprio widget do LivePix dentro
         // da WebView. Criar um cartao nativo por cima duplicaria o alerta na
-        // tela. Para eles, o app apenas revela a janela no Gaming Mode, mantem
+        // tela. Para eles, o app apenas registra o alerta, mantem
         // a duracao e registra no historico/fila. Som e estilo tambem sao do
         // widget nesse caso.
         val isTest = event.source == AlertEvent.Source.TEST
@@ -81,11 +79,7 @@ class AlertPresenter(
         host.revealForAlert()
         if (view != null) {
             host.addAlertView(view)
-            if (reduce) {
-                view.alpha = 1f
-            } else {
-                animateIn(view, style.enterAnim)
-            }
+            animateIn(view, style.enterAnim)
             if (style.sound) {
                 sound.play(style.volume)
             }
@@ -94,12 +88,8 @@ class AlertPresenter(
         delay(durationProvider(event.windowId).coerceIn(800, 60_000).toLong())
 
         if (view != null) {
-            if (reduce) {
-                view.alpha = 0f
-            } else {
-                animateOut(view, style.exitAnim)
-                delay(ANIM_MS)
-            }
+            animateOut(view, style.exitAnim)
+            delay(ANIM_MS)
             host.removeAlertView(view)
         }
         host.hideAfterAlert()

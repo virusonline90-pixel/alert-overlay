@@ -123,11 +123,8 @@ class SystemFragment : Fragment() {
 
         val txtTwitch = view.findViewById<TextView>(R.id.txtTwitchStatus)
         val twitchInstalled = vm.isTwitchInstalled()
-        val mlbbInstalled = vm.isMlbbInstalled()
         txtTwitch.text = buildString {
             append(if (twitchInstalled) "App da Twitch: instalado." else "App da Twitch: não encontrado neste aparelho.")
-            append("\n")
-            append(if (mlbbInstalled) "Mobile Legends: Bang Bang: instalado." else "Mobile Legends: Bang Bang: não encontrado.")
             append("\nA compatibilidade real com a transmissão da Twitch só pode ser confirmada por um teste de transmissão (veja o roteiro abaixo).")
         }
 

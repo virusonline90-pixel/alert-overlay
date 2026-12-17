@@ -86,10 +86,10 @@
                     style="@style/Widget.LivePix.Slider"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:stepSize="0.05"
-                    android:value="1.0"
-                    android:valueFrom="0.7"
-                    android:valueTo="1.8" />
+                    android:stepSize="5"
+                    android:value="100"
+                    android:valueFrom="70"
+                    android:valueTo="180" />
 
                 <TextView
                     android:id="@+id/lblAlertScale"
@@ -450,10 +450,10 @@
                     style="@style/Widget.LivePix.Slider"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:stepSize="0.05"
-                    android:value="0.8"
-                    android:valueFrom="0.0"
-                    android:valueTo="1.0" />
+                    android:stepSize="5"
+                    android:value="80"
+                    android:valueFrom="0"
+                    android:valueTo="100" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

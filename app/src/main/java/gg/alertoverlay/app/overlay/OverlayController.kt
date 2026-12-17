@@ -8,11 +8,9 @@ import gg.alertoverlay.app.capture.CaptureReport
 import gg.alertoverlay.app.overlay.OverlayService.Companion.ACTION_CLOSE
 import gg.alertoverlay.app.overlay.OverlayService.Companion.ACTION_HIDE
 import gg.alertoverlay.app.overlay.OverlayService.Companion.ACTION_RELOAD
-import gg.alertoverlay.app.overlay.OverlayService.Companion.ACTION_RESTORE
 import gg.alertoverlay.app.overlay.OverlayService.Companion.ACTION_SHOW
 import gg.alertoverlay.app.overlay.OverlayService.Companion.ACTION_START
 import gg.alertoverlay.app.overlay.OverlayService.Companion.ACTION_TEST_ALERT
-import gg.alertoverlay.app.overlay.OverlayService.Companion.ACTION_TOGGLE_PASSIVE
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,8 +22,6 @@ object OverlayController {
     data class WindowUiState(
         val attached: Boolean = false,
         val visible: Boolean = false,
-        val passive: Boolean = false,
-        val minimized: Boolean = false,
         val rect: Rect? = null,
         val screenWidth: Int = 0,
         val screenHeight: Int = 0,
@@ -39,9 +35,6 @@ object OverlayController {
         val windowStates: Map<String, WindowUiState> = emptyMap(),
         val windowAttached: Boolean = false,
         val windowVisible: Boolean = false,
-        val passive: Boolean = false,
-        val gamingModeActive: Boolean = false,
-        val minimized: Boolean = false,
         val widgetLoaded: Boolean = false,
         val widgetError: String? = null,
         val retryInSeconds: Int = 0,
@@ -78,8 +71,6 @@ object OverlayCommands {
     fun show(context: Context) = send(context, ACTION_SHOW)
     fun hide(context: Context) = send(context, ACTION_HIDE)
     fun reload(context: Context) = send(context, ACTION_RELOAD)
-    fun restore(context: Context) = send(context, ACTION_RESTORE)
-    fun togglePassive(context: Context) = send(context, ACTION_TOGGLE_PASSIVE)
     fun testAlert(context: Context, windowId: String? = null) {
         val i = intent(context, ACTION_TEST_ALERT)
         if (!windowId.isNullOrBlank()) i.putExtra(EXTRA_WINDOW_ID, windowId)

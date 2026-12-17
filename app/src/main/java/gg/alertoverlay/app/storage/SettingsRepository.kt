@@ -48,9 +48,6 @@ class SettingsRepository(private val context: Context) {
     suspend fun updateWindowAlerts(id: String, transform: (AlertSettings) -> AlertSettings) =
         updateWindow(id) { it.copy(alerts = transform(it.alerts)) }
 
-    suspend fun updateGamingMode(transform: (GamingSettings) -> GamingSettings) =
-        update { it.copy(gamingSettings = transform(it.gamingSettings)) }
-
     suspend fun updateSystem(transform: (SystemSettings) -> SystemSettings) =
         update { it.copy(system = transform(it.system)) }
 

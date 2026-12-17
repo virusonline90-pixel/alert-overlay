@@ -80,16 +80,9 @@ class OverlayService : Service() {
                     ?: AlertSettings()
             },
             durationProvider = { id ->
-                if (settings.gamingSettings.enabled) {
-                    settings.gamingSettings.alertDurationMs
-                } else {
-                    val s = settings
-                    (s.windows.firstOrNull { it.id == id } ?: s.windows.firstOrNull())
-                        ?.alerts?.durationMs ?: 6000
-                }
-            },
-            reduceMotionProvider = {
-                settings.gamingSettings.enabled && settings.gamingSettings.reduceMotion
+                val s = settings
+                (s.windows.firstOrNull { it.id == id } ?: s.windows.firstOrNull())
+                    ?.alerts?.durationMs ?: 6000
             }
         )
 
@@ -104,15 +97,12 @@ class OverlayService : Service() {
                     val sa = a.first
                     val sb = b.first
                     sa.windowVisible == sb.windowVisible &&
-                        sa.minimized == sb.minimized &&
-                        sa.gamingModeActive == sb.gamingModeActive &&
                         sa.widgetError == sb.widgetError &&
                         sa.widgetLoaded == sb.widgetLoaded &&
-                        sa.retryInSeconds == sb.retryInSeconds &&
-                        a.second.gamingSettings.enabled == b.second.gamingSettings.enabled
+                        sa.retryInSeconds == sb.retryInSeconds
                 }
-                .collect { (state, s) ->
-                    if (ready) updateNotification(state, s.gamingSettings.enabled)
+                .collect { (state, _) ->
+                    if (ready) updateNotification(state)
                 }
         }
     }
@@ -136,7 +126,7 @@ class OverlayService : Service() {
                 managers[w.id] = m
                 states.putIfAbsent(w.id, OverlayController.WindowUiState())
             }
-            m.updateWindow(w.url, w.config, s.gamingSettings.enabled, s.gamingSettings, w.alerts)
+            m.updateWindow(w.url, w.config, w.alerts)
         }
         syncController()
 
@@ -177,29 +167,11 @@ class OverlayService : Service() {
             closeWindow(id)
         }
 
-        override fun onRequestToggleLock() {
-            scope.launch {
-                repository.updateWindowConfig(id) { it.copy(locked = !it.locked) }
-            }
-        }
-
-        override fun onRequestMinimize() {
-            managers[id]?.minimize()
-        }
-
-        override fun onRequestRestore() {
-            managers[id]?.restoreFromMinimize()
-        }
-
-        override fun onRequestHide() {
-            updateWindowVisible(id, false)
-        }
-
         override fun onWebAlert(event: AlertEvent) {
             AlertCenter.submit(event.copy(windowId = id), present = true)
         }
 
-        override fun onGeometrySaved(gaming: Boolean, x: Int, y: Int, widthDp: Int, heightDp: Int) {
+        override fun onGeometrySaved(x: Int, y: Int, widthDp: Int, heightDp: Int) {
             scope.launch { repository.saveGeometry(id, x, y, widthDp, heightDp) }
         }
 
@@ -267,9 +239,6 @@ class OverlayService : Service() {
                 windowStates = active.toMap(),
                 windowAttached = anyAttached,
                 windowVisible = anyVisible,
-                passive = active.isNotEmpty() && active.values.all { w -> w.passive },
-                gamingModeActive = settings.gamingSettings.enabled,
-                minimized = active.isNotEmpty() && active.values.all { w -> w.minimized },
                 widgetLoaded = active.isNotEmpty() && active.values.all { w -> w.widgetLoaded },
                 widgetError = active.values.firstNotNullOfOrNull { w -> w.widgetError },
                 retryInSeconds = active.values.maxOfOrNull { w -> w.retryInSeconds } ?: 0,
@@ -298,21 +267,7 @@ class OverlayService : Service() {
             }
             ACTION_SHOW -> updateVisible(true)
             ACTION_HIDE -> updateVisible(false)
-            ACTION_RESTORE -> {
-                updateVisible(true)
-                managers.values.forEach { it.restoreFromMinimize() }
-            }
             ACTION_RELOAD -> managers.values.forEach { it.reloadWidget() }
-            ACTION_TOGGLE_PASSIVE -> scope.launch {
-                repository.update { s ->
-                    val target = !(s.windows.firstOrNull()?.config?.passive ?: false)
-                    s.copy(
-                        windows = s.windows.map { w ->
-                            w.copy(config = w.config.copy(passive = target))
-                        }
-                    )
-                }
-            }
             ACTION_TEST_ALERT -> triggerTestAlert(intent.getStringExtra(OverlayCommands.EXTRA_WINDOW_ID))
             ACTION_START, null -> Unit
         }
@@ -401,8 +356,6 @@ class OverlayService : Service() {
     private fun startAsForeground() {
         val notif = buildNotification(
             visible = true,
-            minimized = false,
-            gaming = false,
             windows = 1,
             widgetLoaded = false,
             widgetError = null
@@ -414,12 +367,10 @@ class OverlayService : Service() {
         }
     }
 
-    private fun updateNotification(state: OverlayController.State, gaming: Boolean) {
+    private fun updateNotification(state: OverlayController.State) {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val notif = buildNotification(
             visible = state.windowVisible,
-            minimized = state.minimized,
-            gaming = gaming,
             windows = state.windowStates.size.coerceAtLeast(1),
             widgetLoaded = state.widgetLoaded,
             widgetError = state.widgetError
@@ -429,8 +380,6 @@ class OverlayService : Service() {
 
     private fun buildNotification(
         visible: Boolean,
-        minimized: Boolean,
-        gaming: Boolean,
         windows: Int,
         widgetLoaded: Boolean,
         widgetError: String?
@@ -453,30 +402,10 @@ class OverlayService : Service() {
             windows > 1 -> "$windows janelas ativas"
             else -> "Conectado"
         }
-        val modo = if (gaming) "Gaming Mode" else "Normal"
-        val estadoJanela = when {
-            minimized -> "Minimizado"
-            visible -> "Ativo"
-            gaming -> "Aguardando alerta"
-            else -> "Oculto"
-        }
-        val title = "Alert Overlay — $estadoJanela ($modo)"
-        val toggleLabel: String
-        val toggleAction: String
-        val toggleRequest: Int
-        if (minimized) {
-            toggleLabel = "Restaurar"
-            toggleAction = ACTION_RESTORE
-            toggleRequest = 4
-        } else if (visible) {
-            toggleLabel = "Ocultar"
-            toggleAction = ACTION_HIDE
-            toggleRequest = 1
-        } else {
-            toggleLabel = "Mostrar"
-            toggleAction = ACTION_SHOW
-            toggleRequest = 1
-        }
+        val title = "Alert Overlay — ${if (visible) "Ativo" else "Oculto"}"
+        val toggleLabel = if (visible) "Ocultar" else "Mostrar"
+        val toggleAction = if (visible) ACTION_HIDE else ACTION_SHOW
+        val toggleRequest = 1
 
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_alert)
@@ -505,9 +434,7 @@ class OverlayService : Service() {
         const val ACTION_START = "gg.alertoverlay.app.action.START"
         const val ACTION_SHOW = "gg.alertoverlay.app.action.SHOW"
         const val ACTION_HIDE = "gg.alertoverlay.app.action.HIDE"
-        const val ACTION_RESTORE = "gg.alertoverlay.app.action.RESTORE"
         const val ACTION_RELOAD = "gg.alertoverlay.app.action.RELOAD"
-        const val ACTION_TOGGLE_PASSIVE = "gg.alertoverlay.app.action.TOGGLE_PASSIVE"
         const val ACTION_TEST_ALERT = "gg.alertoverlay.app.action.TEST_ALERT"
         const val ACTION_CLOSE = "gg.alertoverlay.app.action.CLOSE"
     }

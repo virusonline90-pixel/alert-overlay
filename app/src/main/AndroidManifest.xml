@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Rede: carregar o widget oficial do LivePix -->
+    <!-- Rede: carregar a URL de alertas configurada -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
-    <!-- Janela flutuante sobre o jogo -->
+    <!-- Janela flutuante sobre outros apps -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <!-- Servico em primeiro plano (Android 14 exige tipo de FGS) -->
@@ -21,7 +21,6 @@
 
     <queries>
         <package android:name="tv.twitch.android.app" />
-        <package android:name="com.mobile.legends" />
     </queries>
 
     <application
@@ -51,7 +50,7 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Floating overlay window with LivePix web widget for game streaming" />
+                android:value="Floating overlay windows with configurable alert web widgets" />
         </service>
 
         <service

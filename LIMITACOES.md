@@ -50,36 +50,25 @@ app da Twitch, e não bugs que possam ser corrigidos dentro deste projeto.
 
 ## 2. Detecção de alertas via DOM (best-effort)
 
-- A fila, o histórico e o botão \"Mostrar somente durante alertas\" do Gaming Mode
-  dependem de um observador de DOM (`assets/dom_observer.js`) que procura novos
-  elementos inseridos pelo widget. Isso é **best-effort**: se o LivePix mudar o
-  HTML/CSS do widget ou renderizar os alertas dentro de um canvas/iframe/shadow
-  DOM, a detecção pode falhar.
+- A fila e o histórico dependem de um observador de DOM
+  (`assets/dom_observer.js`) que procura novos elementos inseridos pelo widget.
+  Isso é **best-effort**: se o LivePix mudar o HTML/CSS do widget ou renderizar
+  os alertas dentro de um canvas/iframe/shadow DOM, a detecção pode falhar.
 - Quando a detecção falha, o widget continua sendo exibido normalmente (o objetivo
-  principal), mas pode não acionar a revelação automática no Gaming Mode. Como
-  mitigação, existe o modo \"manter janela visível\" e o botão manual
-  **Testar alerta**.
+  principal), mas a fila/histórico podem não registrar os alertas. O botão manual
+  **Testar alerta** serve para conferir a exibição.
 - O app **nunca** inventa alertas: o cartão de teste é explicitamente rotulado
-  \"ALERTA DE TESTE\" e só é exibido por ação do usuário.
+  "ALERTA DE TESTE" e só é exibido por ação do usuário.
 
 ## 3. Janela flutuante e interação
 
-- `FLAG_NOT_TOUCHABLE` (modo passivo) é tudo-ou-nada no Android: quando ativo, a
-  janela inteira ignora toques, inclusive os controles de arrastar, redimensionar
-  e fechar. Use a notificação do serviço ou o app para controlar nesse estado.
-  Exceção: a bolha do modo minimizado no perfil Normal permanece clicável.
 - `FLAG_NOT_FOCUSABLE` impede que o overlay roube o foco do jogo, mas também
   significa que campos de texto dentro do widget do LivePix (se existirem) não
   receberão teclado.
 - O overlay não consegue detectar o que está por baixo dele: ele não sabe se está
-  cobrindo um botão do MLBB. O posicionamento seguro do Gaming Mode usa um
-  catálogo fixo de áreas proibidas (minimapa, habilidades, joystick, HUD), que é
-  aproximado e pode variar com a proporção da tela, resolução e atualizações do
-  jogo. Ajuste o canto preferido e o tamanho manualmente se necessário.
-- A detecção de \"outros apps em primeiro plano\" para esconder o overlay fora do
-  MLBB **não** foi implementada (evita permissão de acessibilidade/uso de apps,
-  conforme o requisito de permissões mínimas). O Gaming Mode é ativado/desativado
-  manualmente pelo usuário.
+  cobrindo um botão de outro app. Posicione e redimensione a janela manualmente
+  conforme necessário; a janela é interativa e recebe os toques na barra de
+  controles e na alça de redimensionar.
 - Em Android 12+ (incluindo 14), restrições de segundo plano do fabricante
   (Infinix/XOS, Xiaomi/MIUI, Samsung One UI etc.) podem encerrar o serviço ou
   impedir o início no boot mesmo com FGS e isenção de bateria. O app oferece

@@ -1,6 +1,6 @@
 # Relatório de testes — Alert Overlay
 
-Data do ciclo de build: 2026-12-16
+Data do ciclo de build: 2026-12-17
 Ambiente: Infinix X6531 (Android 14, arm64) com Termux; sem root, sem adb, sem
 Android SDK x86_64. Ferramentas: OpenJDK 17/21, kotlinc 2.5.0, aapt2 16.0.0.4,
 d8 37.0.0, apksigner 0.9, zip/unzip, Gradle 9.9.4 (apenas para baixar
@@ -20,25 +20,47 @@ dependências).
 | Empacotamento | `zip` de `classes.dex` no APK vinculado | OK |
 | Assinatura | `apksigner sign` com keystore de debug gerada localmente | OK |
 | Verificação da assinatura | `apksigner verify --print-certs` | OK — `Verifies`; APK Signature Scheme v2 = true, v3 = true (v1 = false, desnecessário para minSdk 26) |
-| Inspeção do manifesto | `aapt2 dump badging`, `aapt2 dump permissions` e `aapt2 dump xmltree` | OK — pacote `gg.alertoverlay.app`, versionCode 2 / 2.0.0, minSdk 26, targetSdk 34, permissões esperadas, label \"Alert Overlay\", `usesCleartextTraffic=true` |
+| Inspeção do manifesto | `aapt2 dump badging`, `aapt2 dump permissions` e `aapt2 dump xmltree` | OK — pacote `gg.alertoverlay.app`, versionCode 3 / 2.1.0, minSdk 26, targetSdk 34, permissões esperadas, label \"Alert Overlay\", `usesCleartextTraffic=true` |
 | Inspeção do conteúdo | `unzip -l` | OK — `AndroidManifest.xml`, `resources.arsc`, `classes.dex`, `assets/dom_observer.js`, `res/raw/alert_preview.wav`, layouts/drawables presentes |
 | Verificação de recursos referenciados | build falha se algum `@layout/@id/@string/@drawable` não existir | OK (link concluído) |
 
-APK final (build 9, após limpeza/renomeação interna): `AlertOverlay-debug.apk`,
-7.031.162 bytes (6,7 MiB), 7 arquivos `classes*.dex`, SHA-256
-`7e357a78c72a83253222557d913d9188eb246f516613dfbfd334dde8aebdc9ce`
+APK final (build 10, versão 2.1.0): `AlertOverlay-debug.apk`, 7.006.440 bytes
+(6,7 MiB), SHA-256
+`b13f51ae88fdcaf6b9cd799c8d44cf4c7a137bee3cd37e4f88cb7f5e984d5d94`
 (cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
-`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 2, versionName
-2.0.0), `aapt2 dump xmltree` (`usesCleartextTraffic=true`, application
-`.AlertOverlayApp`, texts atualizados de Gaming), `apksigner verify` (v2 e v3 =
-true), asset `dom_observer.js` atualizado com a checagem de host `livepix.gg` e
-moedas adicionais. Classes internas renomeadas para AlertOverlayApp /
-WidgetWebView / WidgetWebClient; código morto e recursos não usados removidos.
-(Build 8: `LivePixOverlay-debug.apk`, 7.014.780 bytes, SHA-256
-`5520bc4d4f873fcc3c6db092f41da79be0b5e37a68b7efb3cfc0fe58a27266c4`;
-Build 7: SHA-256
-`08d133e3d6f3c14953782dc7631a4abe3273164b5e00a2968c26fe54cc4774de`.)
+`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 3, versionName
+2.1.0), `apksigner verify` (v2 e v3 = true, v1 = false).
 
+**Build 10 (2.1.0 — simplificação e correção do crash da fonte):**
+- **Crash do tamanho da fonte corrigido:** o `logcat`/dropbox do aparelho
+  registrou `IllegalStateException: Value(1.0666666) must be equal to
+  valueFrom(0.7) plus a multiple of stepSize(0.05)`. O Material Slider 1.12.0
+  exige que o valor seja exatamente `valueFrom + n*stepSize`; com passos
+  decimais em float isso falhava ao desenhar. Os sliders de fonte e volume
+  passaram a usar percentuais inteiros (fonte 70–180 passo 5; volume 0–100 passo
+  5) e o de opacidade da janela 10–100 passo 5. O helper `setSlider` agora
+  calcula o índice inteiro do passo e só atribui o valor quando ele difere o
+  suficiente, evitando reentrância/loop de arredondamento.
+- **MLBB/Gaming removidos:** excluídas a aba e tela Gaming, `GamingModeFragment`,
+  `SafeAreaManager` (áreas proibidas minimapa/habilidades/joystick/HUD),
+  `GamingSettings`/`ForbiddenArea`/`GamingCorner`, `isMlbbInstalled()`, o
+  `<package com.mobile.legends>` do manifesto e os presets de tamanho da aba
+  Janelas. O JSON sobe para a versão 4 e ignora com segurança os campos antigos
+  (`gamingSettings`, `scale`, `passive`, `compact`) ao ler dados já salvos.
+- **Janela enxuta:** a barra de controles agora tem apenas arrastar (⠿),
+  recarregar (⟳) e fechar (✕). Foram removidos os botões de bloquear, minimizar,
+  ocultar e a bolha "A", a alça de redimensionar continua, e os switches de modo
+  compacto e modo passivo (`FLAG_NOT_TOUCHABLE`) e a escala da janela foram
+  removidos. A notificação não tem mais "Restaurar" nem alterna modo passivo.
+- O redimensionamento usa diretamente a largura/altura em dp e o clamp de
+  posição foi movido para `util/WindowGeometry.kt`.
+- Compilação validada (0 erros; avisos apenas de imports/`runCatching` não
+  usados). **Não executado em aparelho pelo agente** — a validação do crash da
+  fonte, das janelas e da remoção dos presets depende do teste manual do usuário.
+
+**Histórico — Build 9 (universal, múltiplas janelas, URL própria, versão 2.0.0):**
+`AlertOverlay-debug.apk`, 7.031.162 bytes, SHA-256
+`7e357a78c72a83253222557d913d9188eb246f516613dfbfd334dde8aebdc9ce`.
 **Build 9 (universal, múltiplas janelas, URL própria):** o app passou a se
 chamar **Alert Overlay**, com pacote novo `gg.alertoverlay.app` (versão 2.0.0,
 versionCode 2), APK `AlertOverlay-debug.apk`. Até 3 janelas simultâneas, cada uma
@@ -48,9 +70,7 @@ Janelas ganhou chips de seleção, adicionar/remover janela e campo de URL com
 alerta vai para a janela selecionada; notificação e Início mostram estado
 consolidado. `usesCleartextTraffic=true` para permitir URLs http:// escolhidas
 pelo usuário; `dom_observer.js` foi adaptado para outras moedas e só aplica o
-padding específico do `#app` no host `livepix.gg`. Validação em aparelho
-(pendente pelo usuário): adicionar 2–3 janelas, trocar URL, testar alerta em
-cada janela, fechar janela individualmente, conferir notificação e Gaming Mode.
+padding específico do `#app` no host `livepix.gg`.
 
 **Build 8:** corrige o corte nas laterais e o “espaço vazio” do alerta real.
 O `LivePixWebView` passou a medir-se com largura virtual mínima de 600 CSS px
@@ -118,9 +138,9 @@ Portanto **não** foram validados em execução real:
 - carregamento real do widget do LivePix dentro da WebView (rede, cookies,
   `X-Frame-Options`, CSP, áudio, transparência do fundo);
 - detecção de alertas via `dom_observer.js` (depende do HTML real do widget);
-- se toques atravessam o overlay passivo para o MLBB (`FLAG_NOT_TOUCHABLE`);
-- arrastar/redimensionar/minimizar/restaurar a janela na tela do aparelho;
-- posicionamento seguro do Gaming Mode sobre o HUD real do MLBB;
+- arrastar/redimensionar a janela na tela do aparelho;
+- ausência do crash ao arrastar o slider de fonte/volume/opacidade (corrigido
+  na 2.1.0, pendente de confirmação em aparelho);
 - fluxo de consentimento do `MediaProjection` e resultado do diagnóstico de
   captura;
 - se o overlay aparece na transmissão do app oficial da Twitch;
@@ -138,19 +158,19 @@ Portanto **não** foram validados em execução real:
    reconexão).
 3. **Início → Testar alerta**: deve surgir o cartão \"ALERTA DE TESTE\" com o estilo
    configurado e som curto; confirmar que o widget real continua aparecendo.
-4. **Janelas**: alterar tamanho, escala, opacidade, cantos, borda; arrastar,
-   redimensionar, bloquear posição, minimizar/restaurar, ocultar/mostrar, fechar;
-   fechar e reabrir o app para conferir que posição/tamanho foram persistidos.
-5. **Alertas**: ativar modo passivo e confirmar que toques em cima do overlay vão
-   para o app de baixo; testar fila/histórico/limpar.
-6. **Gaming**: ativar Gaming Mode, escolher canto/áreas proibidas, confirmar que a
-   janela só aparece com alerta (ou fica visível conforme opção) e que o perfil
-   Gaming é salvo separado do Normal.
+4. **Janelas**: alterar tamanho, opacidade, cantos, borda; arrastar pela barra,
+   redimensionar pela alça, usar os botões recarregar e fechar, bloquear posição,
+   ocultar/mostrar controles; fechar e reabrir o app para conferir que
+   posição/tamanho foram persistidos. Conferir que não há presets de tamanho.
+5. **Alertas**: arrastar os sliders de fonte, volume, tamanho do alerta,
+   tamanho da mensagem e tempo de exibição sem crash; testar fila/histórico/limpar.
+6. **Início/Notificação**: mostrar/ocultar overlay pela tela inicial e pela
+   notificação; confirmar que não existe mais aba/jogos ou opção de Gaming/MLBB.
 7. **Sistema → Testar captura do sistema**: aceitar o diálogo do Android; conferir
    o veredito e o relatório em `filesDir/captures/`.
-8. **Twitch**: transmissão de teste privada pelo app oficial com o overlay sobre o
-   MLBB; verificar em outro dispositivo se o widget/cartão de teste aparece. Se
-   não aparecer, seguir as alternativas descritas no README (OBS etc.).
+8. **Twitch**: transmissão de teste privada pelo app oficial com o overlay
+   visível; verificar em outro dispositivo se o widget/cartão de teste aparece.
+   Se não aparecer, seguir as alternativas descritas no README (OBS etc.).
 
 ## 4. Riscos conhecidos que só o teste em aparelho pode confirmar
 
