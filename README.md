@@ -11,6 +11,8 @@ padrão embutida. Inclui
 título) e **diagnóstico de captura** via `MediaProjection`.
 
 ### Novidades da versão 2.2.0
+- **2.5.0:** vinculação com a conta Twitch por OAuth 2.0 (Device Code Flow): informe o Client ID de um app Twitch Developer (tipo Público), autorize em `twitch.tv/activate` e o app busca a stream key pela API Helix — sem precisar colar a chave. Tokens ficam só neste aparelho, fora do backup; a chave manual continua disponível.
+
 - **2.4.0:** transmissão própria para a Twitch por RTMP na aba Sistema (captura da tela com `MediaProjection` + encoder RootEncoder), com qualidade 480p/720p/1080p e áudio (microfone, interno ou ambos). A stream key fica só neste aparelho e não entra no backup/exportação.
 - **2.3.0:** o Modo Jogo deixou de ter um interruptor mestre. Posicionamento seguro, mostrar somente durante alertas, modo passivo, redução de animações, ocultar controles e duração mínima agora são opções independentes; ative só as que quiser.
 - **Correção 2.2.5:** o widget agora usa a largura e a altura úteis da janela (com zoom proporcional), a faixa de 34 px dos controles é removida no Modo Jogo e a escala do alerta de 10% a 200% é aplicada ao conteúdo sem recorte no tamanho normal.
@@ -23,16 +25,17 @@ título) e **diagnóstico de captura** via `MediaProjection`.
 - **Faixas por valor** (pequena/média/grande) com duração, tamanho do alerta e som próprios; valor ilegível usa a faixa pequena.
 - **Importar/exportar configurações** em JSON, com validação antes de aplicar e sem senhas/tokens.
 - **Atualização obrigatória** com aviso de 2 dias antes do bloqueio, notas da release no diálogo e verificação SHA-256 obrigatória.
+- **Conta Twitch (OAuth 2.0, Device Code Flow)**: vinculação opcional pelo Client ID de um app Twitch Developer (tipo Público), autorização em `twitch.tv/activate`, renovação automática do token e busca da stream key pela API Helix (escopo `channel:read:stream_key`). Tokens ficam em preferências privadas, fora do backup/exportação, com botão para desvincular.
 - **Transmissão própria para a Twitch (RTMP)**: aba Sistema → cartão **Transmissão para a Twitch**. Captura a tela do aparelho (incluindo o overlay) com `MediaProjection` e envia para `rtmp://live.twitch.tv/app/<stream key>`, sem precisar do app da Twitch. Qualidade 480p/720p/1080p e áudio (microfone, interno ou ambos; interno exige Android 10+). A stream key fica em preferências privadas e **não** entra no backup/exportação.
 - **Wrapper do Gradle 8.9** incluído no projeto para compilar com `./gradlew assembleDebug`.
 
-- **Pacote:** `gg.alertoverlay.app` (versão 2.4.0 / versionCode 18; pacote novo, instale
+- **Pacote:** `gg.alertoverlay.app` (versão 2.5.0 / versionCode 19; pacote novo, instale
   como app novo — não atualiza por cima do antigo `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL:** definida pelo usuário em cada janela (aba **Janelas**); o app não traz URL padrão embutida
 - **Baixar o APK pronto (não precisa compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `d46cb3575ff253e24949950a230aaf06d6abb92c47ce674f2c89a9c06fd97569`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `d85044f9a9da3dad4c490a9151e16e4216381b6db5eed0cb74b6ed43b8b81988`)
 
 > Leia também [`LIMITACOES.md`](LIMITACOES.md) e [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md).
 > Em resumo: o APK foi compilado e verificado estruturalmente neste ambiente, mas
@@ -313,15 +316,27 @@ O Alert Overlay transmite **ele mesmo** a tela para a Twitch por RTMP, sem depen
 do app oficial da Twitch.
 
 1. Abra **Sistema** → cartão **Transmissão para a Twitch**.
-2. Cole a **stream key** (Twitch → Painel do criador → Configurações → Transmissão).
-   Ela fica salva apenas neste aparelho (preferências privadas) e não entra no
-   backup/exportação.
+2. Escolha uma das formas de obter a stream key:
+   * **Vincular a conta (sem colar a chave):** crie um app em
+     `dev.twitch.tv/console/apps` com tipo **Público** (não precisa de Client
+     Secret), copie o **Client ID** para o campo do cartão e toque em **Vincular
+     conta Twitch**. O app abre `twitch.tv/activate` com um código; entre na sua
+     conta Twitch, digite o código e autorize. O app busca a stream key pela API
+     Helix automaticamente e preenche o campo. Os tokens OAuth ficam em
+     preferências privadas do aparelho, fora do backup/exportação; **Desvincular
+     conta Twitch** revoga e apaga tudo. O token de acesso dura cerca de 4 h e é
+     renovado sozinho (refresh token de uso único; se a sessão expirar, vincule de
+     novo).
+   * **Manual:** cole a **stream key** (Twitch → Painel do criador → Configurações
+     → Transmissão). Ela fica salva apenas neste aparelho (preferências privadas)
+     e não entra no backup/exportação.
 3. Escolha a **qualidade** (480p/720p/1080p) e o **áudio** (microfone, interno ou
    ambos). Áudio interno/mix exige Android 10+; em versões anteriores o app avisa e
    usa o microfone.
 4. Toque em **Iniciar transmissão**, aceite a captura de tela do Android e a
-   permissão de microfone. O botão vira **Parar transmissão** e a notificação mostra
-   o estado.
+   permissão de microfone. Se a conta estiver vinculada e o campo da chave estiver
+   vazio, o app busca a stream key antes de iniciar. O botão vira **Parar
+   transmissão** e a notificação mostra o estado.
 5. Abra a live em outro aparelho para conferir.
 
 Limitações: apps/jogos com `FLAG_SECURE` ou DRM aparecem pretos na transmissão; o

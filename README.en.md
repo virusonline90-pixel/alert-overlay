@@ -11,6 +11,8 @@ title-specific exclusivity) and a **capture diagnostic** based on
 `MediaProjection`.
 
 ### What is new in 2.2.0
+- **2.5.0:** Twitch account linking through OAuth 2.0 (Device Code Flow): enter the Client ID of a Twitch Developer app (Public type), authorize at `twitch.tv/activate`, and the app fetches the stream key from the Helix API — no need to paste the key. Tokens stay only on this device, outside backups; the manual key remains available.
+
 - **2.4.0:** built-in Twitch streaming over RTMP in the System tab (screen capture with `MediaProjection` + RootEncoder encoder), with 480p/720p/1080p quality and audio (microphone, internal or both). The stream key stays only on this device and is not included in backups/exports.
 - **2.3.0:** Game Mode no longer has a master switch. Safe placement, show only during alerts, passive mode, reduced animations, hide controls and minimum duration are now independent options; enable only the ones you want.
 - **2.2.5 fix:** the widget now uses the window's usable width and height (proportional zoom), the 34 px controls strip is removed in Game Mode, and the 10%-200% alert scale is applied to the content without cropping at normal size.
@@ -23,16 +25,17 @@ title-specific exclusivity) and a **capture diagnostic** based on
 - **Amount tiers** (small/medium/large) with their own duration, alert size and sound; unreadable amounts use the small tier.
 - **Import/export settings** as JSON, validated before applying and with no passwords/tokens.
 - **Mandatory update** with a 2-day warning before blocking, release notes in the dialog and mandatory SHA-256 verification.
+- **Twitch account (OAuth 2.0, Device Code Flow)**: optional linking via the Client ID of a Twitch Developer app (Public type), authorization at `twitch.tv/activate`, automatic token renewal and stream key retrieval through the Helix API (scope `channel:read:stream_key`). Tokens stay in private preferences, outside backups/exports, with an unlink button.
 - **Built-in Twitch streaming (RTMP)**: System tab → **Stream to Twitch** card. Captures the device screen (including the overlay) with `MediaProjection` and sends it to `rtmp://live.twitch.tv/app/<stream key>`, with no need for the Twitch app. Quality 480p/720p/1080p and audio (microphone, internal or both; internal requires Android 10+). The stream key stays in private preferences and is **not** included in backups/exports.
 - **Gradle 8.9 wrapper** included in the project, so `./gradlew assembleDebug` works.
 
-- **Package:** `gg.alertoverlay.app` (version 2.4.0 / versionCode 18; new package,
+- **Package:** `gg.alertoverlay.app` (version 2.5.0 / versionCode 19; new package,
   install it as a new app — it does not update over the old `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL:** set by the user for each window (**Windows** tab); the app ships with no default URL
 - **Download the ready-made APK (no build required):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (local build: `AlertOverlay-debug.apk`; SHA-256 `d46cb3575ff253e24949950a230aaf06d6abb92c47ce674f2c89a9c06fd97569`)
+  (local build: `AlertOverlay-debug.apk`; SHA-256 `d85044f9a9da3dad4c490a9151e16e4216381b6db5eed0cb74b6ed43b8b81988`)
 
 > Also read [`LIMITACOES.md`](LIMITACOES.md) and [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md)
 > (currently in Portuguese). In short: the APK was compiled and structurally
@@ -326,15 +329,26 @@ Alert Overlay streams the screen to Twitch itself over RTMP, without relying on 
 official Twitch app.
 
 1. Open **System** → **Stream to Twitch** card.
-2. Paste the **stream key** (Twitch → Creator Dashboard → Settings → Stream).
-   It is stored only on this device (private preferences) and is not included in
-   backups/exports.
+2. Pick one way to get the stream key:
+   * **Link the account (no key pasting):** create an app at
+     `dev.twitch.tv/console/apps` with **Public** type (no Client Secret needed),
+     copy the **Client ID** into the card field and tap **Link Twitch account**.
+     The app opens `twitch.tv/activate` with a code; sign in to Twitch, enter the
+     code and authorize. The app fetches the stream key from the Helix API
+     automatically and fills the field. OAuth tokens stay in private preferences
+     on this device, outside backups/exports; **Unlink Twitch account** revokes and
+     deletes everything. The access token lasts about 4 h and is renewed
+     automatically (one-time refresh token; if the session expires, link again).
+   * **Manual:** paste the **stream key** (Twitch → Creator Dashboard → Settings →
+     Stream). It is stored only on this device (private preferences) and is not
+     included in backups/exports.
 3. Choose the **quality** (480p/720p/1080p) and the **audio** (microphone, internal
    or both). Internal/mixed audio requires Android 10+; on older versions the app
    warns and uses the microphone.
 4. Tap **Start stream**, accept Android's screen capture and the microphone
-   permission. The button becomes **Stop stream** and the notification shows the
-   state.
+   permission. If the account is linked and the key field is empty, the app fetches
+   the stream key before starting. The button becomes **Stop stream** and the
+   notification shows the state.
 5. Open your live on another device to check.
 
 Limitations: apps/games with `FLAG_SECURE` or DRM appear black on the stream; Android

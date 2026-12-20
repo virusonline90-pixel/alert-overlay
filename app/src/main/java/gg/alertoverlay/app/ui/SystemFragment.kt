@@ -35,6 +35,10 @@ import gg.alertoverlay.app.capture.CaptureDiagnosticService
 import gg.alertoverlay.app.capture.CaptureReport
 import gg.alertoverlay.app.storage.SettingsJson
 import gg.alertoverlay.app.stream.TwitchAudio
+import gg.alertoverlay.app.stream.TwitchAuth
+import gg.alertoverlay.app.stream.TwitchAuthErrorKind
+import gg.alertoverlay.app.stream.TwitchAuthException
+import gg.alertoverlay.app.stream.TwitchAuthStore
 import gg.alertoverlay.app.stream.TwitchQuality
 import gg.alertoverlay.app.stream.TwitchStreamController
 import gg.alertoverlay.app.stream.TwitchStreamService
@@ -42,6 +46,8 @@ import gg.alertoverlay.app.stream.TwitchStreamSettings
 import gg.alertoverlay.app.stream.TwitchStreamStatus
 import gg.alertoverlay.app.stream.TwitchStreamStore
 import gg.alertoverlay.app.util.Permissions
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class SystemFragment : Fragment() {
@@ -51,6 +57,8 @@ class SystemFragment : Fragment() {
 
     private var pendingStreamStart = false
     private var pendingStreamSettings: TwitchStreamSettings? = null
+    private var twitchLinkJob: Job? = null
+    private var pendingActivateUri: String? = null
 
     private val streamMicLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -221,6 +229,10 @@ class SystemFragment : Fragment() {
         val switchRemember = view.findViewById<MaterialSwitch>(R.id.switchTwitchRemember)
         val btnTwitchStart = view.findViewById<MaterialButton>(R.id.btnTwitchStart)
         val txtStreamStatus = view.findViewById<TextView>(R.id.txtTwitchStreamStatus)
+        val editClientId = view.findViewById<TextInputEditText>(R.id.editTwitchClientId)
+        val btnTwitchLink = view.findViewById<MaterialButton>(R.id.btnTwitchLink)
+        val btnTwitchActivate = view.findViewById<MaterialButton>(R.id.btnTwitchActivate)
+        val txtTwitchAccount = view.findViewById<TextView>(R.id.txtTwitchAccount)
 
         val stored = TwitchStreamStore.load(requireContext())
         editTwitchKey.setText(stored.streamKey)
@@ -253,6 +265,154 @@ class SystemFragment : Fragment() {
             rememberKey = switchRemember.isChecked
         )
 
+        fun applyStreamKeyFromAccount(key: String) {
+            editTwitchKey.setText(key)
+            if (switchRemember.isChecked) {
+                runCatching { TwitchStreamStore.save(requireContext(), currentStreamSettings()) }
+            }
+        }
+
+        fun openTwitchActivate(url: String) {
+            runCatching {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            }.onFailure { toast(getString(R.string.twitch_activate_open_error)) }
+        }
+
+        fun authErrorMessage(t: Throwable): String = when (t) {
+            is TwitchAuthException -> when (t.kind) {
+                TwitchAuthErrorKind.DENIED -> getString(R.string.twitch_link_denied)
+                TwitchAuthErrorKind.EXPIRED -> getString(R.string.twitch_link_expired)
+                TwitchAuthErrorKind.NETWORK -> getString(R.string.twitch_network_error)
+                TwitchAuthErrorKind.INVALID_CLIENT -> getString(R.string.twitch_client_id_invalid)
+                TwitchAuthErrorKind.SESSION -> getString(R.string.twitch_session_expired)
+                else -> getString(R.string.twitch_link_error, t.message.orEmpty())
+            }
+            else -> getString(R.string.twitch_link_error, t.message.orEmpty())
+        }
+
+        fun refreshAccountUi() {
+            val session = TwitchAuthStore.load(requireContext())
+            if (session.isLinked) {
+                txtTwitchAccount.text = getString(
+                    R.string.twitch_linked_as,
+                    session.displayName.ifBlank { session.login }
+                )
+                btnTwitchLink.text = getString(R.string.twitch_unlink)
+            } else {
+                txtTwitchAccount.text = getString(R.string.twitch_not_linked)
+                btnTwitchLink.text = getString(R.string.twitch_link)
+                btnTwitchActivate.visibility = View.GONE
+            }
+        }
+
+        fun proceedStreamStart(settings: TwitchStreamSettings) {
+            runCatching { TwitchStreamStore.save(requireContext(), settings) }
+            pendingStreamSettings = settings
+            if (settings.audio != TwitchAudio.NONE &&
+                ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.RECORD_AUDIO) !=
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+            ) {
+                pendingStreamStart = true
+                streamMicLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            } else {
+                launchStreamProjection()
+            }
+        }
+
+        val authSession = TwitchAuthStore.load(requireContext())
+        editClientId.setText(authSession.clientId)
+        refreshAccountUi()
+        if (authSession.isLinked && stored.streamKey.isBlank()) {
+            viewLifecycleOwner.lifecycleScope.launch {
+                val result = runCatching { TwitchAuth.fetchStreamKey(requireContext()) }
+                if (!isAdded) return@launch
+                result.onSuccess { key -> applyStreamKeyFromAccount(key) }
+                    .onFailure { e ->
+                        if (e is TwitchAuthException && e.kind == TwitchAuthErrorKind.SESSION) {
+                            refreshAccountUi()
+                        }
+                    }
+            }
+        }
+
+        btnTwitchActivate.setOnClickListener {
+            pendingActivateUri?.let { openTwitchActivate(it) }
+        }
+
+        btnTwitchLink.setOnClickListener {
+            val current = TwitchAuthStore.load(requireContext())
+            if (current.isLinked) {
+                twitchLinkJob?.cancel()
+                twitchLinkJob = null
+                pendingActivateUri = null
+                btnTwitchActivate.visibility = View.GONE
+                viewLifecycleOwner.lifecycleScope.launch {
+                    runCatching { TwitchAuth.unlink(requireContext()) }
+                    if (!isAdded) return@launch
+                    editTwitchKey.setText("")
+                    runCatching {
+                        TwitchStreamStore.save(
+                            requireContext(),
+                            currentStreamSettings().copy(streamKey = "")
+                        )
+                    }
+                    refreshAccountUi()
+                    toast(getString(R.string.twitch_unlinked))
+                }
+                return@setOnClickListener
+            }
+            val clientId = editClientId.text?.toString().orEmpty().trim()
+            if (clientId.isBlank()) {
+                toast(getString(R.string.twitch_client_id_required))
+                editClientId.requestFocus()
+                return@setOnClickListener
+            }
+            TwitchAuthStore.saveClientId(requireContext(), clientId)
+            twitchLinkJob?.cancel()
+            pendingActivateUri = null
+            btnTwitchActivate.visibility = View.GONE
+            btnTwitchLink.isEnabled = false
+            txtTwitchAccount.text = getString(R.string.twitch_link_requesting)
+            twitchLinkJob = viewLifecycleOwner.lifecycleScope.launch {
+                try {
+                    TwitchAuth.link(requireContext(), clientId) { device ->
+                        pendingActivateUri = device.verificationUri
+                        txtTwitchAccount.text = getString(
+                            R.string.twitch_link_prompt,
+                            device.userCode
+                        ) + "\n" + getString(R.string.twitch_link_waiting)
+                        btnTwitchActivate.visibility = View.VISIBLE
+                        openTwitchActivate(device.verificationUri)
+                    }
+                    if (!isAdded) return@launch
+                    pendingActivateUri = null
+                    btnTwitchActivate.visibility = View.GONE
+                    refreshAccountUi()
+                    val keyResult = runCatching { TwitchAuth.fetchStreamKey(requireContext()) }
+                    if (!isAdded) return@launch
+                    keyResult.onSuccess { key ->
+                        applyStreamKeyFromAccount(key)
+                        toast(getString(R.string.twitch_key_fetched))
+                    }.onFailure { e ->
+                        toast(getString(R.string.twitch_key_fetch_error, authErrorMessage(e)))
+                    }
+                } catch (c: CancellationException) {
+                    throw c
+                } catch (t: Throwable) {
+                    if (!isAdded) return@launch
+                    pendingActivateUri = null
+                    btnTwitchActivate.visibility = View.GONE
+                    refreshAccountUi()
+                    txtTwitchAccount.text = authErrorMessage(t)
+                    toast(txtTwitchAccount.text.toString())
+                } finally {
+                    if (isAdded) {
+                        btnTwitchLink.isEnabled = true
+                    }
+                }
+            }
+        }
+
         switchRemember.setOnCheckedChangeListener { _, _ ->
             runCatching { TwitchStreamStore.save(requireContext(), currentStreamSettings()) }
         }
@@ -269,21 +429,33 @@ class SystemFragment : Fragment() {
                 return@setOnClickListener
             }
             val settings = currentStreamSettings()
-            if (settings.streamKey.isBlank()) {
-                toast(getString(R.string.twitch_invalid_key))
-                editTwitchKey.requestFocus()
+            if (settings.streamKey.isNotBlank()) {
+                proceedStreamStart(settings)
                 return@setOnClickListener
             }
-            runCatching { TwitchStreamStore.save(requireContext(), settings) }
-            pendingStreamSettings = settings
-            if (settings.audio != TwitchAudio.NONE &&
-                ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.RECORD_AUDIO) !=
-                android.content.pm.PackageManager.PERMISSION_GRANTED
-            ) {
-                pendingStreamStart = true
-                streamMicLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            val session = TwitchAuthStore.load(requireContext())
+            if (session.isLinked) {
+                btnTwitchStart.isEnabled = false
+                txtStreamStatus.text = getString(R.string.twitch_status_preparing)
+                viewLifecycleOwner.lifecycleScope.launch {
+                    val result = runCatching { TwitchAuth.fetchStreamKey(requireContext()) }
+                    if (!isAdded) return@launch
+                    btnTwitchStart.isEnabled = true
+                    result.onSuccess { key ->
+                        editTwitchKey.setText(key)
+                        toast(getString(R.string.twitch_key_fetched))
+                        proceedStreamStart(currentStreamSettings())
+                    }.onFailure { e ->
+                        toast(getString(R.string.twitch_key_fetch_error, authErrorMessage(e)))
+                        refreshAccountUi()
+                        if (TwitchStreamController.state.value.status == TwitchStreamStatus.IDLE) {
+                            txtStreamStatus.text = getString(R.string.twitch_status_idle)
+                        }
+                    }
+                }
             } else {
-                launchStreamProjection()
+                toast(getString(R.string.twitch_invalid_key))
+                editTwitchKey.requestFocus()
             }
         }
 

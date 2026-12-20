@@ -101,6 +101,13 @@ app da Twitch, e não bugs que possam ser corrigidos dentro deste projeto.
   pode falhar em alguns fabricantes; nesse caso o app usa o microfone e avisa.
 - **Stream key:** fica apenas nas preferências privadas do app, não entra no
   backup/exportação e não é enviada para nenhum servidor além da Twitch.
+- **Vinculação OAuth (Device Code Flow):** exige um app Twitch Developer do tipo
+  **Público** criado pelo usuário, para obter o Client ID (não é possível embutir
+  um Client ID sem registrar um app; não há Client Secret no APK). Os tokens de
+  acesso/refresh ficam nas mesmas preferências privadas, fora do backup e da
+  exportação. Para clientes públicos o refresh token é de uso único e expira após
+  30 dias inativo; o app renova sozinho e, se a sessão expirar, pede nova
+  vinculação. O app não controla mudanças na API/OAuth da Twitch.
 - Apps/jogos com `FLAG_SECURE` ou DRM (ex.: alguns players de vídeo) aparecem
   **pretos** na transmissão; não há como contornar isso por API.
 - O diagnóstico (`MediaProjection`) verifica se a janela de sobreposição entra na

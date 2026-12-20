@@ -24,16 +24,42 @@ dependências).
 | Inspeção do conteúdo | `unzip -l` | OK — `AndroidManifest.xml`, `resources.arsc`, `classes.dex`, `assets/dom_observer.js`, `res/raw/alert_preview.wav`, layouts/drawables presentes |
 | Verificação de recursos referenciados | build falha se algum `@layout/@id/@string/@drawable` não existir | OK (link concluído) |
 
-APK final (build 25, versão 2.4.0): `AlertOverlay-debug.apk`, 8969435 bytes,
+APK final (build 26, versão 2.5.0): `AlertOverlay-debug.apk`, 9006299 bytes,
 SHA-256
-`d46cb3575ff253e24949950a230aaf06d6abb92c47ce674f2c89a9c06fd97569`
+`d85044f9a9da3dad4c490a9151e16e4216381b6db5eed0cb74b6ed43b8b81988`
 (cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
-`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 18, versionName
-2.4.0, permissões `REQUEST_INSTALL_PACKAGES`, `RECORD_AUDIO`,
+`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 19, versionName
+2.5.0, permissões `INTERNET`, `REQUEST_INSTALL_PACKAGES`, `RECORD_AUDIO`,
 `FOREGROUND_SERVICE_MICROPHONE`, `FOREGROUND_SERVICE_MEDIA_PROJECTION`),
-`apksigner verify` (v2 e v3 = true), serviço `TwitchStreamService` declarado
-com `foregroundServiceType=0xa0` (mediaProjection|microphone), classes do
-RootEncoder 2.5.4-1.8.22 no DEX (`GenericStream` em classes8/classes9).
+`apksigner verify` (v2 e v3 = true), serviço `TwitchStreamService`
+(`foregroundServiceType=0xa0`), classes `TwitchAuth`/`TwitchAuthStore` e
+endpoint `oauth2/device` no DEX, strings novas nos 3 idiomas (416 chaves por
+idioma, sem divergências).
+
+**Build 26 (2.5.0 — vinculação com a conta Twitch via OAuth 2.0):**
+- Novo `stream/TwitchAuth.kt`: Device Code Grant Flow (cliente público, sem
+  Client Secret) em `https://id.twitch.tv/oauth2/device` + polling em
+  `/oauth2/token` (`grant_type=urn:ietf:params:oauth:grant-type:device_code`),
+  renovação automática via refresh_token (rotativo), `GET /helix/users`,
+  `GET /helix/streams/key?broadcaster_id=...` (escopo
+  `channel:read:stream_key`) e revogação (melhor esforço) ao desvincular.
+  Tokens em SharedPreferences privadas `twitch_auth`, fora do
+  `SettingsJson`/backup; nenhum token vai para log ou mensagem de erro.
+- Cartão Transmissão para a Twitch (Sistema) ganhou campo de Client ID (app
+  Twitch Developer tipo Público), botões Vincular/Desvincular e Abrir
+  twitch.tv/activate, status da conta e código de autorização. Ao vincular, a
+  stream key é buscada e preenchida automaticamente; ao iniciar com a conta
+  vinculada e chave vazia, a chave é buscada antes de abrir a captura. A chave
+  manual continua funcionando.
+- 22 strings novas `twitch_auth_*`/`twitch_link*`/`twitch_client_id*` etc. nos
+  3 idiomas (PT/EN/ES); versão 2.5.0 / versionCode 19 em build.gradle.kts,
+  scripts/build-apk.sh e system_app_version.
+- Docs (README PT/EN/ES, LIMITACOES.md) atualizadas com o fluxo OAuth, Client
+  ID, escopos, prazos dos tokens e limitações.
+- Compilação estrutural validada; o fluxo OAuth real depende de um Client ID
+  de app Twitch Developer e do aparelho do usuário (não testado aqui).
+
+**Build 25 (2.4.0 — transmissão própria para a Twitch via RTMP):**
 
 **Build 25 (2.4.0 — transmissão própria para a Twitch via RTMP):**
 - Dependência RootEncoder `2.5.4-1.8.22` (JitPack) resolvida em `tools/deps/out`

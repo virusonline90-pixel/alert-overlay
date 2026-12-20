@@ -186,6 +186,61 @@
                     android:layout_marginTop="6dp"
                     android:text="@string/system_twitch_desc" />
 
+                <TextView
+                    style="@style/TextAppearance.LivePix.Label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/twitch_auth_title" />
+
+                <TextView
+                    style="@style/TextAppearance.LivePix.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/twitch_auth_desc" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/twitchClientIdLayout"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:hint="@string/twitch_client_id_hint">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/editTwitchClientId"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textNoSuggestions"
+                        android:maxLines="1" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <TextView
+                    android:id="@+id/txtTwitchAccount"
+                    style="@style/TextAppearance.LivePix.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/twitch_not_linked" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnTwitchActivate"
+                    style="@style/Widget.LivePix.FilledButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/twitch_open_activate"
+                    android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnTwitchLink"
+                    style="@style/Widget.LivePix.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/twitch_link" />
+
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/twitchKeyLayout"
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
