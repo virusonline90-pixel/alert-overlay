@@ -18,11 +18,11 @@ import android.os.Looper
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.pedro.common.ConnectChecker
+import com.pedro.encoder.input.sources.audio.AudioSource
 import com.pedro.encoder.input.sources.audio.InternalAudioSource
 import com.pedro.encoder.input.sources.audio.MicrophoneSource
 import com.pedro.encoder.input.sources.audio.MixAudioSource
 import com.pedro.encoder.input.sources.audio.NoAudioSource
-import com.pedro.encoder.input.sources.video.NoVideoSource
 import com.pedro.encoder.input.sources.video.ScreenSource
 import com.pedro.library.generic.GenericStream
 import gg.alertoverlay.app.MainActivity
@@ -180,27 +180,40 @@ class TwitchStreamService : Service(), ConnectChecker {
             projectionCallback = projectionCallbackRef
             mp.registerCallback(projectionCallbackRef, Handler(Looper.getMainLooper()))
 
-            val generic = GenericStream(this, this, NoVideoSource(), NoAudioSource())
-            stream = generic
-
+            // No RootEncoder 2.5.x as fontes precisam existir ANTES de
+            // prepareVideo/prepareAudio: o prepare chama source.init(...), e
+            // changeVideoSource/changeAudioSource nao inicializam a fonte nova
+            // quando ela e' trocada antes de startStream. Com NoVideoSource o
+            // ScreenSource ficava sem init (largura/altura 0) e a VirtualDisplay
+            // falhava, entao a live nunca subia.
             val portrait = resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
             val rotation = if (portrait) 90 else 0
-            val prepared = generic.prepareVideo(
-                quality.width,
-                quality.height,
-                quality.bitrate,
-                30,
-                2,
-                rotation
-            ) && generic.prepareAudio(44_100, true, 128_000, true, true)
+            var generic = GenericStream(this, this, ScreenSource(this, mp), buildAudioSource(mp))
+            stream = generic
+            var prepared = runCatching { prepareStream(generic, quality, rotation) }.getOrDefault(false)
+            if (!prepared && isInternalAudioMode() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                runCatching { generic.release() }
+                TwitchStreamController.update(
+                    TwitchStreamStatus.PREPARING,
+                    getString(R.string.twitch_internal_audio_fallback)
+                )
+                generic = GenericStream(this, this, ScreenSource(this, mp), MicrophoneSource())
+                stream = generic
+                prepared = runCatching { prepareStream(generic, quality, rotation) }.getOrDefault(false)
+            }
             if (!prepared) {
                 throw IllegalStateException(getString(R.string.twitch_err_prepare))
             }
+            if (isInternalAudioMode() && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                TwitchStreamController.update(
+                    TwitchStreamStatus.PREPARING,
+                    getString(R.string.twitch_internal_audio_fallback)
+                )
+            }
 
-            generic.changeVideoSource(ScreenSource(this, mp))
-            applyAudioSource(generic, mp)
             generic.getGlInterface().setForceRender(true, 15)
-            generic.startStream("rtmp://live.twitch.tv/app/$key")
+            // Ingest oficial RTMPS da Twitch (stream key cifrada em transito).
+            generic.startStream("rtmps://live-api-s.twitch.tv:443/app/$key")
             notifyStatus(getString(R.string.twitch_notif_connecting))
         } catch (t: Throwable) {
             TwitchStreamController.update(
@@ -212,44 +225,32 @@ class TwitchStreamService : Service(), ConnectChecker {
         }
     }
 
-    private fun applyAudioSource(generic: GenericStream, mp: MediaProjection) {
-        when (audioMode) {
-            // NoAudioSource ja foi preparado no construtor: a faixa fica
-            // silenciosa e o video continua.
-            TwitchAudio.NONE -> Unit
-            TwitchAudio.MIC -> generic.changeAudioSource(MicrophoneSource())
-            TwitchAudio.INTERNAL -> {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    try {
-                        generic.changeAudioSource(InternalAudioSource(mp))
-                    } catch (_: Throwable) {
-                        fallbackToMic(generic)
-                    }
-                } else {
-                    fallbackToMic(generic)
-                }
-            }
-            TwitchAudio.MIX -> {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    try {
-                        generic.changeAudioSource(MixAudioSource(mp))
-                    } catch (_: Throwable) {
-                        fallbackToMic(generic)
-                    }
-                } else {
-                    fallbackToMic(generic)
-                }
-            }
-        }
+    private fun isInternalAudioMode(): Boolean =
+        audioMode == TwitchAudio.INTERNAL || audioMode == TwitchAudio.MIX
+
+    private fun buildAudioSource(mp: MediaProjection): AudioSource = when (audioMode) {
+        TwitchAudio.NONE -> NoAudioSource()
+        TwitchAudio.MIC -> MicrophoneSource()
+        TwitchAudio.INTERNAL ->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) InternalAudioSource(mp)
+            else MicrophoneSource()
+        TwitchAudio.MIX ->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) MixAudioSource(mp)
+            else MicrophoneSource()
     }
 
-    private fun fallbackToMic(generic: GenericStream) {
-        generic.changeAudioSource(MicrophoneSource())
-        TwitchStreamController.update(
-            TwitchStreamStatus.PREPARING,
-            getString(R.string.twitch_internal_audio_fallback)
-        )
-    }
+    private fun prepareStream(
+        generic: GenericStream,
+        quality: TwitchQuality,
+        rotation: Int
+    ): Boolean = generic.prepareVideo(
+        quality.width,
+        quality.height,
+        quality.bitrate,
+        30,
+        2,
+        rotation
+    ) && generic.prepareAudio(44_100, true, 128_000, true, true)
 
     private fun buildNotification(text: String): Notification {
         val open = PendingIntent.getActivity(

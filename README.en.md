@@ -10,6 +10,9 @@ includes a generic **Game Mode** (compatible with any game, with no
 title-specific exclusivity) and a **capture diagnostic** based on
 `MediaProjection`.
 
+### What is new in 2.6.2
+- **2.6.2 (streaming fix):** capture sources (`ScreenSource` and audio) are now created in the `GenericStream` constructor, before `prepareVideo`/`prepareAudio`. Previously, swapping sources after `prepare` left screen capture and audio uninitialized (width/height 0), so the live stream never started. Upload now uses Twitch's official RTMPS ingest (`rtmps://live-api-s.twitch.tv:443/app/`), keeping the stream key encrypted in transit.
+
 ### What is new in 2.6.1
 - **2.6.1 (security):** rotated Keystore key (v2 alias) and, on Android 9+, tokens can only be decrypted while the device is unlocked; cleartext traffic is blocked for Supabase and Twitch (user-chosen `http://` URLs remain allowed); logout/cleanup revokes the session and deletes the old key. Hardened backend: Twitch-only sign-in (email/password, phone and anonymous disabled), 30-min JWT, refresh token rotation, mandatory Postgres SSL, database network with no public CIDRs and `profiles` with RLS and minimal grants. Details in [`AUTH_SETUP.md`](AUTH_SETUP.md).
 - **2.6.0:** mandatory sign-in with a Twitch account through **Supabase Auth** (OAuth 2.0 + PKCE) and per-user profiles in Supabase (RLS). The session and tokens are encrypted with AES-GCM using an Android Keystore key, outside backups/exports. With the account connected, the app fetches the **stream key automatically** from the Twitch Helix API (scope `channel:read:stream_key`) — no need to paste the key; manual entry still works. Backend setup in [`AUTH_SETUP.md`](AUTH_SETUP.md).
@@ -27,16 +30,16 @@ title-specific exclusivity) and a **capture diagnostic** based on
 - **Mandatory update** with a 2-day warning before blocking, release notes in the dialog and mandatory SHA-256 verification.
 - **Twitch sign-in (Supabase Auth)**: mandatory start screen with **Sign in with Twitch** (official OAuth + PKCE); Supabase profiles with RLS; session and tokens encrypted by the Android Keystore; **Sign out** button on the account card.
 - **Automatic stream key**: with the account connected, the app fetches the key from the Helix API (`GET /helix/streams/key`) and fills the field; **Fetch stream key from account** button and fetch before starting a stream. The `channel:read:stream_key` scope is requested at sign-in.
-- **Built-in Twitch streaming (RTMP)**: System tab → **Stream to Twitch** card. Captures the device screen (including the overlay) with `MediaProjection` and sends it to `rtmp://live.twitch.tv/app/<stream key>`, with no need for the Twitch app. Quality 480p/720p/1080p and audio (microphone, internal or both; internal requires Android 10+). The stream key stays in private preferences and is **not** included in backups/exports.
+- **Built-in Twitch streaming (RTMP)**: System tab → **Stream to Twitch** card. Captures the device screen (including the overlay) with `MediaProjection` and sends it to `rtmps://live-api-s.twitch.tv:443/app/<stream key> (RTMPS/TLS)`, with no need for the Twitch app. Quality 480p/720p/1080p and audio (microphone, internal or both; internal requires Android 10+). The stream key stays in private preferences and is **not** included in backups/exports.
 - **Gradle 8.9 wrapper** included in the project, so `./gradlew assembleDebug` works.
 
-- **Package:** `gg.alertoverlay.app` (version 2.6.1 / versionCode 21; new package,
+- **Package:** `gg.alertoverlay.app` (version 2.6.2 / versionCode 22; new package,
   install it as a new app — it does not update over the old `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL:** set by the user for each window (**Windows** tab); the app ships with no default URL
 - **Download the ready-made APK (no build required):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (local build: `AlertOverlay-debug.apk`; SHA-256 `ed7922b29deff638a5f292c59ae59c89c66ed7d80af3cd13b6c6e87c1c7393e2`)
+  (local build: `AlertOverlay-debug.apk`; SHA-256 `5734e4184176c929ed3cafe9db9240aea4b6c3283effc58c949e82be3995a37a`)
 
 > Also read [`LIMITACOES.md`](LIMITACOES.md) and [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md)
 > (currently in Portuguese). In short: the APK was compiled and structurally

@@ -10,6 +10,9 @@ padrão embutida. Inclui
 **Modo Jogo** genérico (compatível com qualquer jogo, sem exclusividade de
 título) e **diagnóstico de captura** via `MediaProjection`.
 
+### Novidades da versão 2.6.2
+- **2.6.2 (correção da transmissão):** as fontes de captura (`ScreenSource` e áudio) agora são criadas já no construtor do `GenericStream`, antes de `prepareVideo`/`prepareAudio`. Antes, a troca de fonte depois do `prepare` deixava a captura de tela e o áudio sem inicialização (largura/altura 0), então a live nunca subia. O envio passou a usar o ingest oficial RTMPS (`rtmps://live-api-s.twitch.tv:443/app/`), com a stream key cifrada em trânsito.
+
 ### Novidades da versão 2.6.1
 - **2.6.1 (segurança):** chave do Keystore rotacionada (alias v2) e, no Android 9+, os tokens só são decifrados com o aparelho desbloqueado; tráfego em texto claro bloqueado para Supabase e Twitch (URLs `http://` escolhidas pelo usuário continuam permitidas); logout/limpeza revogam a sessão e apagam a chave antiga. Backend endurecido: login apenas com Twitch (e-mail/senha, telefone e anônimo desativados), JWT de 30 min, rotação de refresh token, SSL obrigatório no Postgres, rede do banco sem CIDRs públicos e `profiles` com RLS e grants mínimos. Detalhes em [`AUTH_SETUP.md`](AUTH_SETUP.md).
 - **2.6.0:** login obrigatório com a conta Twitch via **Supabase Auth** (OAuth 2.0 + PKCE) e perfis isolados por usuário no Supabase (RLS). A sessão e os tokens ficam cifrados com AES-GCM e chave do Android Keystore, fora do backup/exportação. Com a conta conectada, o app obtém a **stream key automaticamente** pela API Helix da Twitch (escopo `channel:read:stream_key`) — sem colar a chave; a chave manual continua disponível. Configuração do backend em [`AUTH_SETUP.md`](AUTH_SETUP.md).
@@ -27,16 +30,16 @@ título) e **diagnóstico de captura** via `MediaProjection`.
 - **Atualização obrigatória** com aviso de 2 dias antes do bloqueio, notas da release no diálogo e verificação SHA-256 obrigatória.
 - **Login com a Twitch (Supabase Auth)**: tela inicial obrigatória com **Entrar com Twitch** (OAuth oficial + PKCE); perfis no Supabase com RLS; sessão e tokens cifrados pelo Android Keystore; botão **Sair da conta** no cartão da conta.
 - **Stream key automática**: com a conta conectada, o app busca a chave pela API Helix (`GET /helix/streams/key`) e preenche o campo; botão **Obter stream key da conta** e busca antes de iniciar a transmissão. O escopo `channel:read:stream_key` é solicitado no login.
-- **Transmissão própria para a Twitch (RTMP)**: aba Sistema → cartão **Transmissão para a Twitch**. Captura a tela do aparelho (incluindo o overlay) com `MediaProjection` e envia para `rtmp://live.twitch.tv/app/<stream key>`, sem precisar do app da Twitch. Qualidade 480p/720p/1080p e áudio (microfone, interno ou ambos; interno exige Android 10+). A stream key fica em preferências privadas e **não** entra no backup/exportação.
+- **Transmissão própria para a Twitch (RTMP)**: aba Sistema → cartão **Transmissão para a Twitch**. Captura a tela do aparelho (incluindo o overlay) com `MediaProjection` e envia para `rtmps://live-api-s.twitch.tv:443/app/<stream key> (TMPS/TLS)`, sem precisar do app da Twitch. Qualidade 480p/720p/1080p e áudio (microfone, interno ou ambos; interno exige Android 10+). A stream key fica em preferências privadas e **não** entra no backup/exportação.
 - **Wrapper do Gradle 8.9** incluído no projeto para compilar com `./gradlew assembleDebug`.
 
-- **Pacote:** `gg.alertoverlay.app` (versão 2.6.1 / versionCode 21; pacote novo, instale
+- **Pacote:** `gg.alertoverlay.app` (versão 2.6.2 / versionCode 22; pacote novo, instale
   como app novo — não atualiza por cima do antigo `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL:** definida pelo usuário em cada janela (aba **Janelas**); o app não traz URL padrão embutida
 - **Baixar o APK pronto (não precisa compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `ed7922b29deff638a5f292c59ae59c89c66ed7d80af3cd13b6c6e87c1c7393e2`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `5734e4184176c929ed3cafe9db9240aea4b6c3283effc58c949e82be3995a37a`)
 
 > Leia também [`LIMITACOES.md`](LIMITACOES.md) e [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md).
 > Em resumo: o APK foi compilado e verificado estruturalmente neste ambiente, mas

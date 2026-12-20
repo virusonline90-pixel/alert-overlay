@@ -39,6 +39,35 @@ launchable-activity `gg.alertoverlay.app.auth.TwitchLoginActivity`),
 `classes9.dex` (Client Secret ausente), `system_app_version` = Alert Overlay
 2.6.1 nos 3 idiomas, 430 chaves de string por idioma sem divergências.
 
+APK final (build 29, versão 2.6.2): `AlertOverlay-debug.apk`, 9014572 bytes,
+SHA-256
+`5734e4184176c929ed3cafe9db9240aea4b6c3283effc58c949e82be3995a37a`
+(cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
+`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 22, versionName
+2.6.2, launchable-activity `gg.alertoverlay.app.auth.TwitchLoginActivity`),
+`apksigner verify` (v2 e v3 = true), ingest
+`rtmps://live-api-s.twitch.tv:443/app/` presente e URL antiga ausente no DEX,
+`system_app_version` = Alert Overlay 2.6.2 nos 3 idiomas.
+
+**Build 29 (2.6.2 — correção da transmissão que não iniciava):**
+- Causa raiz investigada no bytecode do RootEncoder 2.5.4: `StreamBase.prepareVideo`
+  / `prepareAudio` chamam `source.init(...)` na fonte atual; o código antigo
+  preparava com `NoVideoSource`/`NoAudioSource` e só depois usava
+  `changeVideoSource`/`changeAudioSource`, que quando a fonte anterior não está
+  rodando apenas atribui a nova sem chamar `init`. Resultado: `ScreenSource` sem
+  `init` (width/height 0) e fonte de áudio sem sample rate/stereo; a VirtualDisplay
+  falhava e a live nunca subia.
+- `TwitchStreamService`: `GenericStream` agora é construído com `ScreenSource` e a
+  fonte de áudio real (`NoAudioSource`/`MicrophoneSource`/`InternalAudioSource`/
+  `MixAudioSource`) antes de `prepareVideo`/`prepareAudio`; fallback para
+  microfone se o áudio interno/mix falhar no prepare ou em Android < 10.
+  `changeVideoSource`/`changeAudioSource` não são mais usados antes do start.
+- Endpoint trocado para o ingest oficial RTMPS
+  `rtmps://live-api-s.twitch.tv:443/app/<stream key>` (stream key cifrada em
+  trânsito; suporte a RTMPS confirmado no `RtmpClient` empacotado).
+- Versão 2.6.2 / versionCode 22; READMEs PT/EN/ES e strings de versão atualizados.
+- Transmissão real ainda depende de teste no aparelho (sem adb aqui).
+
 **Build 28 (2.6.1 — endurecimento de segurança):**
 - `auth/SecureAuthStorage.kt`: chave do Android Keystore no alias
   `alert_overlay_auth_v2` (a v1 é apagada) e `setUnlockedDeviceRequired(true)`
