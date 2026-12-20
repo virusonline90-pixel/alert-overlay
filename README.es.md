@@ -10,7 +10,8 @@ URL predeterminada. Incluye un **Modo Juego** genérico (compatible con cualquie
 juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 `MediaProjection`.
 
-### Novedades de la versión 2.6.0
+### Novedades de la versión 2.6.1
+- **2.6.1 (seguridad):** clave del Keystore rotada (alias v2) y, en Android 9+, los tokens solo se descifran con el dispositivo desbloqueado; tráfico en texto claro bloqueado para Supabase y Twitch (las URLs `http://` elegidas por el usuario siguen permitidas); el logout/limpieza revoca la sesión y borra la clave antigua. Backend endurecido: inicio de sesión solo con Twitch (email/contraseña, teléfono y anónimo desactivados), JWT de 30 min, rotación de refresh token, SSL obligatorio en Postgres, red de la base sin CIDRs públicos y `profiles` con RLS y permisos mínimos. Detalles en [`AUTH_SETUP.md`](AUTH_SETUP.md).
 - **2.6.0:** inicio de sesión obligatorio con la cuenta de Twitch mediante **Supabase Auth** (OAuth 2.0 + PKCE) y perfiles aislados por usuario en Supabase (RLS). La sesión y los tokens quedan cifrados con AES-GCM y una clave del Android Keystore, fuera del backup/exportación. Con la cuenta conectada, la app obtiene la **stream key automáticamente** desde la API Helix de Twitch (ámbito `channel:read:stream_key`), sin pegar la clave; la entrada manual sigue disponible. Configuración del backend en [`AUTH_SETUP.md`](AUTH_SETUP.md).
 - **2.4.0:** transmisión propia a Twitch por RTMP en la pestaña Sistema (captura de pantalla con `MediaProjection` + codificador RootEncoder), con calidad 480p/720p/1080p y audio (micrófono, interno o ambos). La stream key queda solo en este dispositivo y no entra en el backup/exportación.
 - **2.3.0:** el Modo Juego ya no tiene un interruptor maestro. Posicionamiento seguro, mostrar solo durante alertas, modo pasivo, reducir animaciones, ocultar controles y duración mínima ahora son opciones independientes; activa solo las que quieras.
@@ -29,7 +30,7 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 - **Transmisión propia a Twitch (RTMP)**: pestaña Sistema → tarjeta **Transmisión a Twitch**. Captura la pantalla del dispositivo (incluido el overlay) con `MediaProjection` y la envía a `rtmp://live.twitch.tv/app/<stream key>`, sin necesidad de la app de Twitch. Calidad 480p/720p/1080p y audio (micrófono, interno o ambos; el interno requiere Android 10+). La stream key queda en preferencias privadas y **no** entra en el backup/exportación.
 - **Wrapper de Gradle 8.9** incluido en el proyecto para compilar con `./gradlew assembleDebug`.
 
-- **Paquete:** `gg.alertoverlay.app` (versión 2.6.0 / versionCode 20; paquete
+- **Paquete:** `gg.alertoverlay.app` (versión 2.6.1 / versionCode 21; paquete
   nuevo, instálalo como app nueva — no actualiza sobre el antiguo
   `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
@@ -37,7 +38,7 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
   trae ninguna URL predeterminada
 - **Descargar el APK listo (no hace falta compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `e05eba74dd0c59f49893abda2dbef739095b5707683e371ab0b1840b88bebaa3`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `ed7922b29deff638a5f292c59ae59c89c66ed7d80af3cd13b6c6e87c1c7393e2`)
 
 > Lee también [`LIMITACOES.md`](LIMITACOES.md) y
 > [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md) (por ahora en portugués). En
@@ -431,3 +432,9 @@ Consulta [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md) (en portugués). En resume
   en Supabase.
 - **Stream key:** se usa solo para conectar al RTMP de Twitch, no entra en el
   backup/exportación ni en logs, y solo se obtiene de la API oficial de Twitch.
+- **Protecciones 2.6.1:** el tráfico HTTP en texto claro se bloquea para
+  `*.supabase.co` y `*.twitch.tv` (`network_security_config.xml`); los tokens solo
+  se descifran con el dispositivo desbloqueado en Android 9+; la clave del
+  Keystore usa el alias v2 y la clave v1 se elimina. Ningún secreto (Client
+  Secret, PAT, `service_role`, contraseña de la base) se incluye en el APK ni en
+  el repositorio.

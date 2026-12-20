@@ -164,7 +164,7 @@
     <string name="twitch_notif_stop">Detener</string>
     <string name="system_perf_title">Ahorro de recursos</string>
     <string name="system_perf_desc">El overlay es un WebView por ventana que carga la URL configurada. Para reducir el consumo: usa menos ventanas, activa el Modo Juego con \'Mostrar overlay solo durante alertas\' y \'Reducir animaciones\', desactiva el overlay cuando no estés transmitiendo y evita anchos muy grandes. El overlay no solicita ubicación, cámara, micrófono, contactos ni accesibilidad.</string>
-    <string name="system_app_version">Alert Overlay 2.6.0</string>
+    <string name="system_app_version">Alert Overlay 2.6.1</string>
     <string name="system_url_note">Cada ventana carga la URL http/https que definas en la pestaña Ventanas. No hay URL predeterminada integrada.</string>
     <string name="window_title">Ventanas flotantes</string>
     <string name="window_intro">Cada ventana tiene su propia URL, tamaño, posición y estilo de alerta. Hasta 3 ventanas simultáneas. A continuación están los ajustes de la ventana seleccionada.</string>

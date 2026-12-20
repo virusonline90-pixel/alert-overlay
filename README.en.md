@@ -10,7 +10,8 @@ includes a generic **Game Mode** (compatible with any game, with no
 title-specific exclusivity) and a **capture diagnostic** based on
 `MediaProjection`.
 
-### What is new in 2.6.0
+### What is new in 2.6.1
+- **2.6.1 (security):** rotated Keystore key (v2 alias) and, on Android 9+, tokens can only be decrypted while the device is unlocked; cleartext traffic is blocked for Supabase and Twitch (user-chosen `http://` URLs remain allowed); logout/cleanup revokes the session and deletes the old key. Hardened backend: Twitch-only sign-in (email/password, phone and anonymous disabled), 30-min JWT, refresh token rotation, mandatory Postgres SSL, database network with no public CIDRs and `profiles` with RLS and minimal grants. Details in [`AUTH_SETUP.md`](AUTH_SETUP.md).
 - **2.6.0:** mandatory sign-in with a Twitch account through **Supabase Auth** (OAuth 2.0 + PKCE) and per-user profiles in Supabase (RLS). The session and tokens are encrypted with AES-GCM using an Android Keystore key, outside backups/exports. With the account connected, the app fetches the **stream key automatically** from the Twitch Helix API (scope `channel:read:stream_key`) — no need to paste the key; manual entry still works. Backend setup in [`AUTH_SETUP.md`](AUTH_SETUP.md).
 - **2.4.0:** built-in Twitch streaming over RTMP in the System tab (screen capture with `MediaProjection` + RootEncoder encoder), with 480p/720p/1080p quality and audio (microphone, internal or both). The stream key stays only on this device and is not included in backups/exports.
 - **2.3.0:** Game Mode no longer has a master switch. Safe placement, show only during alerts, passive mode, reduced animations, hide controls and minimum duration are now independent options; enable only the ones you want.
@@ -29,13 +30,13 @@ title-specific exclusivity) and a **capture diagnostic** based on
 - **Built-in Twitch streaming (RTMP)**: System tab → **Stream to Twitch** card. Captures the device screen (including the overlay) with `MediaProjection` and sends it to `rtmp://live.twitch.tv/app/<stream key>`, with no need for the Twitch app. Quality 480p/720p/1080p and audio (microphone, internal or both; internal requires Android 10+). The stream key stays in private preferences and is **not** included in backups/exports.
 - **Gradle 8.9 wrapper** included in the project, so `./gradlew assembleDebug` works.
 
-- **Package:** `gg.alertoverlay.app` (version 2.6.0 / versionCode 20; new package,
+- **Package:** `gg.alertoverlay.app` (version 2.6.1 / versionCode 21; new package,
   install it as a new app — it does not update over the old `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL:** set by the user for each window (**Windows** tab); the app ships with no default URL
 - **Download the ready-made APK (no build required):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (local build: `AlertOverlay-debug.apk`; SHA-256 `e05eba74dd0c59f49893abda2dbef739095b5707683e371ab0b1840b88bebaa3`)
+  (local build: `AlertOverlay-debug.apk`; SHA-256 `ed7922b29deff638a5f292c59ae59c89c66ed7d80af3cd13b6c6e87c1c7393e2`)
 
 > Also read [`LIMITACOES.md`](LIMITACOES.md) and [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md)
 > (currently in Portuguese). In short: the APK was compiled and structurally
@@ -406,3 +407,8 @@ See [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md) (in Portuguese). In short:
   `TWITCH_CLIENT_ID` (all public); the Client Secret stays only in Supabase.
 - **Stream key:** used only to connect to Twitch RTMP, never included in
   backups/exports or logs, and fetched only from Twitch's official API.
+- **2.6.1 protections:** cleartext HTTP traffic is blocked for `*.supabase.co` and
+  `*.twitch.tv` (`network_security_config.xml`); tokens can only be decrypted
+  while the device is unlocked on Android 9+; the Keystore key uses the v2 alias
+  and the v1 key is deleted. No secret (Client Secret, PAT, `service_role`,
+  database password) is embedded in the APK or repository.

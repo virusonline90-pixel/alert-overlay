@@ -66,3 +66,58 @@ No Supabase SQL Editor, execute o conteúdo de `supabase/migrations/001_profiles
 - A tela de logout chama o endpoint `POST /auth/v1/logout` do Supabase (revogação da sessão) e limpa a sessão local (incluindo tokens do provedor).
 - O plano gratuito do Supabase pode pausar projetos sem atividade e tem limites de uso; monitore o painel antes de divulgar o APK amplamente.
 - A configuração no painel Twitch/Supabase é obrigatória. Este repositório não contém credenciais nem um projeto Supabase criado em nome do desenvolvedor.
+
+## 7. Segurança e gestão de chaves
+
+### Onde cada chave deve ficar
+- **No APK/repositório (público, pode ser embutido):** `SUPABASE_URL`, chave
+  `publishable`/`anon` e `TWITCH_CLIENT_ID`. Esses valores não dão privilégios
+  administrativos; a segurança real vem das políticas RLS e dos escopos.
+- **Somente no painel Supabase:** Twitch **Client Secret** e chaves `service_role`/
+  `secret` (se usadas em backend/Edge Functions). Nunca coloque esses valores no
+  APK, em `BuildConfig`, no Git ou em `gradle.properties` versionado.
+- **Somente em cofre/gerenciador de segredos do responsável:** Personal Access
+  Token (PAT) do Supabase, senha do banco e tokens do GitHub. O PAT e a senha do
+  banco não são usados pelo app em tempo de execução.
+- **No aparelho:** sessão e tokens ficam cifrados com AES-GCM usando uma chave do
+  Android Keystore (alias `alert_overlay_auth_v2`, não exportável; no Android 9+
+  exige aparelho desbloqueado) e fora do backup/exportação (`allowBackup=false`).
+  A stream key fica nas preferências privadas do cartão de transmissão e também
+  não entra no backup/exportação. O app não registra tokens em log.
+
+### Rotação em caso de vazamento
+- **PAT do Supabase vazou:** revogue imediatamente em Supabase Dashboard → Account
+  → Access Tokens (ou na API de tokens) e crie outro se necessário. Depois audite
+  logs de Auth/API e a lista de projetos.
+- **Client Secret da Twitch vazou:** gere um novo segredo no Twitch Developer
+  Console e atualize o campo do provedor Twitch no painel Supabase; o Client ID
+  continua o mesmo.
+- **`service_role`/`secret` do Supabase vazou:** rotacione as chaves de API do
+  projeto e revise logs; nunca as exponha no cliente.
+- **Senha do banco vazou:** altere em Project Settings → Database → Reset database
+  password. O app não usa conexão direta ao Postgres.
+- **Chave `publishable`/`anon`:** é pública por design; se quiser, rotacione-a em
+  Project Settings → API Keys. Rotacionar não substitui RLS/allowlist corretas.
+
+### Endurecimento já aplicado neste projeto
+- **Auth:** somente provedor Twitch habilitado (e-mail/senha, telefone e anônimo
+  desativados); JWT com validade de 1800 s; rotação de refresh token ativada
+  (intervalo de reuso 10 s); vínculo manual de identidades e troca de senha sem
+  reautenticação desativados; URL de redirect exata
+  `gg.alertoverlay.app://auth/callback`; escopo mínimo necessário
+  (`user:read:email` padrão + `channel:read:stream_key`).
+- **Proteção HIBP e limites de sessão (timebox/inatividade):** recursos do plano
+  Pro do Supabase; não foram ativados no Free. Com o provedor de e-mail/senha
+  desativado não há senha local para vazar. Se fizer upgrade, ative
+  `password_hibp_enabled` e `sessions_timebox`/`sessions_inactivity_timeout`.
+- **Banco:** SSL obrigatório (`ssl_enforcement` ativo); restrições de rede sem
+  CIDRs públicos (apenas HTTPS REST/Auth, sem porta 5432 exposta); tabela
+  `public.profiles` com RLS habilitada e políticas apenas para o próprio
+  `auth.uid()`; `anon` sem grants; `authenticated` só com SELECT/INSERT/UPDATE;
+  função do trigger `security definer` com `search_path = ''` e EXECUTE revogado
+  de `public`/`anon`/`authenticated`.
+- **Contas dos administradores:** ative 2FA (app autenticador) na conta Supabase
+  e na conta Twitch; guarde códigos de recuperação fora do aparelho de build.
+- **App:** `network_security_config.xml` bloqueia texto claro para
+  `*.supabase.co` e `*.twitch.tv`; Keystore v2 com desbloqueio exigido no Android
+  9+; logout chama `/auth/v1/logout` e apaga sessão/tokens locais.

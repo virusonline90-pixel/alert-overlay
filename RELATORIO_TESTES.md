@@ -24,19 +24,48 @@ dependências).
 | Inspeção do conteúdo | `unzip -l` | OK — `AndroidManifest.xml`, `resources.arsc`, `classes.dex`, `assets/dom_observer.js`, `res/raw/alert_preview.wav`, layouts/drawables presentes |
 | Verificação de recursos referenciados | build falha se algum `@layout/@id/@string/@drawable` não existir | OK (link concluído) |
 
-APK final (build 27, versão 2.6.0): `AlertOverlay-debug.apk`, 9014491 bytes,
+APK final (build 28, versão 2.6.1): `AlertOverlay-debug.apk`, 9014572 bytes,
 SHA-256
-`e05eba74dd0c59f49893abda2dbef739095b5707683e371ab0b1840b88bebaa3`
+`ed7922b29deff638a5f292c59ae59c89c66ed7d80af3cd13b6c6e87c1c7393e2`
 (cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
-`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 20, versionName
-2.6.0, permissões `INTERNET`, `REQUEST_INSTALL_PACKAGES`, `RECORD_AUDIO`,
+`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 21, versionName
+2.6.1, permissões `INTERNET`, `REQUEST_INSTALL_PACKAGES`, `RECORD_AUDIO`,
 `FOREGROUND_SERVICE_MICROPHONE`, `FOREGROUND_SERVICE_MEDIA_PROJECTION`;
 launchable-activity `gg.alertoverlay.app.auth.TwitchLoginActivity`),
-`apksigner verify` (v2 e v3 = true), `SUPABASE_URL`
-(`https://rgrfpdvbyyvhmwdduzek.supabase.co`), chave `publishable` e
-`TWITCH_CLIENT_ID` embutidos em `classes9.dex` (Client Secret ausente),
-classes `SupabaseAuth`/`TwitchLoginActivity` no DEX, 430 chaves de string por
-idioma sem divergências.
+`apksigner verify` (v2 e v3 = true), `allowBackup=false` e
+`networkSecurityConfig=@xml/network_security_config` no manifesto, recurso
+`res/xml/network_security_config.xml` presente, alias
+`alert_overlay_auth_v2` e `SUPABASE_URL`/`publishable`/`TWITCH_CLIENT_ID` em
+`classes9.dex` (Client Secret ausente), `system_app_version` = Alert Overlay
+2.6.1 nos 3 idiomas, 430 chaves de string por idioma sem divergências.
+
+**Build 28 (2.6.1 — endurecimento de segurança):**
+- `auth/SecureAuthStorage.kt`: chave do Android Keystore no alias
+  `alert_overlay_auth_v2` (a v1 é apagada) e `setUnlockedDeviceRequired(true)`
+  no Android 9+; a sessão só é decifrada com o aparelho desbloqueado.
+- Novo `res/xml/network_security_config.xml`: texto claro bloqueado para
+  `*.supabase.co` e `*.twitch.tv`; URLs `http://` do usuário continuam
+  permitidas na base. `networkSecurityConfig` declarado no manifesto.
+- Backend Supabase endurecido via Management API/SQL (sem plano pago):
+  `external_email_enabled=false`, `external_phone_enabled=false`,
+  `external_anonymous_users_enabled=false` (somente Twitch), `jwt_exp=1800`,
+  rotação de refresh token (`security_refresh_token_reuse_interval=10`),
+  `security_manual_linking_enabled=false`,
+  `security_update_password_require_reauthentication=true`; `ssl_enforcement`
+  do banco ativo; `network-restrictions` aplicadas sem CIDRs permitidos
+  (`dbAllowedCidrs=[]`, `dbAllowedCidrsV6=[]`); `profiles` com RLS e políticas
+  por `auth.uid()`, `REVOKE ALL` de `anon`/`authenticated`, `GRANT
+  SELECT/INSERT/UPDATE` apenas para `authenticated`, e EXECUTE da função do
+  trigger revogado de `public`/`anon`/`authenticated`.
+- Pendências do Free: `password_hibp_enabled` e limites de sessão por tempo
+  (`sessions_timebox`/`sessions_inactivity_timeout`) exigem plano Pro
+  (`HTTP 402 entitlement_required`) e não foram ativados; com e-mail/senha
+  desativados não há senha local. Chamadas Auth/REST e o redirect OAuth foram
+  retestados após o hardening (`HTTP 200`/`302`; REST `profiles` sem token
+  retorna `401 permission denied`).
+- Documentação: `AUTH_SETUP.md` seção 7 (gestão e rotação de chaves),
+  `LIMITACOES.md`, READMEs PT/EN/ES; arquivos temporários com segredos
+  (service_role, Client Secret, PAT em JSON) apagados do diretório de trabalho.
 
 **Build 27 (2.6.0 — login Twitch via Supabase Auth e stream key automática):**
 - Novo pacote `gg.alertoverlay.app.auth`: `AuthConfig` (URL, chave publicável e

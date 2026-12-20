@@ -10,7 +10,8 @@ padrão embutida. Inclui
 **Modo Jogo** genérico (compatível com qualquer jogo, sem exclusividade de
 título) e **diagnóstico de captura** via `MediaProjection`.
 
-### Novidades da versão 2.6.0
+### Novidades da versão 2.6.1
+- **2.6.1 (segurança):** chave do Keystore rotacionada (alias v2) e, no Android 9+, os tokens só são decifrados com o aparelho desbloqueado; tráfego em texto claro bloqueado para Supabase e Twitch (URLs `http://` escolhidas pelo usuário continuam permitidas); logout/limpeza revogam a sessão e apagam a chave antiga. Backend endurecido: login apenas com Twitch (e-mail/senha, telefone e anônimo desativados), JWT de 30 min, rotação de refresh token, SSL obrigatório no Postgres, rede do banco sem CIDRs públicos e `profiles` com RLS e grants mínimos. Detalhes em [`AUTH_SETUP.md`](AUTH_SETUP.md).
 - **2.6.0:** login obrigatório com a conta Twitch via **Supabase Auth** (OAuth 2.0 + PKCE) e perfis isolados por usuário no Supabase (RLS). A sessão e os tokens ficam cifrados com AES-GCM e chave do Android Keystore, fora do backup/exportação. Com a conta conectada, o app obtém a **stream key automaticamente** pela API Helix da Twitch (escopo `channel:read:stream_key`) — sem colar a chave; a chave manual continua disponível. Configuração do backend em [`AUTH_SETUP.md`](AUTH_SETUP.md).
 - **2.4.0:** transmissão própria para a Twitch por RTMP na aba Sistema (captura da tela com `MediaProjection` + encoder RootEncoder), com qualidade 480p/720p/1080p e áudio (microfone, interno ou ambos). A stream key fica só neste aparelho e não entra no backup/exportação.
 - **2.3.0:** o Modo Jogo deixou de ter um interruptor mestre. Posicionamento seguro, mostrar somente durante alertas, modo passivo, redução de animações, ocultar controles e duração mínima agora são opções independentes; ative só as que quiser.
@@ -29,13 +30,13 @@ título) e **diagnóstico de captura** via `MediaProjection`.
 - **Transmissão própria para a Twitch (RTMP)**: aba Sistema → cartão **Transmissão para a Twitch**. Captura a tela do aparelho (incluindo o overlay) com `MediaProjection` e envia para `rtmp://live.twitch.tv/app/<stream key>`, sem precisar do app da Twitch. Qualidade 480p/720p/1080p e áudio (microfone, interno ou ambos; interno exige Android 10+). A stream key fica em preferências privadas e **não** entra no backup/exportação.
 - **Wrapper do Gradle 8.9** incluído no projeto para compilar com `./gradlew assembleDebug`.
 
-- **Pacote:** `gg.alertoverlay.app` (versão 2.6.0 / versionCode 20; pacote novo, instale
+- **Pacote:** `gg.alertoverlay.app` (versão 2.6.1 / versionCode 21; pacote novo, instale
   como app novo — não atualiza por cima do antigo `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL:** definida pelo usuário em cada janela (aba **Janelas**); o app não traz URL padrão embutida
 - **Baixar o APK pronto (não precisa compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `e05eba74dd0c59f49893abda2dbef739095b5707683e371ab0b1840b88bebaa3`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `ed7922b29deff638a5f292c59ae59c89c66ed7d80af3cd13b6c6e87c1c7393e2`)
 
 > Leia também [`LIMITACOES.md`](LIMITACOES.md) e [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md).
 > Em resumo: o APK foi compilado e verificado estruturalmente neste ambiente, mas
@@ -391,3 +392,8 @@ Ver [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md). Em resumo:
   `TWITCH_CLIENT_ID` (públicos); o Client Secret fica somente no Supabase.
 - **Stream key:** é usada apenas para conectar ao RTMP da Twitch, não entra no
   backup/exportação nem em logs, e só é buscada na API oficial da Twitch.
+- **Proteções 2.6.1:** o tráfego HTTP em texto claro é bloqueado para
+  `*.supabase.co` e `*.twitch.tv` (`network_security_config.xml`); os tokens só
+  são decifrados com o aparelho desbloqueado no Android 9+; a chave do Keystore
+  usa alias v2 e a chave v1 é apagada. Nenhum segredo (Client Secret, PAT,
+  `service_role`, senha do banco) é embutido no APK ou no repositório.
