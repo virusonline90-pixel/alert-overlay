@@ -10,6 +10,9 @@ URL predeterminada. Incluye un **Modo Juego** genérico (compatible con cualquie
 juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 `MediaProjection`.
 
+### Novedades de la versión 2.6.4
+- **2.6.4 (“Parado” tras iniciar):** el `onDisconnect` de RootEncoder podía llegar durante la conexión/reintento y poner el estado en `IDLE` (“Parado.”), ocultando el error y cerrando el servicio antes del fallback. Ahora `onDisconnect` se ignora mientras la conexión está en `PREPARING` o hay un fallo/reintento en curso (`failureInProgress`/`retryingEndpoint`), por lo que el error o el cambio de ingest se muestran correctamente.
+
 ### Novedades de la versión 2.6.3
 - **2.6.3 (conexión RTMPS):** si el ingest RTMPS (`rtmps://live-api-s.twitch.tv:443/app/`) falla al conectar, la app intenta automáticamente el ingest heredado (`rtmp://live.twitch.tv/app/`) con la misma sesión de captura; si ambos fallan, la pantalla de estado muestra los dos motivos. **Detener transmisión** y la cancelación siguen funcionando durante el reintento.
 
@@ -36,7 +39,7 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 - **Transmisión propia a Twitch (RTMP)**: pestaña Sistema → tarjeta **Transmisión a Twitch**. Captura la pantalla del dispositivo (incluido el overlay) con `MediaProjection` y la envía a `rtmps://live-api-s.twitch.tv:443/app/<stream key> (RTMPS/TLS)`, sin necesidad de la app de Twitch. Calidad 480p/720p/1080p y audio (micrófono, interno o ambos; el interno requiere Android 10+). La stream key queda en preferencias privadas y **no** entra en el backup/exportación.
 - **Wrapper de Gradle 8.9** incluido en el proyecto para compilar con `./gradlew assembleDebug`.
 
-- **Paquete:** `gg.alertoverlay.app` (versión 2.6.3 / versionCode 23; paquete
+- **Paquete:** `gg.alertoverlay.app` (versión 2.6.4 / versionCode 24; paquete
   nuevo, instálalo como app nueva — no actualiza sobre el antiguo
   `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
@@ -44,7 +47,7 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
   trae ninguna URL predeterminada
 - **Descargar el APK listo (no hace falta compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `272f2e0421c667faaf9d51684262cb7fc561da6285f0d89757d462e8d5ab195c`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `2d78fbd3c3aa2f4ecb944f03677210c79fb1f6337ad292cc5a6a5dc20b1d15bf`)
 
 > Lee también [`LIMITACOES.md`](LIMITACOES.md) y
 > [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md) (por ahora en portugués). En

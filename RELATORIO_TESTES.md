@@ -59,6 +59,28 @@ SHA-256
 string `twitch_err_all_endpoints` nos 3 idiomas, `system_app_version` = Alert
 Overlay 2.6.3 nos 3 idiomas.
 
+APK final (build 31, versão 2.6.4): `AlertOverlay-debug.apk`, 9018668 bytes,
+SHA-256
+`2d78fbd3c3aa2f4ecb944f03677210c79fb1f6337ad292cc5a6a5dc20b1d15bf`
+(cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
+`aapt2 dump badging` (`gg.alertoverlay.app`, versionCode 24, versionName 2.6.4),
+`apksigner verify` (v2 e v3 = true), `system_app_version` = Alert Overlay 2.6.4
+nos 3 idiomas.
+
+**Build 31 (2.6.4 — corrige status “Parado.” após iniciar):**
+- Reporte do usuário na 2.6.3: ao iniciar a transmissão a tela mostrava
+  “Parado.” (IDLE). Causa: o callback `onDisconnect()` do RootEncoder chegava
+  na thread do cliente durante a conexão/retentativa e zerava o estado para
+  `IDLE`, encerrando o serviço antes de `onConnectionFailed` tratar o erro ou o
+  fallback.
+- `TwitchStreamService`: flags `@Volatile failureInProgress` e
+  `retryingEndpoint`; `onConnectionFailed` marca `failureInProgress=true` antes
+  de postar no handler principal; `onDisconnect` retorna sem encerrar quando
+  `retryingEndpoint`/`failureInProgress` estão ativos ou o status é
+  `PREPARING`. Assim o erro (ou a troca RTMPS→RTMP) permanece visível em vez de
+  virar “Parado.”. Versão 2.6.4 / versionCode 24; READMEs PT/EN/ES atualizados.
+- Transmissão real segue dependendo de teste no aparelho.
+
 **Build 30 (2.6.3 — fallback de ingest quando o RTMPS falha):**
 - Reporte do usuário: ao iniciar a 2.6.2 a tela mostrou `Error configure stream,
   ...` (mensagem do `RtmpClient.connect` do RootEncoder, na etapa de conexão

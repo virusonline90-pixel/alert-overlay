@@ -85,7 +85,11 @@ class TwitchStreamService : Service(), ConnectChecker {
     private var notificationManager: NotificationManager? = null
     private var audioMode = TwitchAudio.MIX
     private var stopping = false
+    @Volatile
     private var retryingEndpoint = false
+
+    @Volatile
+    private var failureInProgress = false
     private var firstFailureReason: String? = null
     private var streamKeyValue = ""
     private var streamQuality = TwitchQuality.P720
@@ -197,6 +201,8 @@ class TwitchStreamService : Service(), ConnectChecker {
             streamRotation = if (portrait) 90 else 0
             endpointIndex = 0
             firstFailureReason = null
+            failureInProgress = false
+            retryingEndpoint = false
             startAttempt(mp)
         } catch (t: Throwable) {
             failStream(t.message ?: getString(R.string.twitch_err_start))
@@ -241,6 +247,7 @@ class TwitchStreamService : Service(), ConnectChecker {
 
     private fun failStream(reason: String) {
         retryingEndpoint = false
+        failureInProgress = false
         TwitchStreamController.update(TwitchStreamStatus.ERROR, reason)
         notifyStatus(reason)
         cleanup(resetState = false)
@@ -345,6 +352,9 @@ class TwitchStreamService : Service(), ConnectChecker {
     }
 
     override fun onConnectionFailed(reason: String) {
+        // Chamado na thread do RtmpClient: marca antes de postar para que um
+        // onDisconnect disparado logo depois nao zere o estado para IDLE.
+        failureInProgress = true
         mainHandler.post {
             if (stopping) return@post
             if (firstFailureReason == null) firstFailureReason = reason
@@ -363,8 +373,8 @@ class TwitchStreamService : Service(), ConnectChecker {
                 try {
                     startAttempt(mp)
                     retryingEndpoint = false
+                    failureInProgress = false
                 } catch (t: Throwable) {
-                    retryingEndpoint = false
                     val first = firstFailureReason.orEmpty()
                     failStream(getString(R.string.twitch_err_all_endpoints, t.message ?: reason, first))
                 }
@@ -381,7 +391,11 @@ class TwitchStreamService : Service(), ConnectChecker {
     }
 
     override fun onDisconnect() {
-        if (retryingEndpoint) return
+        // Durante a conexao/retentativa o RtmpClient pode chamar onDisconnect
+        // junto com onConnectionFailed; nesse caso o erro/fallback e' tratado
+        // em onConnectionFailed e nao podemos encerrar como "Parado".
+        if (retryingEndpoint || failureInProgress) return
+        if (TwitchStreamController.state.value.status == TwitchStreamStatus.PREPARING) return
         if (TwitchStreamController.state.value.status != TwitchStreamStatus.ERROR) {
             TwitchStreamController.reset()
         }
