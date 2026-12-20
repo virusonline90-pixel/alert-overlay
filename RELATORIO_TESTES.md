@@ -67,6 +67,35 @@ SHA-256
 `apksigner verify` (v2 e v3 = true), `system_app_version` = Alert Overlay 2.6.4
 nos 3 idiomas.
 
+APK final (build 32, versão 2.6.5): `AlertOverlay-debug.apk`, 9018668 bytes,
+SHA-256
+`68a20d6c81b76c05eb4a357ca256f4c42c8ad4296b21f892fe064e852b5398de`
+(cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
+`aapt2 dump badging` (`gg.alertoverlay.app`, versionCode 25, versionName 2.6.5),
+`apksigner verify` (v2 e v3 = true), endpoints
+`ingest.global-contribute.live-video.net` e
+`sae10.contribute.live-video.net` no DEX, `twitch_connecting_fmt` presente em
+PT/EN/ES (sem string PT hardcoded no código), `system_app_version` = Alert
+Overlay 2.6.5 nos 3 idiomas.
+
+**Build 32 (2.6.5 — ingest oficial da Twitch e timeout de conexão):**
+- Aplicado o pacote `/storage/emulated/0/Download/alert-overlay-twitch-fix.zip`
+  (baseado na 2.6.4): `TwitchStreamService` com endpoints publicados pela Twitch:
+  RTMPS global `rtmps://ingest.global-contribute.live-video.net:443/app/` e
+  fallback RTMP de São Paulo `rtmp://sae10.contribute.live-video.net:1935/app/`.
+- Adicionado timeout de 30 s por tentativa (`connectionTimeout` via
+  `mainHandler.postDelayed`): se o RootEncoder não concluir nem falhar, chama
+  `handleConnectionFailure`, avança para o fallback e, se necessário, mostra
+  erro em vez de ficar preso em “Conectando”. O timeout é removido em
+  `startAttempt`, `handleConnectionFailure`, `onConnectionSuccess`, `failStream`
+  e `cleanup`.
+- `onConnectionFailed` agora delega para `handleConnectionFailure`; mensagens do
+  pacote (que vinham em PT hardcoded) foram trocadas por recursos
+  `twitch_connecting_fmt` e `twitch_err_connect_timeout` nos 3 idiomas
+  (PT/EN/ES). Versão 2.6.5 / versionCode 25; READMEs PT/EN/ES e
+  `CORRECAO_TWITCH_CONNECTING.md` incluídos/atualizados.
+- Transmissão real segue dependendo de teste no aparelho.
+
 **Build 31 (2.6.4 — corrige status “Parado.” após iniciar):**
 - Reporte do usuário na 2.6.3: ao iniciar a transmissão a tela mostrava
   “Parado.” (IDLE). Causa: o callback `onDisconnect()` do RootEncoder chegava

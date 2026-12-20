@@ -151,6 +151,8 @@
     <string name="twitch_err_projection">No se pudo iniciar la captura de pantalla.</string>
     <string name="twitch_err_prepare">No se pudo preparar el codificador.</string>
     <string name="twitch_err_start">Falló el inicio de la transmisión.</string>
+    <string name="twitch_connecting_fmt">Conectando a Twitch (%1$s)…</string>
+    <string name="twitch_err_connect_timeout">Se agotó el tiempo para conectar con Twitch (30 s). Revisa la conexión a internet y la stream key.</string>
     <string name="twitch_fallback_ingest">La conexión RTMPS falló; probando ingest alternativo…</string>
     <string name="twitch_err_all_endpoints">Error de conexión: %1$s (alternativo: %2$s)</string>
     <string name="twitch_err_auth">Stream key de Twitch inválida o no autorizada.</string>
@@ -166,7 +168,7 @@
     <string name="twitch_notif_stop">Detener</string>
     <string name="system_perf_title">Ahorro de recursos</string>
     <string name="system_perf_desc">El overlay es un WebView por ventana que carga la URL configurada. Para reducir el consumo: usa menos ventanas, activa el Modo Juego con \'Mostrar overlay solo durante alertas\' y \'Reducir animaciones\', desactiva el overlay cuando no estés transmitiendo y evita anchos muy grandes. El overlay no solicita ubicación, cámara, micrófono, contactos ni accesibilidad.</string>
-    <string name="system_app_version">Alert Overlay 2.6.4</string>
+    <string name="system_app_version">Alert Overlay 2.6.5</string>
     <string name="system_url_note">Cada ventana carga la URL http/https que definas en la pestaña Ventanas. No hay URL predeterminada integrada.</string>
     <string name="window_title">Ventanas flotantes</string>
     <string name="window_intro">Cada ventana tiene su propia URL, tamaño, posición y estilo de alerta. Hasta 3 ventanas simultáneas. A continuación están los ajustes de la ventana seleccionada.</string>

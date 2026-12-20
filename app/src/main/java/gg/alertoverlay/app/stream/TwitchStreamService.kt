@@ -96,10 +96,19 @@ class TwitchStreamService : Service(), ConnectChecker {
     private var streamRotation = 0
     private var endpointIndex = 0
     private val mainHandler = Handler(Looper.getMainLooper())
+    // Endpoints publicados pela Twitch: ingest global seguro e ingest regional
+    // de São Paulo como fallback para usuários no Brasil.
     private val endpoints = listOf(
-        "rtmps://live-api-s.twitch.tv:443/app/",
-        "rtmp://live.twitch.tv/app/"
+        "rtmps://ingest.global-contribute.live-video.net:443/app/",
+        "rtmp://sae10.contribute.live-video.net:1935/app/"
     )
+
+    private val connectionTimeoutMs = 30_000L
+    private val connectionTimeout = Runnable {
+        if (!stopping && TwitchStreamController.state.value.status == TwitchStreamStatus.PREPARING) {
+            handleConnectionFailure(getString(R.string.twitch_err_connect_timeout))
+        }
+    }
 
     private val projectionCallbackRef = object : MediaProjection.Callback() {
         override fun onStop() {
@@ -241,11 +250,18 @@ class TwitchStreamService : Service(), ConnectChecker {
             )
         }
         generic.getGlInterface().setForceRender(true, 15)
-        generic.startStream(endpoints[endpointIndex] + streamKeyValue)
+        mainHandler.removeCallbacks(connectionTimeout)
+        TwitchStreamController.update(
+            TwitchStreamStatus.PREPARING,
+            getString(R.string.twitch_connecting_fmt, if (endpointIndex == 0) "RTMPS" else "RTMP")
+        )
         notifyStatus(getString(R.string.twitch_notif_connecting))
+        generic.startStream(endpoints[endpointIndex] + streamKeyValue)
+        mainHandler.postDelayed(connectionTimeout, connectionTimeoutMs)
     }
 
     private fun failStream(reason: String) {
+        mainHandler.removeCallbacks(connectionTimeout)
         retryingEndpoint = false
         failureInProgress = false
         TwitchStreamController.update(TwitchStreamStatus.ERROR, reason)
@@ -316,6 +332,7 @@ class TwitchStreamService : Service(), ConnectChecker {
     private fun cleanup(resetState: Boolean) {
         if (stopping) return
         stopping = true
+        mainHandler.removeCallbacks(connectionTimeout)
         runCatching {
             stream?.let { s ->
                 if (s.isStreaming) s.stopStream()
@@ -347,47 +364,52 @@ class TwitchStreamService : Service(), ConnectChecker {
     }
 
     override fun onConnectionSuccess() {
+        mainHandler.removeCallbacks(connectionTimeout)
+        retryingEndpoint = false
+        failureInProgress = false
         TwitchStreamController.update(TwitchStreamStatus.LIVE)
         notifyStatus(getString(R.string.twitch_notif_live))
     }
 
     override fun onConnectionFailed(reason: String) {
-        // Chamado na thread do RtmpClient: marca antes de postar para que um
-        // onDisconnect disparado logo depois nao zere o estado para IDLE.
+        // Callback do RootEncoder pode chegar fora da main thread.
         failureInProgress = true
-        mainHandler.post {
-            if (stopping) return@post
-            if (firstFailureReason == null) firstFailureReason = reason
-            val next = endpointIndex + 1
-            val mp = projection
-            if (next < endpoints.size && mp != null) {
-                endpointIndex = next
-                retryingEndpoint = true
-                TwitchStreamController.update(
-                    TwitchStreamStatus.PREPARING,
-                    getString(R.string.twitch_fallback_ingest)
-                )
-                runCatching { stream?.stopStream() }
-                runCatching { stream?.release() }
-                stream = null
-                try {
-                    startAttempt(mp)
-                    retryingEndpoint = false
-                    failureInProgress = false
-                } catch (t: Throwable) {
-                    val first = firstFailureReason.orEmpty()
-                    failStream(getString(R.string.twitch_err_all_endpoints, t.message ?: reason, first))
-                }
-                return@post
+        mainHandler.post { handleConnectionFailure(reason) }
+    }
+
+    private fun handleConnectionFailure(reason: String) {
+        if (stopping || TwitchStreamController.state.value.status == TwitchStreamStatus.ERROR) return
+        mainHandler.removeCallbacks(connectionTimeout)
+        if (firstFailureReason == null) firstFailureReason = reason
+        val next = endpointIndex + 1
+        val mp = projection
+        if (next < endpoints.size && mp != null) {
+            endpointIndex = next
+            retryingEndpoint = true
+            TwitchStreamController.update(
+                TwitchStreamStatus.PREPARING,
+                getString(R.string.twitch_fallback_ingest)
+            )
+            runCatching { stream?.stopStream() }
+            runCatching { stream?.release() }
+            stream = null
+            try {
+                startAttempt(mp)
+                retryingEndpoint = false
+                failureInProgress = false
+            } catch (t: Throwable) {
+                val first = firstFailureReason.orEmpty()
+                failStream(getString(R.string.twitch_err_all_endpoints, t.message ?: reason, first))
             }
-            val first = firstFailureReason
-            val message = if (first != null && first != reason) {
-                getString(R.string.twitch_err_all_endpoints, reason, first)
-            } else {
-                reason
-            }
-            failStream(message)
+            return
         }
+        val first = firstFailureReason
+        val message = if (first != null && first != reason) {
+            getString(R.string.twitch_err_all_endpoints, reason, first)
+        } else {
+            reason
+        }
+        failStream(message)
     }
 
     override fun onDisconnect() {

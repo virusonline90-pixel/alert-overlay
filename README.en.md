@@ -10,6 +10,9 @@ includes a generic **Game Mode** (compatible with any game, with no
 title-specific exclusivity) and a **capture diagnostic** based on
 `MediaProjection`.
 
+### What is new in 2.6.5
+- **2.6.5 (official ingest + connection timeout):** endpoints switched to the ones published by Twitch: global RTMPS `rtmps://ingest.global-contribute.live-video.net:443/app/` and São Paulo RTMP fallback `rtmp://sae10.contribute.live-video.net:1935/app/`. Each attempt has a **30 s** timeout (cancelled on connect, failure or stop); if RootEncoder stays stuck on “Connecting”, the app moves to the fallback and shows an error if needed. The status shows the protocol in use (`Connecting to Twitch (RTMPS/RTMP)…`). Fix from `alert-overlay-twitch-fix.zip`, with the new messages translated in all 3 languages.
+
 ### What is new in 2.6.4
 - **2.6.4 (“Stopped” after starting):** RootEncoder's `onDisconnect` could fire during connection/retry and reset the status to `IDLE` (“Stopped.”), hiding the error and ending the service before the fallback. `onDisconnect` is now ignored while the connection is `PREPARING` or a failure/retry is in progress (`failureInProgress`/`retryingEndpoint`), so the error or ingest switch shows correctly.
 
@@ -36,16 +39,16 @@ title-specific exclusivity) and a **capture diagnostic** based on
 - **Mandatory update** with a 2-day warning before blocking, release notes in the dialog and mandatory SHA-256 verification.
 - **Twitch sign-in (Supabase Auth)**: mandatory start screen with **Sign in with Twitch** (official OAuth + PKCE); Supabase profiles with RLS; session and tokens encrypted by the Android Keystore; **Sign out** button on the account card.
 - **Automatic stream key**: with the account connected, the app fetches the key from the Helix API (`GET /helix/streams/key`) and fills the field; **Fetch stream key from account** button and fetch before starting a stream. The `channel:read:stream_key` scope is requested at sign-in.
-- **Built-in Twitch streaming (RTMP)**: System tab → **Stream to Twitch** card. Captures the device screen (including the overlay) with `MediaProjection` and sends it to `rtmps://live-api-s.twitch.tv:443/app/<stream key> (RTMPS/TLS)`, with no need for the Twitch app. Quality 480p/720p/1080p and audio (microphone, internal or both; internal requires Android 10+). The stream key stays in private preferences and is **not** included in backups/exports.
+- **Built-in Twitch streaming (RTMP)**: System tab → **Stream to Twitch** card. Captures the device screen (including the overlay) with `MediaProjection` and sends it to `rtmps://ingest.global-contribute.live-video.net:443/app/<stream key> (RTMPS/TLS; fallback `rtmp://sae10.contribute.live-video.net:1935/app/`)`, with no need for the Twitch app. Quality 480p/720p/1080p and audio (microphone, internal or both; internal requires Android 10+). The stream key stays in private preferences and is **not** included in backups/exports.
 - **Gradle 8.9 wrapper** included in the project, so `./gradlew assembleDebug` works.
 
-- **Package:** `gg.alertoverlay.app` (version 2.6.4 / versionCode 24; new package,
+- **Package:** `gg.alertoverlay.app` (version 2.6.5 / versionCode 25; new package,
   install it as a new app — it does not update over the old `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL:** set by the user for each window (**Windows** tab); the app ships with no default URL
 - **Download the ready-made APK (no build required):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (local build: `AlertOverlay-debug.apk`; SHA-256 `2d78fbd3c3aa2f4ecb944f03677210c79fb1f6337ad292cc5a6a5dc20b1d15bf`)
+  (local build: `AlertOverlay-debug.apk`; SHA-256 `68a20d6c81b76c05eb4a357ca256f4c42c8ad4296b21f892fe064e852b5398de`)
 
 > Also read [`LIMITACOES.md`](LIMITACOES.md) and [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md)
 > (currently in Portuguese). In short: the APK was compiled and structurally

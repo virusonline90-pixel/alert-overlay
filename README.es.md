@@ -10,6 +10,9 @@ URL predeterminada. Incluye un **Modo Juego** genérico (compatible con cualquie
 juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 `MediaProjection`.
 
+### Novedades de la versión 2.6.5
+- **2.6.5 (ingest oficial + timeout de conexión):** endpoints cambiados a los publicados por Twitch: RTMPS global `rtmps://ingest.global-contribute.live-video.net:443/app/` y fallback RTMP de São Paulo `rtmp://sae10.contribute.live-video.net:1935/app/`. Cada intento tiene timeout de **30 s** (cancelado al conectar, fallar o detener); si RootEncoder se queda en “Conectando”, la app pasa al fallback y, si es necesario, muestra error. El estado indica el protocolo en uso (`Conectando a Twitch (RTMPS/RTMP)…`). Corrección recibida en `alert-overlay-twitch-fix.zip`, con los mensajes nuevos traducidos en los 3 idiomas.
+
 ### Novedades de la versión 2.6.4
 - **2.6.4 (“Parado” tras iniciar):** el `onDisconnect` de RootEncoder podía llegar durante la conexión/reintento y poner el estado en `IDLE` (“Parado.”), ocultando el error y cerrando el servicio antes del fallback. Ahora `onDisconnect` se ignora mientras la conexión está en `PREPARING` o hay un fallo/reintento en curso (`failureInProgress`/`retryingEndpoint`), por lo que el error o el cambio de ingest se muestran correctamente.
 
@@ -36,10 +39,10 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 - **Actualización obligatoria** con aviso de 2 días antes del bloqueo, notas de la release en el diálogo y verificación SHA-256 obligatoria.
 - **Inicio de sesión con Twitch (Supabase Auth)**: pantalla inicial obligatoria con **Iniciar sesión con Twitch** (OAuth oficial + PKCE); perfiles en Supabase con RLS; sesión y tokens cifrados por el Android Keystore; botón **Cerrar sesión** en la tarjeta de la cuenta.
 - **Stream key automática**: con la cuenta conectada, la app obtiene la clave desde la API Helix (`GET /helix/streams/key`) y rellena el campo; botón **Obtener stream key de la cuenta** y búsqueda antes de iniciar la transmisión. El ámbito `channel:read:stream_key` se solicita al iniciar sesión.
-- **Transmisión propia a Twitch (RTMP)**: pestaña Sistema → tarjeta **Transmisión a Twitch**. Captura la pantalla del dispositivo (incluido el overlay) con `MediaProjection` y la envía a `rtmps://live-api-s.twitch.tv:443/app/<stream key> (RTMPS/TLS)`, sin necesidad de la app de Twitch. Calidad 480p/720p/1080p y audio (micrófono, interno o ambos; el interno requiere Android 10+). La stream key queda en preferencias privadas y **no** entra en el backup/exportación.
+- **Transmisión propia a Twitch (RTMP)**: pestaña Sistema → tarjeta **Transmisión a Twitch**. Captura la pantalla del dispositivo (incluido el overlay) con `MediaProjection` y la envía a `rtmps://ingest.global-contribute.live-video.net:443/app/<stream key> (RTMPS/TLS; fallback `rtmp://sae10.contribute.live-video.net:1935/app/`)`, sin necesidad de la app de Twitch. Calidad 480p/720p/1080p y audio (micrófono, interno o ambos; el interno requiere Android 10+). La stream key queda en preferencias privadas y **no** entra en el backup/exportación.
 - **Wrapper de Gradle 8.9** incluido en el proyecto para compilar con `./gradlew assembleDebug`.
 
-- **Paquete:** `gg.alertoverlay.app` (versión 2.6.4 / versionCode 24; paquete
+- **Paquete:** `gg.alertoverlay.app` (versión 2.6.5 / versionCode 25; paquete
   nuevo, instálalo como app nueva — no actualiza sobre el antiguo
   `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
@@ -47,7 +50,7 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
   trae ninguna URL predeterminada
 - **Descargar el APK listo (no hace falta compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `2d78fbd3c3aa2f4ecb944f03677210c79fb1f6337ad292cc5a6a5dc20b1d15bf`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `68a20d6c81b76c05eb4a357ca256f4c42c8ad4296b21f892fe064e852b5398de`)
 
 > Lee también [`LIMITACOES.md`](LIMITACOES.md) y
 > [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md) (por ahora en portugués). En

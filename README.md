@@ -10,6 +10,9 @@ padrão embutida. Inclui
 **Modo Jogo** genérico (compatível com qualquer jogo, sem exclusividade de
 título) e **diagnóstico de captura** via `MediaProjection`.
 
+### Novidades da versão 2.6.5
+- **2.6.5 (ingest oficial + timeout de conexão):** endpoints trocados para os publicados pela Twitch: RTMPS global `rtmps://ingest.global-contribute.live-video.net:443/app/` e fallback RTMP de São Paulo `rtmp://sae10.contribute.live-video.net:1935/app/`. Cada tentativa tem timeout de **30 s** (cancelado ao conectar, falhar ou encerrar); se o RootEncoder ficar preso em “Conectando”, o app avança para o fallback e, se necessário, mostra erro. O status indica o protocolo em uso (`Conectando à Twitch (RTMPS/RTMP)…`). Correção recebida no pacote `alert-overlay-twitch-fix.zip`, com as mensagens novas traduzidas nos 3 idiomas.
+
 ### Novidades da versão 2.6.4
 - **2.6.4 (estado “Parado” após iniciar):** o `onDisconnect` do RootEncoder podia chegar durante a conexão/retentativa e zerar o status para `IDLE` (“Parado.”), escondendo o erro e encerrando o serviço antes do fallback. Agora `onDisconnect` é ignorado enquanto a conexão está em `PREPARING` ou há falha/retentativa em andamento (`failureInProgress`/`retryingEndpoint`), então o erro ou a troca de ingest aparecem corretamente.
 
@@ -36,16 +39,16 @@ título) e **diagnóstico de captura** via `MediaProjection`.
 - **Atualização obrigatória** com aviso de 2 dias antes do bloqueio, notas da release no diálogo e verificação SHA-256 obrigatória.
 - **Login com a Twitch (Supabase Auth)**: tela inicial obrigatória com **Entrar com Twitch** (OAuth oficial + PKCE); perfis no Supabase com RLS; sessão e tokens cifrados pelo Android Keystore; botão **Sair da conta** no cartão da conta.
 - **Stream key automática**: com a conta conectada, o app busca a chave pela API Helix (`GET /helix/streams/key`) e preenche o campo; botão **Obter stream key da conta** e busca antes de iniciar a transmissão. O escopo `channel:read:stream_key` é solicitado no login.
-- **Transmissão própria para a Twitch (RTMP)**: aba Sistema → cartão **Transmissão para a Twitch**. Captura a tela do aparelho (incluindo o overlay) com `MediaProjection` e envia para `rtmps://live-api-s.twitch.tv:443/app/<stream key> (TMPS/TLS)`, sem precisar do app da Twitch. Qualidade 480p/720p/1080p e áudio (microfone, interno ou ambos; interno exige Android 10+). A stream key fica em preferências privadas e **não** entra no backup/exportação.
+- **Transmissão própria para a Twitch (RTMP)**: aba Sistema → cartão **Transmissão para a Twitch**. Captura a tela do aparelho (incluindo o overlay) com `MediaProjection` e envia para `rtmps://ingest.global-contribute.live-video.net:443/app/<stream key> (RTMPS/TLS; fallback `rtmp://sae10.contribute.live-video.net:1935/app/`)`, sem precisar do app da Twitch. Qualidade 480p/720p/1080p e áudio (microfone, interno ou ambos; interno exige Android 10+). A stream key fica em preferências privadas e **não** entra no backup/exportação.
 - **Wrapper do Gradle 8.9** incluído no projeto para compilar com `./gradlew assembleDebug`.
 
-- **Pacote:** `gg.alertoverlay.app` (versão 2.6.4 / versionCode 24; pacote novo, instale
+- **Pacote:** `gg.alertoverlay.app` (versão 2.6.5 / versionCode 25; pacote novo, instale
   como app novo — não atualiza por cima do antigo `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL:** definida pelo usuário em cada janela (aba **Janelas**); o app não traz URL padrão embutida
 - **Baixar o APK pronto (não precisa compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `2d78fbd3c3aa2f4ecb944f03677210c79fb1f6337ad292cc5a6a5dc20b1d15bf`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `68a20d6c81b76c05eb4a357ca256f4c42c8ad4296b21f892fe064e852b5398de`)
 
 > Leia também [`LIMITACOES.md`](LIMITACOES.md) e [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md).
 > Em resumo: o APK foi compilado e verificado estruturalmente neste ambiente, mas
