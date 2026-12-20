@@ -5,6 +5,7 @@ plugins {
 repositories {
     google()
     mavenCentral()
+    maven { url = uri("https://jitpack.io") }
 }
 
 val deps by configurations.creating
@@ -21,6 +22,7 @@ dependencies {
     deps("androidx.datastore:datastore-preferences:1.1.1")
     deps("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     deps("org.jetbrains.kotlin:kotlin-stdlib:2.0.21")
+    deps("com.github.pedroSG94.RootEncoder:library:2.5.4-1.8.22")
     deps("androidx.datastore:datastore-preferences-android:1.1.1@aar")
     deps("androidx.datastore:datastore-core-android:1.1.1@aar")
     deps("androidx.datastore:datastore-android:1.1.1@aar")

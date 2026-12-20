@@ -11,6 +11,7 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 `MediaProjection`.
 
 ### Novedades de la versión 2.2.0
+- **2.4.0:** transmisión propia a Twitch por RTMP en la pestaña Sistema (captura de pantalla con `MediaProjection` + codificador RootEncoder), con calidad 480p/720p/1080p y audio (micrófono, interno o ambos). La stream key queda solo en este dispositivo y no entra en el backup/exportación.
 - **2.3.0:** el Modo Juego ya no tiene un interruptor maestro. Posicionamiento seguro, mostrar solo durante alertas, modo pasivo, reducir animaciones, ocultar controles y duración mínima ahora son opciones independientes; activa solo las que quieras.
 - **Corrección 2.2.5:** el widget ahora usa el ancho y el alto útiles de la ventana (zoom proporcional), la franja de 34 px de los controles se quita en Modo Juego y la escala de alerta de 10% a 200% se aplica al contenido sin recorte en el tamaño normal.
 - **Corrección 2.2.4:** las alertas e imágenes ahora ocupan toda la ventana (ancho y alto) en lugar de recortarse; las páginas de imagen/QR se ajustan a la ventana manteniendo la proporción.
@@ -22,9 +23,10 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 - **Rangos por importe** (pequeño/mediano/grande) con duración, tamaño de alerta y sonido propios; un importe ilegible usa el rango pequeño.
 - **Importar/exportar ajustes** en JSON, con validación antes de aplicar y sin contraseñas ni tokens.
 - **Actualización obligatoria** con aviso de 2 días antes del bloqueo, notas de la release en el diálogo y verificación SHA-256 obligatoria.
+- **Transmisión propia a Twitch (RTMP)**: pestaña Sistema → tarjeta **Transmisión a Twitch**. Captura la pantalla del dispositivo (incluido el overlay) con `MediaProjection` y la envía a `rtmp://live.twitch.tv/app/<stream key>`, sin necesidad de la app de Twitch. Calidad 480p/720p/1080p y audio (micrófono, interno o ambos; el interno requiere Android 10+). La stream key queda en preferencias privadas y **no** entra en el backup/exportación.
 - **Wrapper de Gradle 8.9** incluido en el proyecto para compilar con `./gradlew assembleDebug`.
 
-- **Paquete:** `gg.alertoverlay.app` (versión 2.3.0 / versionCode 17; paquete
+- **Paquete:** `gg.alertoverlay.app` (versión 2.4.0 / versionCode 18; paquete
   nuevo, instálalo como app nueva — no actualiza sobre el antiguo
   `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
@@ -32,7 +34,7 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
   trae ninguna URL predeterminada
 - **Descargar el APK listo (no hace falta compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `e07f62b779d67712d5cb3b91655e8c23fca6819e5b8a0f5e4430788ec8277693`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `d46cb3575ff253e24949950a230aaf06d6abb92c47ce674f2c89a9c06fd97569`)
 
 > Lee también [`LIMITACOES.md`](LIMITACOES.md) y
 > [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md) (por ahora en portugués). En
@@ -187,6 +189,12 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 - La prueba responde **solo** si la proyección de pantalla del propio Android
   incluye la ventana `SYSTEM_ALERT_WINDOW`. **No** accede ni evalúa la app de
   Twitch.
+- **Transmisión RTMP (`TwitchStreamService`)**: FGS `mediaProjection|microphone`,
+  codificador `GenericStream` (RootEncoder) + `ScreenSource` + `MixAudioSource`.
+  Usa la stream key introducida por el usuario y muestra el estado (preparando,
+  en vivo, error) en la pantalla Sistema y en la notificación. La captura requiere
+  consentimiento de Android por sesión; las apps con `FLAG_SECURE`/DRM se ven en
+  negro.
 
 ### Idiomas de la interfaz
 - Interfaz disponible en **Portugués (Brasil)** (predeterminado), **English** y
@@ -333,53 +341,27 @@ propio keystore de debug (`debug.keystore`, contraseña `android`, alias
 
 ---
 
-## 5. Validación de la compatibilidad con Twitch (guía)
+## 5. Transmisión a Twitch
 
-La app **no** puede afirmar que el overlay aparece en la transmisión de Twitch,
-porque quien crea la proyección de pantalla es la app de Twitch, no Alert Overlay.
+Alert Overlay transmite la pantalla a Twitch por RTMP por sí mismo, sin depender de
+la app oficial de Twitch.
 
-1. **Prueba local (Android):** pestaña **Sistema** → **Probar captura del
-   sistema**, con el overlay activo y visible, preferiblemente con la pantalla
-   quieta. Acepta el aviso de Android. Veredicto esperado con la proyección
-   estándar de Android: *"Overlay CAPTURADO en la proyección local"*. Esto
-   demuestra que las ventanas `SYSTEM_ALERT_WINDOW` entran en la composición
-   capturada por `MediaProjection`.
-2. **Prueba en Twitch:** inicia una transmisión de prueba **privada** en la app
-   oficial de Twitch, con el overlay visible sobre el juego. Abre la transmisión
-   en otro dispositivo/navegador y pulsa **Probar alerta** (o espera una alerta
-   real). Si la tarjeta aparece en la transmisión, la app de Twitch está
-   incluyendo la ventana flotante.
-3. **Si no aparece:** la app de Twitch probablemente captura solo la superficie
-   del juego/su propia composición, o el fabricante aplica una restricción.
-   Alternativas técnicamente viables (sin abandonar el proyecto):
-   - transmitir con **OBS Studio** (PC o Android) capturando la pantalla del
-     dispositivo (USB/ADB o captura de pantalla de Android) y enviar a Twitch
-     desde OBS;
-   - usar una app de cámara/OBS Connect como fuente intermedia;
-   - usar un segundo dispositivo/cámara apuntando a la pantalla (menor calidad,
-     pero siempre funciona).
-   Alert Overlay **no** implementa su propia transmisión a Twitch (el proyecto
-   exige una arquitectura separada antes de eso).
+1. Abre **Sistema** → tarjeta **Transmisión a Twitch**.
+2. Pega la **stream key** (Twitch → Panel del creador → Configuración → Transmisión).
+   Se guarda solo en este dispositivo (preferencias privadas) y no entra en el
+   backup/exportación.
+3. Elige la **calidad** (480p/720p/1080p) y el **audio** (micrófono, interno o
+   ambos). El audio interno/mixto requiere Android 10+; en versiones anteriores la
+   app avisa y usa el micrófono.
+4. Toca **Iniciar transmisión**, acepta la captura de pantalla de Android y el
+   permiso de micrófono. El botón pasa a **Detener transmisión** y la notificación
+   muestra el estado.
+5. Abre tu directo en otro dispositivo para comprobarlo.
 
-Investigaciones técnicas resumidas (detalles en `LIMITACOES.md`, en portugués):
-- `MediaProjection` captura la composición de la pantalla, incluidas las
-  superposiciones `TYPE_APPLICATION_OVERLAY` (verificable en el paso 1); las
-  ventanas `FLAG_SECURE`/DRM quedan fuera de la captura — no usamos
-  `FLAG_SECURE`, así que ese no es el problema.
-- Android 14: la app que captura necesita un FGS `mediaProjection` iniciado antes
-  de `getMediaProjection`, consentimiento único por sesión y `registerCallback`
-  antes de `createVirtualDisplay`. El diagnóstico implementa exactamente eso.
-- Fabricante (Infinix/XOS): puede restringir FGS/segundo plano (batería). Por eso
-  hay un atajo a los ajustes de batería.
-
-### Guía rápida — prueba real en Twitch
-
-1. Abre tu directo de Twitch desde el celular.
-2. Activa el overlay y toca **Probar alerta**.
-3. Desde otro dispositivo, mira en el chat del directo si aparece la alerta.
-4. Anota el resultado (**apareció** / **no apareció**) en `RELATORIO_TESTES.md`.
-
----
+Limitaciones: las apps/juegos con `FLAG_SECURE` o DRM se ven en negro en la
+transmisión; Android pide consentimiento de captura en cada sesión; el micrófono es
+obligatorio cuando el audio está activado. El diagnóstico de captura sigue
+disponible para comprobar si el overlay entra en la proyección del sistema.
 
 ## 6. Pruebas realizadas
 

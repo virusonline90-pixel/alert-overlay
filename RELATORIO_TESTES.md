@@ -24,13 +24,37 @@ dependências).
 | Inspeção do conteúdo | `unzip -l` | OK — `AndroidManifest.xml`, `resources.arsc`, `classes.dex`, `assets/dom_observer.js`, `res/raw/alert_preview.wav`, layouts/drawables presentes |
 | Verificação de recursos referenciados | build falha se algum `@layout/@id/@string/@drawable` não existir | OK (link concluído) |
 
-APK final (build 24, versão 2.3.0): `AlertOverlay-debug.apk`, 7338643 bytes,
+APK final (build 25, versão 2.4.0): `AlertOverlay-debug.apk`, 8969435 bytes,
 SHA-256
-`e07f62b779d67712d5cb3b91655e8c23fca6819e5b8a0f5e4430788ec8277693`
+`d46cb3575ff253e24949950a230aaf06d6abb92c47ce674f2c89a9c06fd97569`
 (cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
-`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 17, versionName
-2.3.0, permissão `REQUEST_INSTALL_PACKAGES`), `apksigner verify` (v2 e v3 =
-true).
+`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 18, versionName
+2.4.0, permissões `REQUEST_INSTALL_PACKAGES`, `RECORD_AUDIO`,
+`FOREGROUND_SERVICE_MICROPHONE`, `FOREGROUND_SERVICE_MEDIA_PROJECTION`),
+`apksigner verify` (v2 e v3 = true), serviço `TwitchStreamService` declarado
+com `foregroundServiceType=0xa0` (mediaProjection|microphone), classes do
+RootEncoder 2.5.4-1.8.22 no DEX (`GenericStream` em classes8/classes9).
+
+**Build 25 (2.4.0 — transmissão própria para a Twitch via RTMP):**
+- Dependência RootEncoder `2.5.4-1.8.22` (JitPack) resolvida em `tools/deps/out`
+  (95 artefatos). Removida a duplicata `annotation-jvm-1.8.1.jar` (D8 falhava
+  com `AnimRes` definido duas vezes contra `annotation-jvm-1.9.0.jar`).
+- Novo `stream/TwitchStreamSettings.kt` (qualidades 480p/720p/1080p, modos de
+  áudio mix/mic/interno/sem áudio e `TwitchStreamStore` em SharedPreferences
+  privadas), `TwitchStreamController.kt` (estado) e `TwitchStreamService.kt`
+  (FGS `mediaProjection|microphone`, `GenericStream` + `ScreenSource` +
+  `MixAudioSource`/`InternalAudioSource`/`MicrophoneSource`, fallback para
+  microfone em API < 29 ou falha, endpoint `rtmp://live.twitch.tv/app/<key>`,
+  notificação com botão Parar).
+- Carta "Transmissão para a Twitch" na aba Sistema (campo da stream key,
+  spinners de qualidade/áudio, switch lembrar chave, status, iniciar/parar,
+  abrir painel da Twitch) com pedido de consentimento de captura e permissão de
+  microfone.
+- A stream key não entra no `SettingsJson`/backup (`allowBackup=false`).
+- 32 strings `twitch_*` + título/descrição nos 3 idiomas (PT/EN/ES), totais
+  iguais (394 chaves por idioma).
+- Compilação estrutural; teste real de transmissão depende da stream key e do
+  aparelho do usuário (sem adb/root neste ambiente).
 
 **Build 24 (2.3.0 — opções independentes no Modo Jogo):**
 - Removido o interruptor mestre "Ativar Modo Jogo". Agora cada recurso tem seu

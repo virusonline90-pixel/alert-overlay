@@ -8,6 +8,11 @@
     <!-- Janela flutuante sobre outros apps -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
+    <!-- Transmissao RTMP: microfone/audio e primeiro plano -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
     <!-- Servico em primeiro plano (Android 14 exige tipo de FGS) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
@@ -61,6 +66,11 @@
             android:name=".capture.CaptureDiagnosticService"
             android:exported="false"
             android:foregroundServiceType="mediaProjection" />
+
+        <service
+            android:name=".stream.TwitchStreamService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection|microphone" />
 
         <!-- Persistencia automatica do idioma escolhido no app (AppCompat) -->
         <service

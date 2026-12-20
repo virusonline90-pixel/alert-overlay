@@ -13,6 +13,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
+import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -27,10 +29,18 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.textfield.TextInputEditText
 import gg.alertoverlay.app.R
 import gg.alertoverlay.app.capture.CaptureDiagnosticService
 import gg.alertoverlay.app.capture.CaptureReport
 import gg.alertoverlay.app.storage.SettingsJson
+import gg.alertoverlay.app.stream.TwitchAudio
+import gg.alertoverlay.app.stream.TwitchQuality
+import gg.alertoverlay.app.stream.TwitchStreamController
+import gg.alertoverlay.app.stream.TwitchStreamService
+import gg.alertoverlay.app.stream.TwitchStreamSettings
+import gg.alertoverlay.app.stream.TwitchStreamStatus
+import gg.alertoverlay.app.stream.TwitchStreamStore
 import gg.alertoverlay.app.util.Permissions
 import kotlinx.coroutines.launch
 
@@ -38,6 +48,32 @@ class SystemFragment : Fragment() {
 
     private val vm: MainViewModel by activityViewModels<MainViewModel>()
     private var syncing = false
+
+    private var pendingStreamStart = false
+    private var pendingStreamSettings: TwitchStreamSettings? = null
+
+    private val streamMicLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (pendingStreamStart) {
+            pendingStreamStart = false
+            if (granted) launchStreamProjection()
+            else toast(getString(R.string.twitch_permission_mic))
+        }
+    }
+
+    private val streamProjectionLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val data = result.data
+        val settings = pendingStreamSettings
+        pendingStreamSettings = null
+        if (result.resultCode == Activity.RESULT_OK && data != null && settings != null) {
+            TwitchStreamService.start(requireContext(), result.resultCode, data, settings)
+        } else {
+            toast(getString(R.string.twitch_consent_denied))
+        }
+    }
 
     private val overlaySettingsLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -179,6 +215,96 @@ class SystemFragment : Fragment() {
             append(getString(R.string.system_report_compat_note))
         }
 
+        val editTwitchKey = view.findViewById<TextInputEditText>(R.id.editTwitchKey)
+        val spinnerQuality = view.findViewById<Spinner>(R.id.spinnerTwitchQuality)
+        val spinnerAudio = view.findViewById<Spinner>(R.id.spinnerTwitchAudio)
+        val switchRemember = view.findViewById<MaterialSwitch>(R.id.switchTwitchRemember)
+        val btnTwitchStart = view.findViewById<MaterialButton>(R.id.btnTwitchStart)
+        val txtStreamStatus = view.findViewById<TextView>(R.id.txtTwitchStreamStatus)
+
+        val stored = TwitchStreamStore.load(requireContext())
+        editTwitchKey.setText(stored.streamKey)
+        switchRemember.isChecked = stored.rememberKey
+
+        val qualityLabels = arrayOf(
+            getString(R.string.twitch_quality_480),
+            getString(R.string.twitch_quality_720),
+            getString(R.string.twitch_quality_1080)
+        )
+        val audioLabels = arrayOf(
+            getString(R.string.twitch_audio_mix),
+            getString(R.string.twitch_audio_mic),
+            getString(R.string.twitch_audio_internal),
+            getString(R.string.twitch_audio_none)
+        )
+        spinnerQuality.adapter = ArrayAdapter(
+            requireContext(), android.R.layout.simple_spinner_item, qualityLabels
+        ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        spinnerAudio.adapter = ArrayAdapter(
+            requireContext(), android.R.layout.simple_spinner_item, audioLabels
+        ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        spinnerQuality.setSelection(stored.quality.ordinal.coerceIn(0, 2))
+        spinnerAudio.setSelection(stored.audio.ordinal.coerceIn(0, 3))
+
+        fun currentStreamSettings(): TwitchStreamSettings = TwitchStreamSettings(
+            streamKey = editTwitchKey.text?.toString().orEmpty().trim(),
+            quality = TwitchQuality.entries[spinnerQuality.selectedItemPosition.coerceIn(0, 2)],
+            audio = TwitchAudio.entries[spinnerAudio.selectedItemPosition.coerceIn(0, 3)],
+            rememberKey = switchRemember.isChecked
+        )
+
+        switchRemember.setOnCheckedChangeListener { _, _ ->
+            runCatching { TwitchStreamStore.save(requireContext(), currentStreamSettings()) }
+        }
+
+        view.findViewById<MaterialButton>(R.id.btnTwitchDashboard).setOnClickListener {
+            runCatching {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://dashboard.twitch.tv/settings/stream")))
+            }.onFailure { toast(getString(R.string.twitch_open_dashboard)) }
+        }
+
+        btnTwitchStart.setOnClickListener {
+            if (TwitchStreamController.state.value.active) {
+                TwitchStreamService.stop(requireContext())
+                return@setOnClickListener
+            }
+            val settings = currentStreamSettings()
+            if (settings.streamKey.isBlank()) {
+                toast(getString(R.string.twitch_invalid_key))
+                editTwitchKey.requestFocus()
+                return@setOnClickListener
+            }
+            runCatching { TwitchStreamStore.save(requireContext(), settings) }
+            pendingStreamSettings = settings
+            if (settings.audio != TwitchAudio.NONE &&
+                ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.RECORD_AUDIO) !=
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+            ) {
+                pendingStreamStart = true
+                streamMicLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            } else {
+                launchStreamProjection()
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                TwitchStreamController.state.collect { st ->
+                    btnTwitchStart.text = getString(
+                        if (st.active) R.string.twitch_stop else R.string.twitch_start
+                    )
+                    txtStreamStatus.text = when (st.status) {
+                        TwitchStreamStatus.IDLE -> getString(R.string.twitch_status_idle)
+                        TwitchStreamStatus.PREPARING ->
+                            st.message ?: getString(R.string.twitch_status_preparing)
+                        TwitchStreamStatus.LIVE -> getString(R.string.twitch_status_live)
+                        TwitchStreamStatus.ERROR ->
+                            getString(R.string.twitch_status_error_fmt, st.message.orEmpty())
+                    }
+                }
+            }
+        }
+
         val txtAppInfo = view.findViewById<TextView>(R.id.txtAppInfo)
         val version = runCatching {
             requireContext().packageManager.getPackageInfo(requireContext().packageName, 0).versionName
@@ -214,6 +340,13 @@ class SystemFragment : Fragment() {
                 }
             }
         }
+    }
+
+    private fun launchStreamProjection() {
+        val mpm = requireContext()
+            .getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+        runCatching { streamProjectionLauncher.launch(mpm.createScreenCaptureIntent()) }
+            .onFailure { toast(getString(R.string.twitch_err_projection)) }
     }
 
     private fun exportSettings(uri: Uri) {

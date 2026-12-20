@@ -11,8 +11,8 @@ android {
         applicationId = "gg.alertoverlay.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 17
-        versionName = "2.3.0"
+        versionCode = 18
+        versionName = "2.4.0"
         vectorDrawables {
             useSupportLibrary = false
         }
@@ -57,6 +57,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
     implementation("androidx.datastore:datastore-preferences:1.1.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation("com.github.pedroSG94.RootEncoder:library:2.5.4-1.8.22")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

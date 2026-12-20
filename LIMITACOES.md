@@ -94,8 +94,15 @@ app da Twitch, e não bugs que possam ser corrigidos dentro deste projeto.
 
 ## 4. Captura de tela e Twitch
 
-- **O app não implementa transmissão para a Twitch.** Ele apenas exibe o widget
-  em uma janela flutuante e diagnostica a projeção de tela do Android.
+- **O app transmite para a Twitch por RTMP** (`TwitchStreamService`, RootEncoder).
+  A captura é feita pelo próprio Alert Overlay com `MediaProjection`, então o
+  overlay entra na transmissão da mesma forma que entra em uma captura de tela.
+- **Áudio interno** (`MixAudioSource`/`InternalAudioSource`) exige Android 10+ e
+  pode falhar em alguns fabricantes; nesse caso o app usa o microfone e avisa.
+- **Stream key:** fica apenas nas preferências privadas do app, não entra no
+  backup/exportação e não é enviada para nenhum servidor além da Twitch.
+- Apps/jogos com `FLAG_SECURE` ou DRM (ex.: alguns players de vídeo) aparecem
+  **pretos** na transmissão; não há como contornar isso por API.
 - O diagnóstico (`MediaProjection`) verifica se a janela de sobreposição entra na
   captura de tela **feita pelo próprio Alert Overlay**. Ele **não** mede o que o
   app oficial da Twitch captura. Os dois usam a mesma API do Android em teoria,
@@ -103,9 +110,9 @@ app da Twitch, e não bugs que possam ser corrigidos dentro deste projeto.
   - capturar apenas a superfície do jogo/da própria atividade, ignorando overlays;
   - desenhar o overlay fora da região capturada;
   - bloquear captura de overlays por política ou versão.
-- Portanto, **não há garantia de que o overlay apareça na transmissão da Twitch**
-  sem um teste real de transmissão (roteiro no README). O resultado do diagnóstico
-  local é uma condição necessária, não suficiente.
+- O diagnóstico local e a transmissão usam a mesma API (`MediaProjection`), então
+  o resultado do diagnóstico é um bom indicativo de que o overlay aparece na live;
+  ainda assim, recomenda-se uma transmissão privada de teste (roteiro no README).
 - Em Android 14, o `MediaProjection` exige consentimento do usuário a cada sessão
   e um foreground service do tipo `mediaProjection` já iniciado; o app segue esse
   fluxo. Não é possível automatizar o consentimento nem capturar em segundo plano

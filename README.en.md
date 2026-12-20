@@ -11,6 +11,7 @@ title-specific exclusivity) and a **capture diagnostic** based on
 `MediaProjection`.
 
 ### What is new in 2.2.0
+- **2.4.0:** built-in Twitch streaming over RTMP in the System tab (screen capture with `MediaProjection` + RootEncoder encoder), with 480p/720p/1080p quality and audio (microphone, internal or both). The stream key stays only on this device and is not included in backups/exports.
 - **2.3.0:** Game Mode no longer has a master switch. Safe placement, show only during alerts, passive mode, reduced animations, hide controls and minimum duration are now independent options; enable only the ones you want.
 - **2.2.5 fix:** the widget now uses the window's usable width and height (proportional zoom), the 34 px controls strip is removed in Game Mode, and the 10%-200% alert scale is applied to the content without cropping at normal size.
 - **2.2.4 fix:** alerts and images now fill the whole window (width and height) instead of being cropped; image/QR pages are fitted to the window keeping their aspect ratio.
@@ -22,15 +23,16 @@ title-specific exclusivity) and a **capture diagnostic** based on
 - **Amount tiers** (small/medium/large) with their own duration, alert size and sound; unreadable amounts use the small tier.
 - **Import/export settings** as JSON, validated before applying and with no passwords/tokens.
 - **Mandatory update** with a 2-day warning before blocking, release notes in the dialog and mandatory SHA-256 verification.
+- **Built-in Twitch streaming (RTMP)**: System tab → **Stream to Twitch** card. Captures the device screen (including the overlay) with `MediaProjection` and sends it to `rtmp://live.twitch.tv/app/<stream key>`, with no need for the Twitch app. Quality 480p/720p/1080p and audio (microphone, internal or both; internal requires Android 10+). The stream key stays in private preferences and is **not** included in backups/exports.
 - **Gradle 8.9 wrapper** included in the project, so `./gradlew assembleDebug` works.
 
-- **Package:** `gg.alertoverlay.app` (version 2.3.0 / versionCode 17; new package,
+- **Package:** `gg.alertoverlay.app` (version 2.4.0 / versionCode 18; new package,
   install it as a new app — it does not update over the old `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL:** set by the user for each window (**Windows** tab); the app ships with no default URL
 - **Download the ready-made APK (no build required):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (local build: `AlertOverlay-debug.apk`; SHA-256 `e07f62b779d67712d5cb3b91655e8c23fca6819e5b8a0f5e4430788ec8277693`)
+  (local build: `AlertOverlay-debug.apk`; SHA-256 `d46cb3575ff253e24949950a230aaf06d6abb92c47ce674f2c89a9c06fd97569`)
 
 > Also read [`LIMITACOES.md`](LIMITACOES.md) and [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md)
 > (currently in Portuguese). In short: the APK was compiled and structurally
@@ -172,6 +174,11 @@ title-specific exclusivity) and a **capture diagnostic** based on
 - The test answers **only** whether Android's own screen projection includes the
   `SYSTEM_ALERT_WINDOW` window. It **does not** access or evaluate the Twitch
   app.
+- **RTMP streaming (`TwitchStreamService`)**: FGS `mediaProjection|microphone`,
+  `GenericStream` encoder (RootEncoder) + `ScreenSource` + `MixAudioSource`.
+  Uses the stream key entered by the user and reports the state (preparing, live,
+  error) on the System screen and in the notification. Capture requires Android
+  consent per session; apps with `FLAG_SECURE`/DRM appear black.
 
 ### App languages
 - Interface available in **Portuguese (Brazil)** (default), **English** and
@@ -313,51 +320,27 @@ alias `androiddebugkey`).
 
 ---
 
-## 5. Twitch compatibility validation (guide)
+## 5. Twitch streaming
 
-The app **cannot** claim that the overlay appears in the Twitch stream, because
-the app that creates the screen projection is Twitch, not Alert Overlay.
+Alert Overlay streams the screen to Twitch itself over RTMP, without relying on the
+official Twitch app.
 
-1. **Local test (Android):** **System** tab → **Test system capture**, with the
-   overlay active and visible, preferably with a still screen. Accept the Android
-   prompt. Expected verdict with standard Android projection:
-   *"Overlay CAPTURED in local projection"*. This proves that
-   `SYSTEM_ALERT_WINDOW` windows are included in the composition captured by
-   `MediaProjection`.
-2. **Twitch test:** start a **private** test stream in the official Twitch app,
-   with the overlay visible over the game. Open the stream on another
-   device/browser and trigger **Test alert** (or wait for a real alert). If the
-   card appears in the stream, the Twitch app is including the floating window.
-3. **If it does not appear:** the Twitch app probably captures only the game
-   surface/its own composition, or the manufacturer applies a restriction.
-   Technically viable alternatives (without abandoning the project):
-   - stream through **OBS Studio** (PC or Android) with device screen capture
-     (USB/ADB or Android screen capture) and send it to Twitch through OBS;
-   - use a camera app/OBS Connect as an intermediate source;
-   - use a second device/camera pointed at the screen (lower quality, but it
-     always works).
-   Alert Overlay **does not** implement its own Twitch streaming (the project
-   requires a separate architecture before that).
+1. Open **System** → **Stream to Twitch** card.
+2. Paste the **stream key** (Twitch → Creator Dashboard → Settings → Stream).
+   It is stored only on this device (private preferences) and is not included in
+   backups/exports.
+3. Choose the **quality** (480p/720p/1080p) and the **audio** (microphone, internal
+   or both). Internal/mixed audio requires Android 10+; on older versions the app
+   warns and uses the microphone.
+4. Tap **Start stream**, accept Android's screen capture and the microphone
+   permission. The button becomes **Stop stream** and the notification shows the
+   state.
+5. Open your live on another device to check.
 
-Technical findings in short (details in `LIMITACOES.md`, in Portuguese):
-- `MediaProjection` captures the screen composition, including
-  `TYPE_APPLICATION_OVERLAY` overlays (verifiable in step 1); `FLAG_SECURE`/DRM
-  windows stay out of the capture — we do not use `FLAG_SECURE`, so that is not
-  the problem.
-- Android 14: the capturing app needs a `mediaProjection` FGS started before
-  `getMediaProjection`, one-time consent per session, and `registerCallback`
-  before `createVirtualDisplay`. The diagnostic implements exactly that.
-- Manufacturer (Infinix/XOS): may restrict FGS/background execution (battery).
-  That is why there is a shortcut to the battery settings.
-
-### Quick guide — real Twitch test
-
-1. Open your Twitch live stream on the phone.
-2. Enable the overlay and tap **Test alert**.
-3. On another device, check the live chat to see whether the alert appears.
-4. Record the result (**appeared** / **did not appear**) in `RELATORIO_TESTES.md`.
-
----
+Limitations: apps/games with `FLAG_SECURE` or DRM appear black on the stream; Android
+asks for capture consent on every session; the microphone is required when audio is
+on. The capture diagnostic remains available to check whether the overlay is part of
+the system projection.
 
 ## 6. Tests performed
 
