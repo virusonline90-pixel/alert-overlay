@@ -49,6 +49,34 @@ SHA-256
 `rtmps://live-api-s.twitch.tv:443/app/` presente e URL antiga ausente no DEX,
 `system_app_version` = Alert Overlay 2.6.2 nos 3 idiomas.
 
+APK final (build 30, versão 2.6.3): `AlertOverlay-debug.apk`, 9018668 bytes,
+SHA-256
+`272f2e0421c667faaf9d51684262cb7fc561da6285f0d89757d462e8d5ab195c`
+(cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
+`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 23, versionName
+2.6.3, launchable-activity `gg.alertoverlay.app.auth.TwitchLoginActivity`),
+`apksigner verify` (v2 e v3 = true), URLs RTMPS e RTMP alternativo no DEX,
+string `twitch_err_all_endpoints` nos 3 idiomas, `system_app_version` = Alert
+Overlay 2.6.3 nos 3 idiomas.
+
+**Build 30 (2.6.3 — fallback de ingest quando o RTMPS falha):**
+- Reporte do usuário: ao iniciar a 2.6.2 a tela mostrou `Error configure stream,
+  ...` (mensagem do `RtmpClient.connect` do RootEncoder, na etapa de conexão
+  RTMPS). O restante da mensagem não foi informado.
+- `TwitchStreamService`: lista de endpoints `rtmps://live-api-s.twitch.tv:443/app/`
+  (primário) e `rtmp://live.twitch.tv/app/` (alternativo). Em
+  `onConnectionFailed`, se houver próximo endpoint e o MediaProjection ainda
+  estiver ativo, o serviço reutiliza a mesma captura: para/releaseia o stream,
+  recria `GenericStream` com `ScreenSource` + áudio, prepara e conecta ao
+  endpoint alternativo (flag `retryingEndpoint` evita que `onDisconnect` encerre
+  o serviço durante a troca). Se ambos falharem, mostra
+  `twitch_err_all_endpoints` com os dois motivos; `twitch_fallback_ingest`
+  indica a tentativa em andamento.
+- Novas strings `twitch_fallback_ingest` e `twitch_err_all_endpoints` nos 3
+  idiomas; versão 2.6.3 / versionCode 23; READMEs PT/EN/ES atualizados.
+- Transmissão real e motivo exato do erro no aparelho seguem pendentes de teste
+  manual (sem adb neste ambiente).
+
 **Build 29 (2.6.2 — correção da transmissão que não iniciava):**
 - Causa raiz investigada no bytecode do RootEncoder 2.5.4: `StreamBase.prepareVideo`
   / `prepareAudio` chamam `source.init(...)` na fonte atual; o código antigo

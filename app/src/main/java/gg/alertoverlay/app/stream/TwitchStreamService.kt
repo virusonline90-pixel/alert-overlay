@@ -85,6 +85,17 @@ class TwitchStreamService : Service(), ConnectChecker {
     private var notificationManager: NotificationManager? = null
     private var audioMode = TwitchAudio.MIX
     private var stopping = false
+    private var retryingEndpoint = false
+    private var firstFailureReason: String? = null
+    private var streamKeyValue = ""
+    private var streamQuality = TwitchQuality.P720
+    private var streamRotation = 0
+    private var endpointIndex = 0
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val endpoints = listOf(
+        "rtmps://live-api-s.twitch.tv:443/app/",
+        "rtmp://live.twitch.tv/app/"
+    )
 
     private val projectionCallbackRef = object : MediaProjection.Callback() {
         override fun onStop() {
@@ -178,51 +189,62 @@ class TwitchStreamService : Service(), ConnectChecker {
                 ?: throw IllegalStateException(getString(R.string.twitch_err_projection))
             projection = mp
             projectionCallback = projectionCallbackRef
-            mp.registerCallback(projectionCallbackRef, Handler(Looper.getMainLooper()))
+            mp.registerCallback(projectionCallbackRef, mainHandler)
 
-            // No RootEncoder 2.5.x as fontes precisam existir ANTES de
-            // prepareVideo/prepareAudio: o prepare chama source.init(...), e
-            // changeVideoSource/changeAudioSource nao inicializam a fonte nova
-            // quando ela e' trocada antes de startStream. Com NoVideoSource o
-            // ScreenSource ficava sem init (largura/altura 0) e a VirtualDisplay
-            // falhava, entao a live nunca subia.
+            streamKeyValue = key
+            streamQuality = quality
             val portrait = resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
-            val rotation = if (portrait) 90 else 0
-            var generic = GenericStream(this, this, ScreenSource(this, mp), buildAudioSource(mp))
-            stream = generic
-            var prepared = runCatching { prepareStream(generic, quality, rotation) }.getOrDefault(false)
-            if (!prepared && isInternalAudioMode() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                runCatching { generic.release() }
-                TwitchStreamController.update(
-                    TwitchStreamStatus.PREPARING,
-                    getString(R.string.twitch_internal_audio_fallback)
-                )
-                generic = GenericStream(this, this, ScreenSource(this, mp), MicrophoneSource())
-                stream = generic
-                prepared = runCatching { prepareStream(generic, quality, rotation) }.getOrDefault(false)
-            }
-            if (!prepared) {
-                throw IllegalStateException(getString(R.string.twitch_err_prepare))
-            }
-            if (isInternalAudioMode() && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-                TwitchStreamController.update(
-                    TwitchStreamStatus.PREPARING,
-                    getString(R.string.twitch_internal_audio_fallback)
-                )
-            }
-
-            generic.getGlInterface().setForceRender(true, 15)
-            // Ingest oficial RTMPS da Twitch (stream key cifrada em transito).
-            generic.startStream("rtmps://live-api-s.twitch.tv:443/app/$key")
-            notifyStatus(getString(R.string.twitch_notif_connecting))
+            streamRotation = if (portrait) 90 else 0
+            endpointIndex = 0
+            firstFailureReason = null
+            startAttempt(mp)
         } catch (t: Throwable) {
-            TwitchStreamController.update(
-                TwitchStreamStatus.ERROR,
-                t.message ?: getString(R.string.twitch_err_start)
-            )
-            cleanup(resetState = false)
-            stopSelf()
+            failStream(t.message ?: getString(R.string.twitch_err_start))
         }
+    }
+
+    private fun startAttempt(mp: MediaProjection) {
+        // No RootEncoder 2.5.x as fontes precisam existir ANTES de
+        // prepareVideo/prepareAudio: o prepare chama source.init(...), e
+        // changeVideoSource/changeAudioSource nao inicializam a fonte nova
+        // quando ela e' trocada antes de startStream. Com NoVideoSource o
+        // ScreenSource ficava sem init (largura/altura 0) e a VirtualDisplay
+        // falhava, entao a live nunca subia.
+        var generic = GenericStream(this, this, ScreenSource(this, mp), buildAudioSource(mp))
+        stream = generic
+        var prepared = runCatching { prepareStream(generic, streamQuality, streamRotation) }
+            .getOrDefault(false)
+        if (!prepared && isInternalAudioMode() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            runCatching { generic.release() }
+            TwitchStreamController.update(
+                TwitchStreamStatus.PREPARING,
+                getString(R.string.twitch_internal_audio_fallback)
+            )
+            generic = GenericStream(this, this, ScreenSource(this, mp), MicrophoneSource())
+            stream = generic
+            prepared = runCatching { prepareStream(generic, streamQuality, streamRotation) }
+                .getOrDefault(false)
+        }
+        if (!prepared) {
+            throw IllegalStateException(getString(R.string.twitch_err_prepare))
+        }
+        if (isInternalAudioMode() && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            TwitchStreamController.update(
+                TwitchStreamStatus.PREPARING,
+                getString(R.string.twitch_internal_audio_fallback)
+            )
+        }
+        generic.getGlInterface().setForceRender(true, 15)
+        generic.startStream(endpoints[endpointIndex] + streamKeyValue)
+        notifyStatus(getString(R.string.twitch_notif_connecting))
+    }
+
+    private fun failStream(reason: String) {
+        retryingEndpoint = false
+        TwitchStreamController.update(TwitchStreamStatus.ERROR, reason)
+        notifyStatus(reason)
+        cleanup(resetState = false)
+        stopSelf()
     }
 
     private fun isInternalAudioMode(): Boolean =
@@ -323,13 +345,43 @@ class TwitchStreamService : Service(), ConnectChecker {
     }
 
     override fun onConnectionFailed(reason: String) {
-        TwitchStreamController.update(TwitchStreamStatus.ERROR, reason)
-        notifyStatus(reason)
-        cleanup(resetState = false)
-        stopSelf()
+        mainHandler.post {
+            if (stopping) return@post
+            if (firstFailureReason == null) firstFailureReason = reason
+            val next = endpointIndex + 1
+            val mp = projection
+            if (next < endpoints.size && mp != null) {
+                endpointIndex = next
+                retryingEndpoint = true
+                TwitchStreamController.update(
+                    TwitchStreamStatus.PREPARING,
+                    getString(R.string.twitch_fallback_ingest)
+                )
+                runCatching { stream?.stopStream() }
+                runCatching { stream?.release() }
+                stream = null
+                try {
+                    startAttempt(mp)
+                    retryingEndpoint = false
+                } catch (t: Throwable) {
+                    retryingEndpoint = false
+                    val first = firstFailureReason.orEmpty()
+                    failStream(getString(R.string.twitch_err_all_endpoints, t.message ?: reason, first))
+                }
+                return@post
+            }
+            val first = firstFailureReason
+            val message = if (first != null && first != reason) {
+                getString(R.string.twitch_err_all_endpoints, reason, first)
+            } else {
+                reason
+            }
+            failStream(message)
+        }
     }
 
     override fun onDisconnect() {
+        if (retryingEndpoint) return
         if (TwitchStreamController.state.value.status != TwitchStreamStatus.ERROR) {
             TwitchStreamController.reset()
         }
