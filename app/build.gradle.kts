@@ -11,11 +11,17 @@ android {
         applicationId = "gg.alertoverlay.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 19
-        versionName = "2.5.0"
+        versionCode = 20
+        versionName = "2.6.0"
         vectorDrawables {
             useSupportLibrary = false
         }
+        val supabaseUrl = (project.findProperty("SUPABASE_URL") as String?) ?: System.getenv("SUPABASE_URL") ?: ""
+        val supabaseAnonKey = (project.findProperty("SUPABASE_ANON_KEY") as String?) ?: System.getenv("SUPABASE_ANON_KEY") ?: ""
+        buildConfigField("String", "SUPABASE_URL", "\"${supabaseUrl.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\"${supabaseAnonKey.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
+        val twitchClientId = (project.findProperty("TWITCH_CLIENT_ID") as String?) ?: System.getenv("TWITCH_CLIENT_ID") ?: ""
+        buildConfigField("String", "TWITCH_CLIENT_ID", "\"${twitchClientId.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
     }
 
     buildTypes {
@@ -42,7 +48,7 @@ android {
     }
 
     buildFeatures {
-        buildConfig = false
+        buildConfig = true
     }
 }
 

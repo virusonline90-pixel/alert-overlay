@@ -100,14 +100,33 @@ app da Twitch, e não bugs que possam ser corrigidos dentro deste projeto.
 - **Áudio interno** (`MixAudioSource`/`InternalAudioSource`) exige Android 10+ e
   pode falhar em alguns fabricantes; nesse caso o app usa o microfone e avisa.
 - **Stream key:** fica apenas nas preferências privadas do app, não entra no
-  backup/exportação e não é enviada para nenhum servidor além da Twitch.
-- **Vinculação OAuth (Device Code Flow):** exige um app Twitch Developer do tipo
-  **Público** criado pelo usuário, para obter o Client ID (não é possível embutir
-  um Client ID sem registrar um app; não há Client Secret no APK). Os tokens de
-  acesso/refresh ficam nas mesmas preferências privadas, fora do backup e da
-  exportação. Para clientes públicos o refresh token é de uso único e expira após
-  30 dias inativo; o app renova sozinho e, se a sessão expirar, pede nova
-  vinculação. O app não controla mudanças na API/OAuth da Twitch.
+  backup/exportação e não é enviada para nenhum servidor além da Twitch. Com a
+  conta conectada, o app a obtém da API Helix (`/helix/streams/key`) usando o
+  `provider_token` da Twitch guardado pelo Supabase Auth e o cabeçalho
+  `Client-Id` (`TWITCH_CLIENT_ID` do build); a chave manual continua disponível.
+- **Login obrigatório com Supabase Auth (Twitch):** requer internet e o projeto
+  Supabase ativo. O plano Free do Supabase pode pausar projetos sem atividade e
+  tem cotas; não há garantia de disponibilidade do provedor. O app é cliente
+  público e contém apenas URL do projeto, chave `publishable`/`anon` e o Client ID
+  da Twitch (públicos); o Client Secret fica somente no painel Supabase e nunca no
+  APK/repositório. O app Twitch precisa ser criado pelo desenvolvedor (tipo
+  Confidential, 2FA na conta Twitch) com a Callback URL do Supabase; o retorno ao
+  app usa o deep link `gg.alertoverlay.app://auth/callback` cadastrado no Supabase.
+- **Perfis:** a tabela `profiles` (RLS por `auth.uid()`) guarda a identidade e é
+  criada por trigger; as configurações do overlay continuam locais neste estágio,
+  sem sincronização entre aparelhos.
+- **Token da Twitch (~4 h) e renovação:** o app tenta renovar a sessão no Supabase
+  e usa o `provider_token` retornado; porém o Supabase não renova automaticamente o
+  token do provedor Twitch no refresh (o refresh token da Twitch não é trocado
+  pelo GoTrue). Quando o token da Twitch expira (cerca de 4 h) ou a Helix retorna
+  401, a busca automática pede para sair e entrar novamente; a stream key já salva
+  continua valendo. O escopo `channel:read:stream_key` precisa ser autorizado no
+  login (o app o solicita via `scopes`); se a Twitch negar ou o app for alterado,
+  a busca falha e resta a chave manual.
+- **Logout:** chama o logout do Supabase (revogação da sessão) e apaga localmente
+  sessão, tokens do provedor e a sessão cifrada; a stream key salva nas
+  preferências do cartão de transmissão não é apagada pelo logout (pode ser
+  removida manualmente do campo).
 - Apps/jogos com `FLAG_SECURE` ou DRM (ex.: alguns players de vídeo) aparecem
   **pretos** na transmissão; não há como contornar isso por API.
 - O diagnóstico (`MediaProjection`) verifica se a janela de sobreposição entra na

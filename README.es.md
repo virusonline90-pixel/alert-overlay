@@ -10,9 +10,8 @@ URL predeterminada. Incluye un **Modo Juego** genérico (compatible con cualquie
 juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 `MediaProjection`.
 
-### Novedades de la versión 2.2.0
-- **2.5.0:** vinculación con la cuenta de Twitch mediante OAuth 2.0 (Device Code Flow): introduce el Client ID de una app Twitch Developer (tipo Público), autoriza en `twitch.tv/activate` y la app obtiene la stream key desde la API Helix — sin pegar la clave. Los tokens quedan solo en este dispositivo, fuera del backup; la clave manual sigue disponible.
-
+### Novedades de la versión 2.6.0
+- **2.6.0:** inicio de sesión obligatorio con la cuenta de Twitch mediante **Supabase Auth** (OAuth 2.0 + PKCE) y perfiles aislados por usuario en Supabase (RLS). La sesión y los tokens quedan cifrados con AES-GCM y una clave del Android Keystore, fuera del backup/exportación. Con la cuenta conectada, la app obtiene la **stream key automáticamente** desde la API Helix de Twitch (ámbito `channel:read:stream_key`), sin pegar la clave; la entrada manual sigue disponible. Configuración del backend en [`AUTH_SETUP.md`](AUTH_SETUP.md).
 - **2.4.0:** transmisión propia a Twitch por RTMP en la pestaña Sistema (captura de pantalla con `MediaProjection` + codificador RootEncoder), con calidad 480p/720p/1080p y audio (micrófono, interno o ambos). La stream key queda solo en este dispositivo y no entra en el backup/exportación.
 - **2.3.0:** el Modo Juego ya no tiene un interruptor maestro. Posicionamiento seguro, mostrar solo durante alertas, modo pasivo, reducir animaciones, ocultar controles y duración mínima ahora son opciones independientes; activa solo las que quieras.
 - **Corrección 2.2.5:** el widget ahora usa el ancho y el alto útiles de la ventana (zoom proporcional), la franja de 34 px de los controles se quita en Modo Juego y la escala de alerta de 10% a 200% se aplica al contenido sin recorte en el tamaño normal.
@@ -25,11 +24,12 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 - **Rangos por importe** (pequeño/mediano/grande) con duración, tamaño de alerta y sonido propios; un importe ilegible usa el rango pequeño.
 - **Importar/exportar ajustes** en JSON, con validación antes de aplicar y sin contraseñas ni tokens.
 - **Actualización obligatoria** con aviso de 2 días antes del bloqueo, notas de la release en el diálogo y verificación SHA-256 obligatoria.
-- **Cuenta de Twitch (OAuth 2.0, Device Code Flow)**: vinculación opcional mediante el Client ID de una app Twitch Developer (tipo Público), autorización en `twitch.tv/activate`, renovación automática del token y obtención de la stream key por la API Helix (ámbito `channel:read:stream_key`). Los tokens quedan en preferencias privadas, fuera del backup/exportación, con botón para desvincular.
+- **Inicio de sesión con Twitch (Supabase Auth)**: pantalla inicial obligatoria con **Iniciar sesión con Twitch** (OAuth oficial + PKCE); perfiles en Supabase con RLS; sesión y tokens cifrados por el Android Keystore; botón **Cerrar sesión** en la tarjeta de la cuenta.
+- **Stream key automática**: con la cuenta conectada, la app obtiene la clave desde la API Helix (`GET /helix/streams/key`) y rellena el campo; botón **Obtener stream key de la cuenta** y búsqueda antes de iniciar la transmisión. El ámbito `channel:read:stream_key` se solicita al iniciar sesión.
 - **Transmisión propia a Twitch (RTMP)**: pestaña Sistema → tarjeta **Transmisión a Twitch**. Captura la pantalla del dispositivo (incluido el overlay) con `MediaProjection` y la envía a `rtmp://live.twitch.tv/app/<stream key>`, sin necesidad de la app de Twitch. Calidad 480p/720p/1080p y audio (micrófono, interno o ambos; el interno requiere Android 10+). La stream key queda en preferencias privadas y **no** entra en el backup/exportación.
 - **Wrapper de Gradle 8.9** incluido en el proyecto para compilar con `./gradlew assembleDebug`.
 
-- **Paquete:** `gg.alertoverlay.app` (versión 2.5.0 / versionCode 19; paquete
+- **Paquete:** `gg.alertoverlay.app` (versión 2.6.0 / versionCode 20; paquete
   nuevo, instálalo como app nueva — no actualiza sobre el antiguo
   `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
@@ -37,7 +37,7 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
   trae ninguna URL predeterminada
 - **Descargar el APK listo (no hace falta compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `d85044f9a9da3dad4c490a9151e16e4216381b6db5eed0cb74b6ed43b8b81988`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `e05eba74dd0c59f49893abda2dbef739095b5707683e371ab0b1840b88bebaa3`)
 
 > Lee también [`LIMITACOES.md`](LIMITACOES.md) y
 > [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md) (por ahora en portugués). En
@@ -316,6 +316,12 @@ código Kotlin, genera el DEX con `d8`, empaqueta y firma con `apksigner` usando
 propio keystore de debug (`debug.keystore`, contraseña `android`, alias
 `androiddebugkey`).
 
+Para que el inicio de sesión y la stream key automática funcionen, configura el
+backend Supabase y la app de Twitch Developer según [`AUTH_SETUP.md`](AUTH_SETUP.md)
+y define `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `TWITCH_CLIENT_ID` antes de compilar
+(el script genera `BuildConfig.java` con esos valores). Sin ellas el APK compila,
+pero abre la pantalla de "servidor no configurado" y no obtiene la stream key.
+
 ---
 
 ## 4. Instalación y primer uso
@@ -323,7 +329,9 @@ propio keystore de debug (`debug.keystore`, contraseña `android`, alias
 1. Copia el APK al dispositivo e instálalo (permite "instalar apps desconocidas"
    para el gestor de archivos). Requiere Android 8.0+.
 2. Abre **Alert Overlay** (instálalo como app nueva; el paquete cambió a
-   `gg.alertoverlay.app`).
+   `gg.alertoverlay.app`). En la pantalla inicial, toca **Iniciar sesión con
+   Twitch** y autoriza en la página oficial de Twitch; la app solo se abre tras
+   validar la sesión (consulta [`AUTH_SETUP.md`](AUTH_SETUP.md)).
 3. Pestaña **Sistema** → **Conceder superposición** (Android abre "Mostrar sobre
    otras apps" → permite). Concede también notificaciones (Android 13+).
    Opcional: desactiva la optimización de batería para la app y activa "Iniciar
@@ -349,34 +357,31 @@ propio keystore de debug (`debug.keystore`, contraseña `android`, alias
 Alert Overlay transmite la pantalla a Twitch por RTMP por sí mismo, sin depender de
 la app oficial de Twitch.
 
-1. Abre **Sistema** → tarjeta **Transmisión a Twitch**.
-2. Elige una forma de obtener la stream key:
-   * **Vincular la cuenta (sin pegar la clave):** crea una app en
-     `dev.twitch.tv/console/apps` de tipo **Público** (no necesita Client Secret),
-     copia el **Client ID** en el campo de la tarjeta y toca **Vincular cuenta de
-     Twitch**. La app abre `twitch.tv/activate` con un código; inicia sesión en
-     Twitch, introduce el código y autoriza. La app obtiene la stream key desde la
-     API Helix automáticamente y rellena el campo. Los tokens OAuth quedan en
-     preferencias privadas del dispositivo, fuera del backup/exportación;
-     **Desvincular cuenta de Twitch** revoca y borra todo. El token de acceso dura
-     unas 4 h y se renueva solo (refresh token de un solo uso; si la sesión caduca,
-     vuelve a vincular).
-   * **Manual:** pega la **stream key** (Twitch → Panel del creador → Configuración
-     → Transmisión). Se guarda solo en este dispositivo (preferencias privadas) y
-     no entra en el backup/exportación.
-3. Elige la **calidad** (480p/720p/1080p) y el **audio** (micrófono, interno o
+1. Inicia sesión con tu cuenta de Twitch en la pantalla inicial de la app (obligatorio).
+2. Abre **Sistema** → tarjeta **Transmisión a Twitch**.
+3. La **stream key** se obtiene automáticamente de la cuenta conectada (API Helix de
+   Twitch, ámbito `channel:read:stream_key`) y se rellena en el campo; el botón
+   **Obtener stream key de la cuenta** repite la búsqueda cuando quieras. Si el campo
+   está vacío al tocar **Iniciar transmisión**, la app busca la clave antes de
+   conectar.
+   * Alternativa manual: pega la stream key (Twitch → Panel del creador →
+     Configuración → Transmisión). En ambos casos queda guardada solo en este
+     dispositivo (preferencias privadas) y no entra en el backup/exportación.
+4. Elige la **calidad** (480p/720p/1080p) y el **audio** (micrófono, interno o
    ambos). El audio interno/mixto requiere Android 10+; en versiones anteriores la
    app avisa y usa el micrófono.
-4. Toca **Iniciar transmisión**, acepta la captura de pantalla de Android y el
-   permiso de micrófono. Si la cuenta está vinculada y el campo de la clave está
-   vacío, la app obtiene la stream key antes de iniciar. El botón pasa a **Detener
-   transmisión** y la notificación muestra el estado.
-5. Abre tu directo en otro dispositivo para comprobarlo.
+5. Toca **Iniciar transmisión**, acepta la captura de pantalla de Android y el
+   permiso de micrófono. El botón pasa a **Detener transmisión** y la notificación
+   muestra el estado.
+6. Abre tu directo en otro dispositivo para comprobarlo.
 
-Limitaciones: las apps/juegos con `FLAG_SECURE` o DRM se ven en negro en la
-transmisión; Android pide consentimiento de captura en cada sesión; el micrófono es
-obligatorio cuando el audio está activado. El diagnóstico de captura sigue
-disponible para comprobar si el overlay entra en la proyección del sistema.
+Limitaciones: el token de Twitch dura unas 4 h; si expira, cierra sesión y vuelve a
+entrar para obtener una nueva stream key (la clave ya guardada sigue funcionando).
+El ámbito `channel:read:stream_key` debe autorizarse al iniciar sesión. Las
+apps/juegos con `FLAG_SECURE` o DRM se ven en negro en la transmisión; Android pide
+consentimiento de captura en cada sesión; el micrófono es obligatorio cuando el
+audio está activado. El diagnóstico de captura sigue disponible para comprobar si el
+overlay entra en la proyección del sistema.
 
 ## 6. Pruebas realizadas
 
@@ -417,3 +422,12 @@ Consulta [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md) (en portugués). En resume
 - El bridge JS acepta solo texto sanitizado y de tamaño limitado (sin HTML).
 - El historial de alertas y las capturas de diagnóstico quedan en el `filesDir`
   de la app.
+- **Cuenta y tokens:** el inicio de sesión usa Supabase Auth (PKCE) con el proveedor
+  Twitch; la contraseña nunca pasa por la app. La sesión, los tokens de Supabase y
+  los tokens del proveedor Twitch se cifran con AES-GCM con una clave del Android
+  Keystore, fuera del backup/exportación, y se borran al cerrar sesión (que también
+  llama al logout de Supabase). El APK contiene solo la URL del proyecto, la clave
+  `publishable`/`anon` y `TWITCH_CLIENT_ID` (públicos); el Client Secret queda solo
+  en Supabase.
+- **Stream key:** se usa solo para conectar al RTMP de Twitch, no entra en el
+  backup/exportación ni en logs, y solo se obtiene de la API oficial de Twitch.

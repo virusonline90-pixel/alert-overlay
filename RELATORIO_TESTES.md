@@ -1,6 +1,6 @@
 # Relatório de testes — Alert Overlay
 
-Data do ciclo de build: 2026-12-17
+Data do ciclo de build: 2026-12-19
 Ambiente: Infinix X6531 (Android 14, arm64) com Termux; sem root, sem adb, sem
 Android SDK x86_64. Ferramentas: OpenJDK 17/21, kotlinc 2.5.0, aapt2 16.0.0.4,
 d8 37.0.0, apksigner 0.9, zip/unzip, Gradle 9.9.4 (apenas para baixar
@@ -24,42 +24,47 @@ dependências).
 | Inspeção do conteúdo | `unzip -l` | OK — `AndroidManifest.xml`, `resources.arsc`, `classes.dex`, `assets/dom_observer.js`, `res/raw/alert_preview.wav`, layouts/drawables presentes |
 | Verificação de recursos referenciados | build falha se algum `@layout/@id/@string/@drawable` não existir | OK (link concluído) |
 
-APK final (build 26, versão 2.5.0): `AlertOverlay-debug.apk`, 9006299 bytes,
+APK final (build 27, versão 2.6.0): `AlertOverlay-debug.apk`, 9014491 bytes,
 SHA-256
-`d85044f9a9da3dad4c490a9151e16e4216381b6db5eed0cb74b6ed43b8b81988`
+`e05eba74dd0c59f49893abda2dbef739095b5707683e371ab0b1840b88bebaa3`
 (cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
-`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 19, versionName
-2.5.0, permissões `INTERNET`, `REQUEST_INSTALL_PACKAGES`, `RECORD_AUDIO`,
-`FOREGROUND_SERVICE_MICROPHONE`, `FOREGROUND_SERVICE_MEDIA_PROJECTION`),
-`apksigner verify` (v2 e v3 = true), serviço `TwitchStreamService`
-(`foregroundServiceType=0xa0`), classes `TwitchAuth`/`TwitchAuthStore` e
-endpoint `oauth2/device` no DEX, strings novas nos 3 idiomas (416 chaves por
-idioma, sem divergências).
+`aapt2 dump badging` (pacote `gg.alertoverlay.app`, versionCode 20, versionName
+2.6.0, permissões `INTERNET`, `REQUEST_INSTALL_PACKAGES`, `RECORD_AUDIO`,
+`FOREGROUND_SERVICE_MICROPHONE`, `FOREGROUND_SERVICE_MEDIA_PROJECTION`;
+launchable-activity `gg.alertoverlay.app.auth.TwitchLoginActivity`),
+`apksigner verify` (v2 e v3 = true), `SUPABASE_URL`
+(`https://rgrfpdvbyyvhmwdduzek.supabase.co`), chave `publishable` e
+`TWITCH_CLIENT_ID` embutidos em `classes9.dex` (Client Secret ausente),
+classes `SupabaseAuth`/`TwitchLoginActivity` no DEX, 430 chaves de string por
+idioma sem divergências.
 
-**Build 26 (2.5.0 — vinculação com a conta Twitch via OAuth 2.0):**
-- Novo `stream/TwitchAuth.kt`: Device Code Grant Flow (cliente público, sem
-  Client Secret) em `https://id.twitch.tv/oauth2/device` + polling em
-  `/oauth2/token` (`grant_type=urn:ietf:params:oauth:grant-type:device_code`),
-  renovação automática via refresh_token (rotativo), `GET /helix/users`,
-  `GET /helix/streams/key?broadcaster_id=...` (escopo
-  `channel:read:stream_key`) e revogação (melhor esforço) ao desvincular.
-  Tokens em SharedPreferences privadas `twitch_auth`, fora do
-  `SettingsJson`/backup; nenhum token vai para log ou mensagem de erro.
-- Cartão Transmissão para a Twitch (Sistema) ganhou campo de Client ID (app
-  Twitch Developer tipo Público), botões Vincular/Desvincular e Abrir
-  twitch.tv/activate, status da conta e código de autorização. Ao vincular, a
-  stream key é buscada e preenchida automaticamente; ao iniciar com a conta
-  vinculada e chave vazia, a chave é buscada antes de abrir a captura. A chave
-  manual continua funcionando.
-- 22 strings novas `twitch_auth_*`/`twitch_link*`/`twitch_client_id*` etc. nos
-  3 idiomas (PT/EN/ES); versão 2.5.0 / versionCode 19 em build.gradle.kts,
-  scripts/build-apk.sh e system_app_version.
-- Docs (README PT/EN/ES, LIMITACOES.md) atualizadas com o fluxo OAuth, Client
-  ID, escopos, prazos dos tokens e limitações.
-- Compilação estrutural validada; o fluxo OAuth real depende de um Client ID
-  de app Twitch Developer e do aparelho do usuário (não testado aqui).
-
-**Build 25 (2.4.0 — transmissão própria para a Twitch via RTMP):**
+**Build 27 (2.6.0 — login Twitch via Supabase Auth e stream key automática):**
+- Novo pacote `gg.alertoverlay.app.auth`: `AuthConfig` (URL, chave publicável e
+  `TWITCH_CLIENT_ID` via `BuildConfig`), `SecureAuthStorage` (AES-GCM com chave do
+  Android Keystore), `SupabaseAuth` (OAuth Twitch via Supabase com PKCE,
+  `scopes=channel:read:stream_key`, troca de código, validação `/auth/v1/user`,
+  refresh de sessão, logout, e busca da stream key em `/helix/users` +
+  `/helix/streams/key`), `TwitchLoginActivity` (launcher obrigatório, deep link
+  `gg.alertoverlay.app://auth/callback`).
+- Cartão de conta Twitch (Sair da conta) na aba Sistema e **login obrigatório**
+  na abertura; migration `supabase/migrations/001_profiles.sql` (`profiles` + RLS
+  + trigger); `AUTH_SETUP.md` com o passo a passo.
+- Build manual (`scripts/build-apk.sh`) passou a gerar `BuildConfig.java` com
+  `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `TWITCH_CLIENT_ID` (ambiente ou
+  `~/.gradle/gradle.properties`); Gradle atualizado com os mesmos campos.
+- Busca automática da stream key ao abrir o cartão (campo vazio), botão **Obter
+  stream key da conta** e busca antes de iniciar a transmissão; falhas mostram
+  mensagens traduzidas.
+- 36 strings novas (`auth_*`, `twitch_fetch_key`, `twitch_key_fetch_*`) nos 3
+  idiomas (PT/EN/ES), 430 chaves por idioma sem divergências.
+- Backend criado e configurado em 2026-12-19/20 via API Supabase (organização
+  Alert Overlay, projeto `alert-overlay` em `sa-east-1`, `profiles` aplicada,
+  provedor Twitch ativo, redirect `gg.alertoverlay.app://auth/callback`
+  permitido); redirecionamento OAuth verificado com `HTTP 302` para
+  `id.twitch.tv` com escopos `user:read:email channel:read:stream_key` e
+  credenciais Twitch validadas via `client_credentials` (`HTTP 200`).
+- Login real no aparelho, leitura da stream key e transmissão não foram testados
+  neste ambiente (sem adb/root).
 
 **Build 25 (2.4.0 — transmissão própria para a Twitch via RTMP):**
 - Dependência RootEncoder `2.5.4-1.8.22` (JitPack) resolvida em `tools/deps/out`

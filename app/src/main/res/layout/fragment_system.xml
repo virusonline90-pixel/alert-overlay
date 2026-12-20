@@ -15,6 +15,42 @@
         <com.google.android.material.card.MaterialCardView
             style="@style/Widget.LivePix.Card"
             android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    style="@style/TextAppearance.LivePix.Title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/auth_card_title" />
+
+                <TextView
+                    android:id="@+id/txtAuthAccount"
+                    style="@style/TextAppearance.LivePix.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/auth_account_default" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAuthLogout"
+                    style="@style/Widget.LivePix.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/auth_logout" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.LivePix.Card"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
             <LinearLayout
@@ -186,61 +222,6 @@
                     android:layout_marginTop="6dp"
                     android:text="@string/system_twitch_desc" />
 
-                <TextView
-                    style="@style/TextAppearance.LivePix.Label"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="@string/twitch_auth_title" />
-
-                <TextView
-                    style="@style/TextAppearance.LivePix.Body"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/twitch_auth_desc" />
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/twitchClientIdLayout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:hint="@string/twitch_client_id_hint">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/editTwitchClientId"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:inputType="textNoSuggestions"
-                        android:maxLines="1" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-                <TextView
-                    android:id="@+id/txtTwitchAccount"
-                    style="@style/TextAppearance.LivePix.Body"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="@string/twitch_not_linked" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnTwitchActivate"
-                    style="@style/Widget.LivePix.FilledButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="@string/twitch_open_activate"
-                    android:visibility="gone" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnTwitchLink"
-                    style="@style/Widget.LivePix.OutlinedButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="@string/twitch_link" />
-
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/twitchKeyLayout"
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
@@ -306,6 +287,14 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="@string/twitch_start" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnTwitchFetchKey"
+                    style="@style/Widget.LivePix.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/twitch_fetch_key" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnTwitchDashboard"

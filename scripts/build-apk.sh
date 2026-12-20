@@ -87,8 +87,48 @@ aapt2 link -o "$BUILD/apk/base.apk" \
   --custom-package gg.alertoverlay.app \
   --extra-packages "$EXTRA_PKGS" \
   --min-sdk-version 26 --target-sdk-version 34 \
-  --version-code 19 --version-name 2.5.0 \
+  --version-code 20 --version-name 2.6.0 \
   --auto-add-overlay
+
+step "Gerando BuildConfig.java"
+# Le SUPABASE_URL / SUPABASE_ANON_KEY de variaveis de ambiente ou de
+# ~/.gradle/gradle.properties (ou GRADLE_PROPERTIES). Nunca versionar segredos.
+gradle_prop() {
+  local key="$1"
+  local file="${GRADLE_PROPERTIES:-$HOME/.gradle/gradle.properties}"
+  [ -f "$file" ] || return 0
+  sed -n -E "s/^[[:space:]]*${key}[[:space:]]*=[[:space:]]*(.*)$/\1/p" "$file" \
+    | tail -1 | tr -d '\r' | sed -E 's/^"(.*)"$/\1/'
+}
+SUPABASE_URL_VAL="${SUPABASE_URL:-$(gradle_prop SUPABASE_URL)}"
+SUPABASE_ANON_KEY_VAL="${SUPABASE_ANON_KEY:-$(gradle_prop SUPABASE_ANON_KEY)}"
+SUPABASE_URL_ESC="${SUPABASE_URL_VAL//\\/\\\\}"
+SUPABASE_URL_ESC="${SUPABASE_URL_ESC//\"/\\\"}"
+SUPABASE_ANON_ESC="${SUPABASE_ANON_KEY_VAL//\\/\\\\}"
+SUPABASE_ANON_ESC="${SUPABASE_ANON_ESC//\"/\\\"}"
+TWITCH_CLIENT_ID_VAL="${TWITCH_CLIENT_ID:-$(gradle_prop TWITCH_CLIENT_ID)}"
+TWITCH_CLIENT_ID_ESC="${TWITCH_CLIENT_ID_VAL//\\/\\\\}"
+TWITCH_CLIENT_ID_ESC="${TWITCH_CLIENT_ID_ESC//\"/\\\"}"
+BUILD_CONFIG_DIR="$BUILD/gen/gg/alertoverlay/app"
+mkdir -p "$BUILD_CONFIG_DIR"
+cat > "$BUILD_CONFIG_DIR/BuildConfig.java" <<JAVA
+package gg.alertoverlay.app;
+
+public final class BuildConfig {
+    public static final boolean DEBUG = true;
+    public static final String SUPABASE_URL = "${SUPABASE_URL_ESC}";
+    public static final String SUPABASE_ANON_KEY = "${SUPABASE_ANON_ESC}";
+    public static final String TWITCH_CLIENT_ID = "${TWITCH_CLIENT_ID_ESC}";
+
+    private BuildConfig() {}
+}
+JAVA
+if [ -z "$SUPABASE_URL_VAL" ] || [ -z "$SUPABASE_ANON_KEY_VAL" ]; then
+  echo "AVISO: SUPABASE_URL/SUPABASE_ANON_KEY ausentes; o APK mostrara a tela de servidor nao configurado."
+fi
+if [ -z "$TWITCH_CLIENT_ID_VAL" ]; then
+  echo "AVISO: TWITCH_CLIENT_ID ausente; a stream key nao podera ser obtida automaticamente."
+fi
 
 step "Compilando R.java"
 javac -source 17 -target 17 -cp "$ANDROID_JAR" -d "$BUILD/rclasses" \
