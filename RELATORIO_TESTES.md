@@ -89,6 +89,9 @@ divergências, `system_app_version` = Alert Overlay 2.7.1 nos 3 idiomas,
   começa em paisagem. `onNewBitrate` registra no Logcat bitrate e quadros de
   vídeo enviados/descartados (`getSentVideoFrames`/`getDroppedVideoFrames`).
 - Versão 2.7.1 / versionCode 31. Teste real no aparelho pendente.
+- Release `v2.7.1` publicada no GitHub com o `AlertOverlay-debug.apk`
+  (9047340 bytes, digest `sha256:7cebd527ae96f91184571300ea03757f06e1d632c73106dfe2ccc1d769cfce24`),
+  usada pela atualização obrigatória via `/releases/latest`.
 
 APK final (build 37, versão 2.7.0): `AlertOverlay-debug.apk`, 9043244 bytes,
 SHA-256
