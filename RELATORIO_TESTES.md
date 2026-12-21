@@ -86,6 +86,9 @@ divergências, `system_app_version` = Alert Overlay 2.7.3 nos 3 idiomas.
   `ic_launcher_background.xml` `#061321`); `bg_list_item.xml` e
   `bg_preview.xml` agora usam os tokens de cor.
 - Teste real no aparelho pendente.
+- Release `v2.7.3` publicada no GitHub com o `AlertOverlay-debug.apk`
+  (9051436 bytes, digest `sha256:bfe0e83b0631509b5c07dcfa1ebca9aa66ac9120893e45cb60ffc484122df6cd`),
+  usada pela atualização obrigatória via `/releases/latest`.
 
 APK final (build 39, versão 2.7.2): `AlertOverlay-debug.apk`, 9051436 bytes,
 SHA-256
