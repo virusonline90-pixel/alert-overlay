@@ -94,6 +94,9 @@ Overlay 2.7.0 nos 3 idiomas.
   novo guia `PASSO_A_PASSO_TWITCH.md`; `CORRECAO_TWITCH_CONNECTING.md` e READMEs
   PT/EN/ES atualizados. Versão 2.7.0 / versionCode 30.
 - Transmissão real segue dependendo de teste no aparelho.
+- Release `v2.7.0` publicada no GitHub com o `AlertOverlay-debug.apk`
+  (9043244 bytes, digest `sha256:a246459a7ba4d1663e48b14303562672c2966effd91ee9e9db28d2e86d7ed9e4`),
+  usada pela atualização obrigatória via `/releases/latest`.
 
 APK final (build 36, versão 2.6.9): `AlertOverlay-debug.apk`, 9039148 bytes,
 SHA-256
