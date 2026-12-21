@@ -10,6 +10,9 @@ includes a generic **Game Mode** (compatible with any game, with no
 title-specific exclusivity) and a **capture diagnostic** based on
 `MediaProjection`.
 
+### What is new in 2.7.3
+- **2.7.3 (Ocean Redesign theme):** new ocean-blue palette applied across the app and launcher icon (background `#061321`, surfaces `#0B2035`/`#123451`, primary `#087CCB`, accent `#20D7E8`); light status/navigation bar icons and `bg_list_item`/`bg_preview` using the shared color tokens. No functional changes.
+
 ### What is new in 2.7.2
 - **2.7.2 (Twitch live diagnostics):** while streaming, the status line also shows what the Twitch API sees: `Twitch: live · N viewers` or `Twitch has not detected the live yet` (refreshed every 15 s via `/helix/streams`). `RtmpsTunnel` logs to Logcat (tag `RtmpsTunnel`) how many bytes were forwarded every 5 s, to confirm data is leaving the tunnel.
 
@@ -63,13 +66,13 @@ title-specific exclusivity) and a **capture diagnostic** based on
 - **Built-in Twitch streaming (RTMP)**: System tab → **Stream to Twitch** card. Captures the device screen (including the overlay) with `MediaProjection` and sends it to `rtmps://ingest.global-contribute.live-video.net:443/app/<stream key> (RTMPS/TLS; fallback `rtmp://sae10.contribute.live-video.net:1935/app/`)`, with no need for the Twitch app. Quality 480p/720p/1080p and audio (microphone, internal or both; internal requires Android 10+). The stream key stays in private preferences and is **not** included in backups/exports.
 - **Gradle 8.9 wrapper** included in the project, so `./gradlew assembleDebug` works.
 
-- **Package:** `gg.alertoverlay.app` (version 2.7.2 / versionCode 32; new package,
+- **Package:** `gg.alertoverlay.app` (version 2.7.3 / versionCode 33; new package,
   install it as a new app — it does not update over the old `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL:** set by the user for each window (**Windows** tab); the app ships with no default URL
 - **Download the ready-made APK (no build required):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (local build: `AlertOverlay-debug.apk`; SHA-256 `1073f662ed6c40abe3535a1f7c8cb5b10482fd47195873b95686968e08b4dc88`)
+  (local build: `AlertOverlay-debug.apk`; SHA-256 `bfe0e83b0631509b5c07dcfa1ebca9aa66ac9120893e45cb60ffc484122df6cd`)
 
 > Also read [`LIMITACOES.md`](LIMITACOES.md) and [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md)
 > (currently in Portuguese). In short: the APK was compiled and structurally

@@ -44,3 +44,11 @@ A correção foi integrada e compilada no Termux como versão 2.6.5 (versionCode
 - **Status com o que a Twitch enxerga:** durante a live, a linha de status consulta `/helix/streams` (via `SupabaseAuth.fetchLiveInfo`) a cada 15 s e mostra `Twitch: ao vivo · N espectadores`, `Twitch ainda não detectou a live` ou `Não foi possível consultar a Twitch`. Ajuda a separar "app transmitindo" de "Twitch reconhecendo a live".
 - **Túnel:** `RtmpsTunnel` registra no Logcat (tag `RtmpsTunnel`) os bytes encaminhados a cada 5 s e o total ao encerrar.
 - Versão 2.7.2 / versionCode 32.
+
+## 2.7.3 — tema Ocean Redesign
+
+- Paleta Ocean (`colors.xml`): `lp_bg #061321`, `lp_surface #0B2035`, `lp_surface_high #123451`, `lp_primary #087CCB`, `lp_accent #20D7E8` e demais tokens ajustados.
+- `themes.xml`: `colorSecondaryContainer` usa `lp_primary_container`, `haloColor` `#3320D7E8` e ícones claros nas barras de status/navegação.
+- `ic_launcher_foreground.xml`/`ic_launcher_background.xml`: ícone na paleta Ocean.
+- `bg_list_item.xml` e `bg_preview.xml` passam a usar os tokens de cor.
+- Nenhuma mudança funcional. Versão 2.7.3 / versionCode 33.

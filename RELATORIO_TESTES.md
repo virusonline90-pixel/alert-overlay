@@ -65,6 +65,28 @@ SHA-256
 `apksigner verify` (v2 e v3 = true), `system_app_version` = Alert Overlay 2.6.4
 nos 3 idiomas.
 
+APK final (build 40, versão 2.7.3): `AlertOverlay-debug.apk`, 9051436 bytes,
+SHA-256
+`bfe0e83b0631509b5c07dcfa1ebca9aa66ac9120893e45cb60ffc484122df6cd`
+(cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
+`aapt2 dump badging` (`gg.alertoverlay.app`, versionCode 33, versionName 2.7.3),
+`apksigner verify` (v2 e v3 = true), 457 chaves de string por idioma sem
+divergências, `system_app_version` = Alert Overlay 2.7.3 nos 3 idiomas.
+
+**Build 40 (2.7.3 — tema Ocean Redesign):**
+- Pacote `AlertOverlay-Ocean-Redesign.zip` aplicado sobre a 2.7.2: somente
+  recursos visuais (sem mudanças de código).
+- `colors.xml`: paleta Ocean (`lp_bg #061321`, `lp_surface #0B2035`,
+  `lp_surface_high #123451`, `lp_primary #087CCB`, `lp_accent #20D7E8`,
+  `lp_primary_container #123E62`, `lp_outline #205477` etc.).
+- `themes.xml`: `colorSecondaryContainer` = `lp_primary_container`,
+  `haloColor` `#3320D7E8`, `windowLightStatusBar`/`windowLightNavigationBar`
+  falsos.
+- Ícone (`ic_launcher_foreground.xml` `#FF20D7E8`/`#FF087CCB`,
+  `ic_launcher_background.xml` `#061321`); `bg_list_item.xml` e
+  `bg_preview.xml` agora usam os tokens de cor.
+- Teste real no aparelho pendente.
+
 APK final (build 39, versão 2.7.2): `AlertOverlay-debug.apk`, 9051436 bytes,
 SHA-256
 `1073f662ed6c40abe3535a1f7c8cb5b10482fd47195873b95686968e08b4dc88`

@@ -8,7 +8,7 @@
         <item name="colorOnPrimaryContainer">@color/lp_on_surface</item>
         <item name="colorSecondary">@color/lp_accent</item>
         <item name="colorOnSecondary">@color/lp_on_accent</item>
-        <item name="colorSecondaryContainer">#12384A</item>
+        <item name="colorSecondaryContainer">@color/lp_primary_container</item>
         <item name="colorOnSecondaryContainer">@color/lp_on_surface</item>
         <item name="android:colorBackground">@color/lp_bg</item>
         <item name="colorSurface">@color/lp_surface</item>
@@ -17,7 +17,9 @@
         <item name="colorOnSurfaceVariant">@color/lp_on_surface_variant</item>
         <item name="colorOutline">@color/lp_outline</item>
         <item name="android:statusBarColor">@color/lp_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
         <item name="android:navigationBarColor">@color/lp_surface</item>
+        <item name="android:windowLightNavigationBar">false</item>
         <item name="android:textColorPrimary">@color/lp_on_surface</item>
         <item name="android:textColorSecondary">@color/lp_on_surface_variant</item>
     </style>
@@ -65,7 +67,7 @@
         <item name="thumbColor">@color/lp_accent</item>
         <item name="trackColorActive">@color/lp_primary</item>
         <item name="trackColorInactive">@color/lp_outline</item>
-        <item name="haloColor">#338B5CF6</item>
+        <item name="haloColor">#3320D7E8</item>
     </style>
 
 </resources>
