@@ -16,6 +16,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.pedro.common.AudioCodec
@@ -106,6 +107,12 @@ class TwitchStreamService : Service(), ConnectChecker {
     private var streamRotation = 0
     private var endpointIndex = 0
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    /** Remove a stream key de qualquer texto antes de ir para o Logcat. */
+    private fun safe(text: String?): String {
+        val t = text.orEmpty()
+        return if (streamKeyValue.isNotBlank()) t.replace(streamKeyValue, "***") else t
+    }
     // Endpoints publicados pela Twitch: ingest global seguro e ingest regional
     // de São Paulo como fallback para usuários no Brasil.
     private val endpoints = listOf(
@@ -243,7 +250,8 @@ class TwitchStreamService : Service(), ConnectChecker {
         stream = generic
         var prepared = runCatching {
             prepareStream(generic, streamQuality, streamRotation, streamFps, streamAudioRate)
-        }.getOrDefault(false)
+        }.onFailure { Log.e(TAG, "prepare falhou (audio=$audioMode)", it) }.getOrDefault(false)
+        Log.i(TAG, "prepare ok=$prepared quality=$streamQuality fps=${streamFps.value} audio=$audioMode")
         if (!prepared && isInternalAudioMode() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             runCatching { generic.release() }
             TwitchStreamController.update(
@@ -254,7 +262,8 @@ class TwitchStreamService : Service(), ConnectChecker {
             stream = generic
             prepared = runCatching {
                 prepareStream(generic, streamQuality, streamRotation, streamFps, streamAudioRate)
-            }.getOrDefault(false)
+            }.onFailure { Log.e(TAG, "prepare (fallback microfone) falhou", it) }.getOrDefault(false)
+            Log.i(TAG, "prepare fallback ok=$prepared")
         }
         if (!prepared) {
             throw IllegalStateException(getString(R.string.twitch_err_prepare))
@@ -277,11 +286,13 @@ class TwitchStreamService : Service(), ConnectChecker {
             getString(R.string.twitch_connecting_fmt, if (endpointIndex == 0) "RTMPS" else "RTMP")
         )
         notifyStatus(getString(R.string.twitch_notif_connecting))
+        Log.i(TAG, "startStream endpoint=${endpoints[endpointIndex]} (tentativa ${endpointIndex + 1}/${endpoints.size})")
         generic.startStream(endpoints[endpointIndex] + streamKeyValue)
         mainHandler.postDelayed(connectionTimeout, connectionTimeoutMs)
     }
 
     private fun failStream(reason: String) {
+        Log.e(TAG, "failStream: ${safe(reason)}")
         mainHandler.removeCallbacks(connectionTimeout)
         retryingEndpoint = false
         failureInProgress = false
@@ -409,11 +420,13 @@ class TwitchStreamService : Service(), ConnectChecker {
     // ------------------------------------------------------------ ConnectChecker
 
     override fun onConnectionStarted(url: String) {
+        Log.i(TAG, "onConnectionStarted endpoint=${endpoints[endpointIndex]}")
         TwitchStreamController.update(TwitchStreamStatus.PREPARING)
         notifyStatus(getString(R.string.twitch_notif_connecting))
     }
 
     override fun onConnectionSuccess() {
+        Log.i(TAG, "onConnectionSuccess: ao vivo em ${endpoints[endpointIndex]}")
         mainHandler.removeCallbacks(connectionTimeout)
         retryingEndpoint = false
         failureInProgress = false
@@ -423,6 +436,7 @@ class TwitchStreamService : Service(), ConnectChecker {
 
     override fun onConnectionFailed(reason: String) {
         // Callback do RootEncoder pode chegar fora da main thread.
+        Log.w(TAG, "onConnectionFailed endpoint=${endpoints[endpointIndex]} motivo=${safe(reason)}")
         failureInProgress = true
         mainHandler.post { handleConnectionFailure(reason) }
     }
@@ -463,6 +477,7 @@ class TwitchStreamService : Service(), ConnectChecker {
     }
 
     override fun onDisconnect() {
+        Log.i(TAG, "onDisconnect status=${TwitchStreamController.state.value.status}")
         // Durante a conexao/retentativa o RtmpClient pode chamar onDisconnect
         // junto com onConnectionFailed; nesse caso o erro/fallback e' tratado
         // em onConnectionFailed e nao podemos encerrar como "Parado".
@@ -476,6 +491,7 @@ class TwitchStreamService : Service(), ConnectChecker {
     }
 
     override fun onAuthError() {
+        Log.e(TAG, "onAuthError (chave de transmissao recusada)")
         TwitchStreamController.update(
             TwitchStreamStatus.ERROR,
             getString(R.string.twitch_err_auth)

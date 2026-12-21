@@ -10,6 +10,9 @@ URL predeterminada. Incluye un **Modo Juego** genérico (compatible con cualquie
 juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 `MediaProjection`.
 
+### Novedades de la versión 2.6.8
+- **2.6.8 (diagnóstico de la transmisión):** la transmisión a Twitch ahora registra pasos de diagnóstico en Logcat (preparación del codificador, inicio de la conexión, fallo/fallback de ingest, desconexión y error de autenticación) para facilitar la identificación de problemas en el dispositivo. Las reglas de ProGuard también se actualizaron para preservar RootEncoder en compilaciones release.
+
 ### Novedades de la versión 2.6.7
 - **2.6.7 (más opciones de directo):** la tarjeta **Transmisión a Twitch** incorpora nuevos ajustes: fotogramas por segundo **30/60 fps** (60 fps disponible en 720p/1080p; 480p sigue en 30 fps), calidad del audio (**96/128/160 kbps**), cuenta regresiva antes de iniciar (**desactivada, 3 s, 5 s o 10 s**), opción **mantener la pantalla encendida durante la transmisión** y contador de tiempo del directo en el estado. Las preferencias se guardan en el dispositivo.
 
@@ -48,7 +51,7 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 - **Transmisión propia a Twitch (RTMP)**: pestaña Sistema → tarjeta **Transmisión a Twitch**. Captura la pantalla del dispositivo (incluido el overlay) con `MediaProjection` y la envía a `rtmps://ingest.global-contribute.live-video.net:443/app/<stream key> (RTMPS/TLS; fallback `rtmp://sae10.contribute.live-video.net:1935/app/`)`, sin necesidad de la app de Twitch. Calidad 480p/720p/1080p y audio (micrófono, interno o ambos; el interno requiere Android 10+). La stream key queda en preferencias privadas y **no** entra en el backup/exportación.
 - **Wrapper de Gradle 8.9** incluido en el proyecto para compilar con `./gradlew assembleDebug`.
 
-- **Paquete:** `gg.alertoverlay.app` (versión 2.6.7 / versionCode 27; paquete
+- **Paquete:** `gg.alertoverlay.app` (versión 2.6.8 / versionCode 28; paquete
   nuevo, instálalo como app nueva — no actualiza sobre el antiguo
   `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
@@ -56,7 +59,7 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
   trae ninguna URL predeterminada
 - **Descargar el APK listo (no hace falta compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `34a8e05e89a3d4b99cb3132bf915c41d65f181f438850f1151e2cfeb279c0665`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `dc2b059069e5ac2277c78ce36d750113ea8b3b3907265706255d6ef6e21ab137`)
 
 > Lee también [`LIMITACOES.md`](LIMITACOES.md) y
 > [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md) (por ahora en portugués). En

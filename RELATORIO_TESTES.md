@@ -65,6 +65,23 @@ SHA-256
 `apksigner verify` (v2 e v3 = true), `system_app_version` = Alert Overlay 2.6.4
 nos 3 idiomas.
 
+APK final (build 35, versão 2.6.8): `AlertOverlay-debug.apk`, 9035052 bytes,
+SHA-256
+`dc2b059069e5ac2277c78ce36d750113ea8b3b3907265706255d6ef6e21ab137`
+(cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
+`aapt2 dump badging` (`gg.alertoverlay.app`, versionCode 28, versionName 2.6.8),
+`apksigner verify` (v2 e v3 = true), mensagens de diagnóstico da transmissão
+presentes no DEX, `system_app_version` = Alert Overlay 2.6.8 nos 3 idiomas.
+
+**Build 35 (2.6.8 — diagnóstico da transmissão e ProGuard):**
+- Aplicadas as duas mudanças extras do pacote
+  `/storage/emulated/0/Download/alert-overlay-main (3).zip`:
+  `TwitchStreamService` com registros de diagnóstico no Logcat (prepare,
+  conexão, fallback, disconnect e auth, mascarando a stream key nos textos) e
+  `app/proguard-rules.pro` com `-keep class com.pedro.** { *; }` e
+  `-dontwarn com.pedro.**` para o RootEncoder em builds release.
+- Versão 2.6.8 / versionCode 28; READMEs PT/EN/ES atualizados.
+
 APK final (build 34, versão 2.6.7): `AlertOverlay-debug.apk`, 9039148 bytes,
 SHA-256
 `34a8e05e89a3d4b99cb3132bf915c41d65f181f438850f1151e2cfeb279c0665`
