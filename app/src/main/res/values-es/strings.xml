@@ -172,6 +172,8 @@
     <string name="twitch_err_all_endpoints">Error de conexión: %1$s (alternativo: %2$s)</string>
     <string name="twitch_probing">Probando conexión con Twitch…</string>
     <string name="twitch_err_probe_fmt">No se puede conectar con los servidores de Twitch: %1$s. Revisa internet, DNS, VPN/firewall y la fecha/hora del dispositivo.</string>
+    <string name="twitch_err_dropped">La conexión con Twitch se perdió durante la transmisión. Inicia de nuevo.</string>
+    <string name="twitch_err_tunnel_fmt">Falló la conexión segura (RTMPS) con Twitch: %1$s</string>
     <string name="twitch_err_auth">Stream key de Twitch inválida o no autorizada.</string>
     <string name="twitch_internal_audio_fallback">El audio interno requiere Android 10 o superior; usando el micrófono.</string>
     <string name="twitch_permission_mic">Permite el micrófono para transmitir con audio.</string>
@@ -185,7 +187,7 @@
     <string name="twitch_notif_stop">Detener</string>
     <string name="system_perf_title">Ahorro de recursos</string>
     <string name="system_perf_desc">El overlay es un WebView por ventana que carga la URL configurada. Para reducir el consumo: usa menos ventanas, activa el Modo Juego con \'Mostrar overlay solo durante alertas\' y \'Reducir animaciones\', desactiva el overlay cuando no estés transmitiendo y evita anchos muy grandes. El overlay no solicita ubicación, cámara, micrófono, contactos ni accesibilidad.</string>
-    <string name="system_app_version">Alert Overlay 2.6.9</string>
+    <string name="system_app_version">Alert Overlay 2.7.0</string>
     <string name="system_url_note">Cada ventana carga la URL http/https que definas en la pestaña Ventanas. No hay URL predeterminada integrada.</string>
     <string name="window_title">Ventanas flotantes</string>
     <string name="window_intro">Cada ventana tiene su propia URL, tamaño, posición y estilo de alerta. Hasta 3 ventanas simultáneas. A continuación están los ajustes de la ventana seleccionada.</string>

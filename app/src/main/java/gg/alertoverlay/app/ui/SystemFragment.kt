@@ -488,7 +488,7 @@ class SystemFragment : Fragment() {
             Build.VERSION.RELEASE,
             Build.VERSION.SDK_INT,
             Build.SUPPORTED_ABIS.firstOrNull() ?: "?"
-        )
+        ) + nscTag()
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -558,6 +558,18 @@ class SystemFragment : Fragment() {
             String.format(Locale.US, "%02d:%02d", m, s)
         }
     }
+
+    /**
+     * Diagnostico: a config de rede antiga bloqueava cleartext so' para twitch.tv
+     * (domain-config), o que quebra o RTMPS. Se twitch.tv estiver bloqueado e
+     * outro dominio nao, o APK instalado ainda tem a config antiga.
+     */
+    private fun nscTag(): String = runCatching {
+        val policy = android.security.NetworkSecurityPolicy.getInstance()
+        val twitch = policy.isCleartextTrafficPermitted("twitch.tv")
+        val other = policy.isCleartextTrafficPermitted("example.invalid")
+        if (twitch == other) " · NSC ok" else " · NSC ANTIGO (domain-config presente)"
+    }.getOrDefault("")
 
     private fun launchStreamProjection() {
         val mpm = requireContext()

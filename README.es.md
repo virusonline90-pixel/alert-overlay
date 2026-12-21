@@ -10,6 +10,9 @@ URL predeterminada. Incluye un **Modo Juego** genérico (compatible con cualquie
 juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 `MediaProjection`.
 
+### Novedades de la versión 2.7.0
+- **2.7.0 (transmisión RTMPS rehacida):** el nuevo `RtmpsTunnel` hace que RootEncoder hable RTMP solo con `127.0.0.1` y retransmite los bytes por una conexión TLS hasta Twitch, resolviendo el error de `checkServerTrusted` causado por la configuración de red por dominio. La sonda de ingest prueba RTMPS y RTMP antes de la captura, con mensajes específicos para DNS, puerto bloqueado, TLS y caída durante el directo. 60 fps ahora usa un bitrate 50% mayor (hasta 6 Mbps), y la pestaña Sistema muestra `NSC ok` junto a la versión. Guía completa en [`PASSO_A_PASSO_TWITCH.md`](PASSO_A_PASSO_TWITCH.md).
+
 ### Novedades de la versión 2.6.9
 - **2.6.9 (sonda de ingest):** antes de iniciar la captura de pantalla, la app prueba DNS, TCP y TLS de los servidores de ingest de Twitch y elige el primero que responde; si ninguno responde, la pantalla muestra el motivo (DNS, puerto bloqueado o TLS) en lugar de quedarse en “Conectando”. En Android 14+ la app ya no recrea la captura para probar otro ingest; por debajo de esa versión el fallback continúa. Se añade `TwitchIngestProbe.kt` y mensajes nuevos en PT/EN/ES.
 
@@ -54,7 +57,7 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 - **Transmisión propia a Twitch (RTMP)**: pestaña Sistema → tarjeta **Transmisión a Twitch**. Captura la pantalla del dispositivo (incluido el overlay) con `MediaProjection` y la envía a `rtmps://ingest.global-contribute.live-video.net:443/app/<stream key> (RTMPS/TLS; fallback `rtmp://sae10.contribute.live-video.net:1935/app/`)`, sin necesidad de la app de Twitch. Calidad 480p/720p/1080p y audio (micrófono, interno o ambos; el interno requiere Android 10+). La stream key queda en preferencias privadas y **no** entra en el backup/exportación.
 - **Wrapper de Gradle 8.9** incluido en el proyecto para compilar con `./gradlew assembleDebug`.
 
-- **Paquete:** `gg.alertoverlay.app` (versión 2.6.9 / versionCode 29; paquete
+- **Paquete:** `gg.alertoverlay.app` (versión 2.7.0 / versionCode 30; paquete
   nuevo, instálalo como app nueva — no actualiza sobre el antiguo
   `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
@@ -62,7 +65,7 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
   trae ninguna URL predeterminada
 - **Descargar el APK listo (no hace falta compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `2cac0d95ade377292ea283e4a090ef9283ed3a2a7334d597a58530bd93f091f6`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `a246459a7ba4d1663e48b14303562672c2966effd91ee9e9db28d2e86d7ed9e4`)
 
 > Lee también [`LIMITACOES.md`](LIMITACOES.md) y
 > [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md) (por ahora en portugués). En

@@ -1,66 +1,66 @@
 package gg.alertoverlay.app.stream
 
-import android.util.Log
+import java.io.IOException
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
-import java.net.URI
-import javax.net.ssl.SSLSocket
-import javax.net.ssl.SSLSocketFactory
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import javax.net.ssl.SSLException
+
+/**
+ * Servidor de ingest da Twitch. [secure] = RTMPS (via [RtmpsTunnel]); caso
+ * contrario RTMP simples.
+ */
+data class IngestTarget(
+    val label: String,
+    val host: String,
+    val port: Int,
+    val secure: Boolean
+)
 
 data class ProbeResult(val reachable: Boolean, val detail: String)
 
 /**
- * Teste de rede ANTES de iniciar a captura de tela: DNS, TCP e (para rtmps) TLS.
+ * Teste de rede ANTES de iniciar a captura de tela: DNS, TCP e (RTMPS) TLS com
+ * validacao de certificado.
  *
- * No Android 14+ o MediaProjection so' pode criar uma VirtualDisplay uma vez,
- * entao nao da' para "tentar de novo" com outro ingest depois que a captura
- * comecou. Por isso o ingest e' escolhido aqui, antes, e o motivo da falha
- * (DNS, porta bloqueada, TLS) aparece na tela em vez de "Conectando" eterno.
- *
- * Deve ser chamado fora da main thread. Nao recebe nem registra a stream key.
+ * No Android 14+ o MediaProjection so' pode criar uma VirtualDisplay; nao da'
+ * para recomecar a captura com outro servidor depois que ela iniciou. Por isso
+ * o servidor e' escolhido aqui, e o motivo de uma falha (DNS, porta bloqueada,
+ * TLS) aparece na tela. Deve rodar fora da main thread. Nunca recebe a stream key.
  */
 object TwitchIngestProbe {
-    private const val TAG = "TwitchIngestProbe"
     private const val TIMEOUT_MS = 6_000
 
-    fun probe(endpointUrl: String): ProbeResult {
-        val uri = runCatching { URI(endpointUrl) }.getOrNull()
-        val host = uri?.host
-        if (uri == null || host.isNullOrBlank()) {
-            return ProbeResult(false, "invalid endpoint")
-        }
-        val secure = uri.scheme.equals("rtmps", ignoreCase = true)
-        val port = if (uri.port > 0) uri.port else if (secure) 443 else 1935
+    // O endereco "global" da Twitch (documentado em dev.twitch.tv) escolhe o
+    // servidor mais proximo. RTMPS primeiro; RTMP simples so' se o RTMPS estiver
+    // bloqueado na rede do usuario.
+    val targets: List<IngestTarget> = listOf(
+        IngestTarget("RTMPS", "ingest.global-contribute.live-video.net", 443, true),
+        IngestTarget("RTMP", "ingest.global-contribute.live-video.net", 1935, false)
+    )
 
-        val address = try {
-            InetAddress.getByName(host)
-        } catch (t: Throwable) {
-            Log.w(TAG, "DNS falhou para $host", t)
-            return ProbeResult(false, "DNS failed for $host")
-        }
-
-        val socket = Socket()
+    fun probe(target: IngestTarget): ProbeResult {
+        val where = "${target.host}:${target.port}"
         return try {
-            socket.connect(InetSocketAddress(address, port), TIMEOUT_MS)
-            if (secure) {
-                val factory = SSLSocketFactory.getDefault() as SSLSocketFactory
-                val ssl = factory.createSocket(socket, host, port, true) as SSLSocket
-                ssl.soTimeout = TIMEOUT_MS
-                try {
-                    ssl.startHandshake()
-                } catch (t: Throwable) {
-                    Log.w(TAG, "TLS falhou em $host:$port", t)
-                    return ProbeResult(false, "TLS failed on $host:$port (${t.javaClass.simpleName})")
-                }
+            if (target.secure) {
+                SecureSocketConnector.connect(target.host, target.port, TIMEOUT_MS).close()
+            } else {
+                val address = InetAddress.getByName(target.host)
+                Socket().use { it.connect(InetSocketAddress(address, target.port), TIMEOUT_MS) }
             }
-            Log.i(TAG, "ok $host:$port (${address.hostAddress})")
-            ProbeResult(true, "ok $host:$port")
-        } catch (t: Throwable) {
-            Log.w(TAG, "TCP falhou em $host:$port", t)
-            ProbeResult(false, "TCP blocked or unreachable $host:$port (${t.javaClass.simpleName})")
-        } finally {
-            runCatching { socket.close() }
+            ProbeResult(true, "ok ${target.label} $where")
+        } catch (e: UnknownHostException) {
+            ProbeResult(false, "${target.label}: DNS failed for ${target.host}")
+        } catch (e: SSLException) {
+            ProbeResult(false, "${target.label}: TLS failed on $where (${e.javaClass.simpleName})")
+        } catch (e: SocketTimeoutException) {
+            ProbeResult(false, "${target.label}: timeout on $where")
+        } catch (e: IOException) {
+            ProbeResult(false, "${target.label}: port blocked or unreachable $where (${e.javaClass.simpleName})")
+        } catch (e: Throwable) {
+            ProbeResult(false, "${target.label}: ${e.javaClass.simpleName} on $where")
         }
     }
 }

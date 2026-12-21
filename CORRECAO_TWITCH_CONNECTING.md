@@ -21,3 +21,13 @@ A correção foi integrada e compilada no Termux como versão 2.6.5 (versionCode
 - **Diagnóstico:** logs no Logcat com a tag `TwitchStreamService` e `TwitchIngestProbe` (a stream key é mascarada). Exceções do `prepareVideo/prepareAudio` agora são registradas.
 - **ProGuard:** regras do RootEncoder para o build release.
 - Não compilado nem testado em aparelho neste ambiente.
+
+## 2.7.0 — sistema de transmissão refeito
+
+- **Túnel TLS próprio (`RtmpsTunnel`)**: o RootEncoder agora fala RTMP simples com `127.0.0.1:<porta>` (só dentro do aparelho) e o app repassa tudo por uma conexão TLS até a Twitch, validando certificado e hostname com o TrustManager do sistema. O RTMPS continua criptografado na internet e o app deixa de depender do TrustManager interno do RootEncoder (origem do erro "Domain specific configurations require that hostname aware checkServerTrusted…").
+- **Teste de rede antes de capturar (`TwitchIngestProbe`)**: DNS, TCP e TLS no ingest global da Twitch. Só se o RTMPS estiver bloqueado na rede usa RTMP simples (porta 1935). Se nada responder, o motivo aparece na tela.
+- **Sem troca de servidor após iniciar a captura**: no Android 14+ o `MediaProjection` só aceita uma `VirtualDisplay`.
+- **Erros claros**: falha do túnel, queda no meio da live e timeout de 30 s têm mensagem própria; tudo vai para o Logcat (tags `TwitchStreamService`, `RtmpsTunnel`) com a stream key mascarada.
+- **60 fps**: bitrate sobe 50% (máximo 6 Mbps).
+- Aba Sistema mostra `NSC ok` ou `NSC ANTIGO` ao lado da versão (diagnóstico da config de rede).
+- Teste unitário `RtmpsTunnelTest`. Não compilado nem testado em aparelho neste ambiente.

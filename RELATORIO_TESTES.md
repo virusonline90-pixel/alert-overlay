@@ -65,6 +65,36 @@ SHA-256
 `apksigner verify` (v2 e v3 = true), `system_app_version` = Alert Overlay 2.6.4
 nos 3 idiomas.
 
+APK final (build 37, versão 2.7.0): `AlertOverlay-debug.apk`, 9043244 bytes,
+SHA-256
+`a246459a7ba4d1663e48b14303562672c2966effd91ee9e9db28d2e86d7ed9e4`
+(cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
+`aapt2 dump badging` (`gg.alertoverlay.app`, versionCode 30, versionName 2.7.0),
+`apksigner verify` (v2 e v3 = true), `RtmpsTunnel` e `SecureSocketConnector`
+presentes no DEX, `network_security_config.xml` só com `base-config`,
+453 chaves de string por idioma sem divergências, `system_app_version` = Alert
+Overlay 2.7.0 nos 3 idiomas.
+
+**Build 37 (2.7.0 — túnel RTMPS e sonda de ingest atualizada):**
+- Aplicadas as mudanças do pacote `/storage/emulated/0/alert-overlay-main.zip`
+  sobre a 2.6.9: novo `stream/RtmpsTunnel.kt` (`SecureSocketConnector` com TLS e
+  validação de hostname; servidor local em `127.0.0.1` que repassa os bytes por
+  TLS até a Twitch; `RtmpsTunnel` aceita uma conexão e fecha nos dois sentidos),
+  novo `stream/RtmpsTunnelTest.kt`.
+- `TwitchStreamService` refeito nesse fluxo: sonda DNS/TCP/TLS em
+  `ingest.global-contribute.live-video.net` (RTMPS 443 e, se bloqueado, RTMP
+  1935), escolha do ingest antes da captura, URL local
+  `rtmp://127.0.0.1:<porta>/app/<stream key>` no RTMPS, timeout de 30 s, erros
+  de túnel/quebra/timeout com mensagens próprias, bitrate 50% maior em 60 fps
+  (máx. 6 Mbps) e logs no Logcat com a stream key mascarada.
+- `network_security_config.xml` sem `<domain-config>` (apenas `base-config`),
+  corrigindo a exigência de `checkServerTrusted` com hostname no RootEncoder.
+- `SystemFragment` mostra `NSC ok`/`NSC ANTIGO` ao lado da versão; strings
+  novas `twitch_err_dropped` e `twitch_err_tunnel_fmt` nos 3 idiomas (PT/EN/ES);
+  novo guia `PASSO_A_PASSO_TWITCH.md`; `CORRECAO_TWITCH_CONNECTING.md` e READMEs
+  PT/EN/ES atualizados. Versão 2.7.0 / versionCode 30.
+- Transmissão real segue dependendo de teste no aparelho.
+
 APK final (build 36, versão 2.6.9): `AlertOverlay-debug.apk`, 9039148 bytes,
 SHA-256
 `2cac0d95ade377292ea283e4a090ef9283ed3a2a7334d597a58530bd93f091f6`

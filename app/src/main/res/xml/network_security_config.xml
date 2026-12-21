@@ -1,14 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- URLs configuradas pelo usuario podem usar http:// -->
+    <!--
+        URLs configuradas pelo usuario podem usar http://.
+
+        IMPORTANTE: NAO adicione <domain-config> aqui. Com qualquer regra por
+        dominio, o Android passa a exigir checkServerTrusted(chain, authType, host)
+        (hostname aware) em toda conexao TLS, e o TrustManager usado pelo
+        RootEncoder no RTMPS chama a versao sem hostname. Resultado:
+        "Domain specific configurations require that hostname aware
+        checkServerTrusted(X509Certificate[], String, String) is used"
+        e a live da Twitch nunca conecta. Supabase e Twitch ja usam https://
+        no codigo (AuthConfig.isConfigured exige https).
+    -->
     <base-config cleartextTrafficPermitted="true">
         <trust-anchors>
             <certificates src="system" />
         </trust-anchors>
     </base-config>
-    <!-- Supabase Auth/REST e API da Twitch nunca em texto claro -->
-    <domain-config cleartextTrafficPermitted="false">
-        <domain includeSubdomains="true">supabase.co</domain>
-        <domain includeSubdomains="true">twitch.tv</domain>
-    </domain-config>
 </network-security-config>
