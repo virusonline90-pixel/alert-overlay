@@ -65,6 +65,31 @@ SHA-256
 `apksigner verify` (v2 e v3 = true), `system_app_version` = Alert Overlay 2.6.4
 nos 3 idiomas.
 
+APK final (build 38, versão 2.7.1): `AlertOverlay-debug.apk`, 9047340 bytes,
+SHA-256
+`7cebd527ae96f91184571300ea03757f06e1d632c73106dfe2ccc1d769cfce24`
+(cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
+`aapt2 dump badging` (`gg.alertoverlay.app`, versionCode 31, versionName 2.7.1),
+`apksigner verify` (v2 e v3 = true), 454 chaves de string por idioma sem
+divergências, `system_app_version` = Alert Overlay 2.7.1 nos 3 idiomas,
+`twitch_status_live_bitrate_fmt` presente em PT/EN/ES.
+
+**Build 38 (2.7.1 — cronômetro da live e orientação da captura):**
+- `TwitchStreamController`: estado ganhou `liveStartedAtElapsed` (gravado uma
+  vez ao entrar em LIVE e mantido enquanto LIVE) e `bitrateKbps` com
+  `updateBitrate`; `update()` limpa ambos ao sair de LIVE.
+- `SystemFragment`: o cronômetro da live usa `st.liveStartedAtElapsed`, então
+  continua de onde estava se a tela/atividade for recriada (sair e voltar,
+  "não manter atividades" etc.) enquanto o serviço segue transmitindo; a linha
+  de status mostra `… · N kbps` quando o encoder informa bitrate. Nova string
+  `twitch_status_live_bitrate_fmt` nos 3 idiomas (454 chaves por idioma).
+- `TwitchStreamService`: após `prepareVideo`, fixa `autoHandleOrientation=false`
+  e `setCameraOrientation(0)` no `GlStreamInterface`, como no exemplo oficial do
+  RootEncoder para `ScreenSource`, evitando vídeo girado/esticado quando a live
+  começa em paisagem. `onNewBitrate` registra no Logcat bitrate e quadros de
+  vídeo enviados/descartados (`getSentVideoFrames`/`getDroppedVideoFrames`).
+- Versão 2.7.1 / versionCode 31. Teste real no aparelho pendente.
+
 APK final (build 37, versão 2.7.0): `AlertOverlay-debug.apk`, 9043244 bytes,
 SHA-256
 `a246459a7ba4d1663e48b14303562672c2966effd91ee9e9db28d2e86d7ed9e4`

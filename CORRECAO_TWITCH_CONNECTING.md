@@ -31,3 +31,10 @@ A correção foi integrada e compilada no Termux como versão 2.6.5 (versionCode
 - **60 fps**: bitrate sobe 50% (máximo 6 Mbps).
 - Aba Sistema mostra `NSC ok` ou `NSC ANTIGO` ao lado da versão (diagnóstico da config de rede).
 - Teste unitário `RtmpsTunnelTest`. Não compilado nem testado em aparelho neste ambiente.
+
+## 2.7.1 — cronômetro da live e orientação da captura
+
+- **Cronômetro:** o horário de início da live passou a ficar em `TwitchStreamController` (`liveStartedAtElapsed`), não mais só no fragmento. Se a tela do app for recriada (sair e voltar, "não manter atividades", rotação etc.) o tempo continua de onde estava enquanto o serviço segue transmitindo.
+- **Bitrate na tela:** `onNewBitrate` atualiza o controlador e a linha de status mostra `… · N kbps`; o Logcat registra bitrate e quadros de vídeo enviados/descartados (`getSentVideoFrames`/`getDroppedVideoFrames`).
+- **Orientação no modo paisagem:** depois do `prepareVideo`, `setAutoHandleOrientation(false)` e `setCameraOrientation(0)`, conforme o exemplo oficial do RootEncoder para `ScreenSource`, evitando imagem girada/esticada quando a live começa em paisagem.
+- Versão 2.7.1 / versionCode 31.

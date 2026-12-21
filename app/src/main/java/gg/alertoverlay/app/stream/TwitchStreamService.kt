@@ -30,6 +30,7 @@ import com.pedro.encoder.input.sources.audio.MixAudioSource
 import com.pedro.encoder.input.sources.audio.NoAudioSource
 import com.pedro.encoder.input.sources.video.ScreenSource
 import com.pedro.library.generic.GenericStream
+import com.pedro.library.view.GlStreamInterface
 import gg.alertoverlay.app.MainActivity
 import gg.alertoverlay.app.R
 import gg.alertoverlay.app.capture.CaptureDiagnosticService
@@ -321,6 +322,13 @@ class TwitchStreamService : Service(), ConnectChecker {
         // do encoder do aparelho (que poderia escolher H.265 em alguns modelos).
         generic.setVideoCodec(VideoCodec.H264)
         generic.setAudioCodec(AudioCodec.AAC)
+        // ScreenSource: quem manda na orientacao e' o MediaProjection. O
+        // prepareVideo(rotation=0) deixava a camera em 270 graus e o video
+        // saia girado/esticado no modo paisagem.
+        (generic.getGlInterface() as? GlStreamInterface)?.apply {
+            autoHandleOrientation = false
+            setCameraOrientation(0)
+        }
         generic.getGlInterface().setForceRender(true, 15)
         acquireStreamLocks()
 
@@ -549,5 +557,15 @@ class TwitchStreamService : Service(), ConnectChecker {
 
     override fun onAuthSuccess() = Unit
 
-    override fun onNewBitrate(bitrate: Long) = Unit
+    override fun onNewBitrate(bitrate: Long) {
+        val kbps = (bitrate / 1000L).toInt().coerceAtLeast(0)
+        TwitchStreamController.updateBitrate(kbps)
+        val stats = runCatching {
+            val c = stream?.getStreamClient()
+            c?.let {
+                "${it.getSentVideoFrames()} quadros de video enviados, ${it.getDroppedVideoFrames()} descartados"
+            }
+        }.getOrNull()
+        Log.i(TAG, "onNewBitrate: ${kbps} kbps${if (stats != null) " ($stats)" else ""}")
+    }
 }

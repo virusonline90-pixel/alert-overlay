@@ -10,6 +10,9 @@ includes a generic **Game Mode** (compatible with any game, with no
 title-specific exclusivity) and a **capture diagnostic** based on
 `MediaProjection`.
 
+### What is new in 2.7.1
+- **2.7.1 (timer and video):** the live timer now stores its start time in the stream controller, so it keeps counting if the app screen is recreated/closed and reopened during the live. While live, the status line also shows the bitrate reported by the encoder (e.g. `2,500 kbps`) to help tell whether video is being sent; Logcat (tag `TwitchStreamService`) logs bitrate and sent/dropped video frames. In landscape the capture is no longer rotated/stretched (camera orientation fixed at 0, as RootEncoder recommends for `ScreenSource`).
+
 ### What is new in 2.7.0
 - **2.7.0 (RTMPS streaming reworked):** a new `RtmpsTunnel` makes RootEncoder speak plain RTMP with `127.0.0.1` and relays the bytes over a TLS connection to Twitch, fixing the `checkServerTrusted` error caused by per-domain network configuration. The ingest probe tests RTMPS and RTMP before capture, with specific messages for DNS, blocked port, TLS and mid-stream drops. 60 fps now uses a 50% higher bitrate (up to 6 Mbps), and the System tab shows `NSC ok` next to the version. Full guide in [`PASSO_A_PASSO_TWITCH.md`](PASSO_A_PASSO_TWITCH.md).
 
@@ -57,13 +60,13 @@ title-specific exclusivity) and a **capture diagnostic** based on
 - **Built-in Twitch streaming (RTMP)**: System tab → **Stream to Twitch** card. Captures the device screen (including the overlay) with `MediaProjection` and sends it to `rtmps://ingest.global-contribute.live-video.net:443/app/<stream key> (RTMPS/TLS; fallback `rtmp://sae10.contribute.live-video.net:1935/app/`)`, with no need for the Twitch app. Quality 480p/720p/1080p and audio (microphone, internal or both; internal requires Android 10+). The stream key stays in private preferences and is **not** included in backups/exports.
 - **Gradle 8.9 wrapper** included in the project, so `./gradlew assembleDebug` works.
 
-- **Package:** `gg.alertoverlay.app` (version 2.7.0 / versionCode 30; new package,
+- **Package:** `gg.alertoverlay.app` (version 2.7.1 / versionCode 31; new package,
   install it as a new app — it does not update over the old `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL:** set by the user for each window (**Windows** tab); the app ships with no default URL
 - **Download the ready-made APK (no build required):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (local build: `AlertOverlay-debug.apk`; SHA-256 `a246459a7ba4d1663e48b14303562672c2966effd91ee9e9db28d2e86d7ed9e4`)
+  (local build: `AlertOverlay-debug.apk`; SHA-256 `7cebd527ae96f91184571300ea03757f06e1d632c73106dfe2ccc1d769cfce24`)
 
 > Also read [`LIMITACOES.md`](LIMITACOES.md) and [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md)
 > (currently in Portuguese). In short: the APK was compiled and structurally

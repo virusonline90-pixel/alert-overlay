@@ -458,14 +458,25 @@ class SystemFragment : Fragment() {
                         TwitchStreamStatus.LIVE -> {
                             if (liveTimerJob?.isActive != true) {
                                 liveTimerJob = launch {
-                                    val startedAt = SystemClock.elapsedRealtime()
+                                    val startedAt = st.liveStartedAtElapsed
+                                        ?: SystemClock.elapsedRealtime()
                                     while (isActive) {
                                         val secs =
                                             (SystemClock.elapsedRealtime() - startedAt) / 1000L
-                                        txtStreamStatus.text = getString(
+                                        val base = getString(
                                             R.string.twitch_status_live_elapsed_fmt,
                                             formatElapsed(secs)
                                         )
+                                        val kbps = TwitchStreamController.state.value.bitrateKbps
+                                        txtStreamStatus.text = if (kbps > 0) {
+                                            getString(
+                                                R.string.twitch_status_live_bitrate_fmt,
+                                                base,
+                                                kbps
+                                            )
+                                        } else {
+                                            base
+                                        }
                                         delay(1000L)
                                     }
                                 }

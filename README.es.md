@@ -10,6 +10,9 @@ URL predeterminada. Incluye un **Modo Juego** genérico (compatible con cualquie
 juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 `MediaProjection`.
 
+### Novedades de la versión 2.7.1
+- **2.7.1 (cronómetro y vídeo):** el cronómetro del directo ahora guarda la hora de inicio en el controlador de la transmisión, así que sigue contando si la pantalla de la app se recrea/cierra y se reabre durante el directo. Mientras el directo está activo, la línea de estado muestra también el bitrate informado por el encoder (p. ej. `2.500 kbps`), útil para saber si el vídeo se está enviando; el Logcat (etiqueta `TwitchStreamService`) registra bitrate y fotogramas de vídeo enviados/descartados. En horizontal la captura ya no sale girada/estirada (orientación de cámara fijada en 0, como recomienda RootEncoder para `ScreenSource`).
+
 ### Novedades de la versión 2.7.0
 - **2.7.0 (transmisión RTMPS rehacida):** el nuevo `RtmpsTunnel` hace que RootEncoder hable RTMP solo con `127.0.0.1` y retransmite los bytes por una conexión TLS hasta Twitch, resolviendo el error de `checkServerTrusted` causado por la configuración de red por dominio. La sonda de ingest prueba RTMPS y RTMP antes de la captura, con mensajes específicos para DNS, puerto bloqueado, TLS y caída durante el directo. 60 fps ahora usa un bitrate 50% mayor (hasta 6 Mbps), y la pestaña Sistema muestra `NSC ok` junto a la versión. Guía completa en [`PASSO_A_PASSO_TWITCH.md`](PASSO_A_PASSO_TWITCH.md).
 
@@ -57,7 +60,7 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 - **Transmisión propia a Twitch (RTMP)**: pestaña Sistema → tarjeta **Transmisión a Twitch**. Captura la pantalla del dispositivo (incluido el overlay) con `MediaProjection` y la envía a `rtmps://ingest.global-contribute.live-video.net:443/app/<stream key> (RTMPS/TLS; fallback `rtmp://sae10.contribute.live-video.net:1935/app/`)`, sin necesidad de la app de Twitch. Calidad 480p/720p/1080p y audio (micrófono, interno o ambos; el interno requiere Android 10+). La stream key queda en preferencias privadas y **no** entra en el backup/exportación.
 - **Wrapper de Gradle 8.9** incluido en el proyecto para compilar con `./gradlew assembleDebug`.
 
-- **Paquete:** `gg.alertoverlay.app` (versión 2.7.0 / versionCode 30; paquete
+- **Paquete:** `gg.alertoverlay.app` (versión 2.7.1 / versionCode 31; paquete
   nuevo, instálalo como app nueva — no actualiza sobre el antiguo
   `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
@@ -65,7 +68,7 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
   trae ninguna URL predeterminada
 - **Descargar el APK listo (no hace falta compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `a246459a7ba4d1663e48b14303562672c2966effd91ee9e9db28d2e86d7ed9e4`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `7cebd527ae96f91184571300ea03757f06e1d632c73106dfe2ccc1d769cfce24`)
 
 > Lee también [`LIMITACOES.md`](LIMITACOES.md) y
 > [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md) (por ahora en portugués). En
