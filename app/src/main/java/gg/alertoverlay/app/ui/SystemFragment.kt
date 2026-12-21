@@ -68,6 +68,8 @@ class SystemFragment : Fragment() {
     private var pendingStreamSettings: TwitchStreamSettings? = null
     private var countdownJob: Job? = null
     private var liveTimerJob: Job? = null
+    private var twitchInfoJob: Job? = null
+    private var twitchLiveText: String? = null
 
     private val streamMicLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -449,6 +451,9 @@ class SystemFragment : Fragment() {
                     if (st.status != TwitchStreamStatus.LIVE) {
                         liveTimerJob?.cancel()
                         liveTimerJob = null
+                        twitchInfoJob?.cancel()
+                        twitchInfoJob = null
+                        twitchLiveText = null
                     }
                     when (st.status) {
                         TwitchStreamStatus.IDLE -> txtStreamStatus.text =
@@ -468,7 +473,7 @@ class SystemFragment : Fragment() {
                                             formatElapsed(secs)
                                         )
                                         val kbps = TwitchStreamController.state.value.bitrateKbps
-                                        txtStreamStatus.text = if (kbps > 0) {
+                                        val line = if (kbps > 0) {
                                             getString(
                                                 R.string.twitch_status_live_bitrate_fmt,
                                                 base,
@@ -477,7 +482,37 @@ class SystemFragment : Fragment() {
                                         } else {
                                             base
                                         }
+                                        val info = twitchLiveText
+                                        txtStreamStatus.text = if (info != null) {
+                                            line + "\n" + info
+                                        } else {
+                                            line
+                                        }
                                         delay(1000L)
+                                    }
+                                }
+                            }
+                            if (twitchInfoJob?.isActive != true) {
+                                twitchInfoJob = launch {
+                                    // Da' tempo para a Twitch detectar a publicacao.
+                                    delay(8_000L)
+                                    while (isActive) {
+                                        twitchLiveText = try {
+                                            val info = SupabaseAuth.fetchLiveInfo(requireContext())
+                                            if (info.live) {
+                                                getString(
+                                                    R.string.twitch_status_twitch_live_fmt,
+                                                    info.viewers
+                                                )
+                                            } else {
+                                                getString(R.string.twitch_status_twitch_offline)
+                                            }
+                                        } catch (e: CancellationException) {
+                                            throw e
+                                        } catch (e: Exception) {
+                                            getString(R.string.twitch_status_twitch_unknown)
+                                        }
+                                        delay(15_000L)
                                     }
                                 }
                             }
@@ -529,8 +564,11 @@ class SystemFragment : Fragment() {
     override fun onDestroyView() {
         countdownJob?.cancel()
         liveTimerJob?.cancel()
+        twitchInfoJob?.cancel()
         countdownJob = null
         liveTimerJob = null
+        twitchInfoJob = null
+        twitchLiveText = null
         super.onDestroyView()
     }
 

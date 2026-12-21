@@ -155,6 +155,10 @@
     <string name="twitch_keep_screen_on">Manter a tela ligada durante a transmissão</string>
     <string name="twitch_status_live_elapsed_fmt">Transmitindo para a Twitch há %1$s.</string>
     <string name="twitch_status_live_bitrate_fmt">%1$s · %2$d kbps</string>
+
+    <string name="twitch_status_twitch_live_fmt">Twitch: ao vivo · %1$d espectadores</string>
+    <string name="twitch_status_twitch_offline">Twitch ainda não detectou a live</string>
+    <string name="twitch_status_twitch_unknown">Não foi possível consultar a Twitch</string>
     <string name="twitch_remember">Lembrar a chave neste aparelho</string>
     <string name="twitch_open_dashboard">Abrir painel da Twitch</string>
     <string name="twitch_start">Iniciar transmissão</string>
@@ -188,7 +192,7 @@
     <string name="twitch_notif_stop">Parar</string>
     <string name="system_perf_title">Economia de recursos</string>
     <string name="system_perf_desc">O overlay é uma WebView por janela carregando a URL configurada. Para reduzir consumo: use menos janelas, ative o Modo Jogo com \'Mostrar somente durante alertas\' e \'Reduzir animações\', desative o overlay quando não estiver transmitindo e evite larguras muito grandes. O overlay não solicita localização, câmera, microfone, contatos ou acessibilidade.</string>
-    <string name="system_app_version">Alert Overlay 2.7.1</string>
+    <string name="system_app_version">Alert Overlay 2.7.2</string>
     <string name="system_url_note">Cada janela carrega a URL http/https que você definir na aba Janelas. Não há URL padrão embutida.</string>
     <string name="window_title">Janelas flutuantes</string>
     <string name="window_intro">Cada janela tem URL, tamanho, posição e estilo de alerta próprios. Até 3 janelas simultâneas. A seguir estão as configurações da janela selecionada.</string>

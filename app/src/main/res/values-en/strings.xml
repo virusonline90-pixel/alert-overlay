@@ -155,6 +155,10 @@
     <string name="twitch_keep_screen_on">Keep the screen on while streaming</string>
     <string name="twitch_status_live_elapsed_fmt">Streaming to Twitch for %1$s.</string>
     <string name="twitch_status_live_bitrate_fmt">%1$s · %2$d kbps</string>
+
+    <string name="twitch_status_twitch_live_fmt">Twitch: live · %1$d viewers</string>
+    <string name="twitch_status_twitch_offline">Twitch has not detected the live yet</string>
+    <string name="twitch_status_twitch_unknown">Could not query Twitch</string>
     <string name="twitch_remember">Remember the key on this device</string>
     <string name="twitch_open_dashboard">Open Twitch dashboard</string>
     <string name="twitch_start">Start stream</string>
@@ -188,7 +192,7 @@
     <string name="twitch_notif_stop">Stop</string>
     <string name="system_perf_title">Resource saving</string>
     <string name="system_perf_desc">The overlay is one WebView per window loading the configured URL. To reduce resource usage: use fewer windows, enable Game Mode with \'Show overlay only during alerts\' and \'Reduce animations\', disable the overlay when not streaming and avoid very large widths. The overlay does not request location, camera, microphone, contacts or accessibility.</string>
-    <string name="system_app_version">Alert Overlay 2.7.1</string>
+    <string name="system_app_version">Alert Overlay 2.7.2</string>
     <string name="system_url_note">Each window loads the http/https URL you set in the Windows tab. There is no built-in default URL.</string>
     <string name="window_title">Floating windows</string>
     <string name="window_intro">Each window has its own URL, size, position and alert style. Up to 3 simultaneous windows. Below are the settings for the selected window.</string>

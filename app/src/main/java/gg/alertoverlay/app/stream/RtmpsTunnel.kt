@@ -117,12 +117,20 @@ class RtmpsTunnel(
         Thread({
             val buffer = ByteArray(16 * 1024)
             var reason: String? = null
+            var forwarded = 0L
+            var lastLog = System.nanoTime()
             try {
                 while (true) {
                     val n = input.read(buffer)
                     if (n < 0) break
                     output.write(buffer, 0, n)
                     output.flush()
+                    forwarded += n
+                    val now = System.nanoTime()
+                    if (now - lastLog >= 5_000_000_000L) {
+                        log("tunel $name: $forwarded bytes encaminhados")
+                        lastLog = now
+                    }
                 }
             } catch (t: Throwable) {
                 if (!closed.get()) {
@@ -130,6 +138,7 @@ class RtmpsTunnel(
                     log("tunel $reason")
                 }
             }
+            if (forwarded > 0L) log("tunel $name encerrado: $forwarded bytes no total")
             close(reason)
         }, "rtmps-tunnel-$name").apply {
             isDaemon = true

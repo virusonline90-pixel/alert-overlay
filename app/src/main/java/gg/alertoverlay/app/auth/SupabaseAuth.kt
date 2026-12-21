@@ -178,6 +178,44 @@ object SupabaseAuth {
         return fresh
     }
 
+    data class TwitchLiveInfo(val live: Boolean, val viewers: Int)
+
+    /** Consulta /helix/streams para saber se a Twitch ja detecta a live e quantos espectadores ha. */
+    suspend fun fetchLiveInfo(context: Context): TwitchLiveInfo = withContext(Dispatchers.IO) {
+        check(AuthConfig.canFetchStreamKey) { context.getString(R.string.auth_error_twitch_client_id) }
+        val session = SecureAuthStorage.load(context)
+            ?: error(context.getString(R.string.auth_error_not_logged_in))
+        var token = providerToken(context, session, forceRefresh = false)
+        try {
+            requestLiveInfo(context, token)
+        } catch (_: ProviderTokenExpired) {
+            token = providerToken(context, session, forceRefresh = true)
+            requestLiveInfo(context, token)
+        }
+    }
+
+    private fun requestLiveInfo(context: Context, providerToken: String): TwitchLiveInfo {
+        val headers = mapOf(
+            "Client-Id" to AuthConfig.twitchClientId,
+            "Authorization" to "Bearer $providerToken"
+        )
+        val users = helixGet(context, "https://api.twitch.tv/helix/users", headers)
+        val broadcasterId = users.optJSONArray("data")?.optJSONObject(0)?.optString("id").orEmpty()
+        if (broadcasterId.isBlank()) {
+            throw IllegalStateException(context.getString(R.string.auth_error_stream_key_no_user))
+        }
+        val streams = helixGet(
+            context,
+            "https://api.twitch.tv/helix/streams?user_id=${Uri.encode(broadcasterId)}",
+            headers
+        )
+        val first = streams.optJSONArray("data")?.optJSONObject(0)
+        return TwitchLiveInfo(
+            live = first != null && first.optString("type") == "live",
+            viewers = first?.optInt("viewer_count", 0) ?: 0
+        )
+    }
+
     private fun requestStreamKey(context: Context, providerToken: String): String {
         val headers = mapOf(
             "Client-Id" to AuthConfig.twitchClientId,

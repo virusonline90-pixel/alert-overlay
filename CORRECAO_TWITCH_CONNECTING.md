@@ -38,3 +38,9 @@ A correção foi integrada e compilada no Termux como versão 2.6.5 (versionCode
 - **Bitrate na tela:** `onNewBitrate` atualiza o controlador e a linha de status mostra `… · N kbps`; o Logcat registra bitrate e quadros de vídeo enviados/descartados (`getSentVideoFrames`/`getDroppedVideoFrames`).
 - **Orientação no modo paisagem:** depois do `prepareVideo`, `setAutoHandleOrientation(false)` e `setCameraOrientation(0)`, conforme o exemplo oficial do RootEncoder para `ScreenSource`, evitando imagem girada/esticada quando a live começa em paisagem.
 - Versão 2.7.1 / versionCode 31.
+
+## 2.7.2 — diagnóstico da live na Twitch
+
+- **Status com o que a Twitch enxerga:** durante a live, a linha de status consulta `/helix/streams` (via `SupabaseAuth.fetchLiveInfo`) a cada 15 s e mostra `Twitch: ao vivo · N espectadores`, `Twitch ainda não detectou a live` ou `Não foi possível consultar a Twitch`. Ajuda a separar "app transmitindo" de "Twitch reconhecendo a live".
+- **Túnel:** `RtmpsTunnel` registra no Logcat (tag `RtmpsTunnel`) os bytes encaminhados a cada 5 s e o total ao encerrar.
+- Versão 2.7.2 / versionCode 32.

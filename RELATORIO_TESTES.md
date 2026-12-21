@@ -65,6 +65,29 @@ SHA-256
 `apksigner verify` (v2 e v3 = true), `system_app_version` = Alert Overlay 2.6.4
 nos 3 idiomas.
 
+APK final (build 39, versão 2.7.2): `AlertOverlay-debug.apk`, 9051436 bytes,
+SHA-256
+`1073f662ed6c40abe3535a1f7c8cb5b10482fd47195873b95686968e08b4dc88`
+(cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
+`aapt2 dump badging` (`gg.alertoverlay.app`, versionCode 32, versionName 2.7.2),
+`apksigner verify` (v2 e v3 = true), 457 chaves de string por idioma sem
+divergências, `system_app_version` = Alert Overlay 2.7.2 nos 3 idiomas,
+novas strings `twitch_status_twitch_live_fmt`, `twitch_status_twitch_offline`
+e `twitch_status_twitch_unknown` em PT/EN/ES.
+
+**Build 39 (2.7.2 — diagnóstico da live na Twitch):**
+- `SupabaseAuth.fetchLiveInfo`: consulta `/helix/streams?user_id=...` e devolve
+  `live`/`viewers` do canal da conta logada (renova o token do provedor se
+  expirado).
+- `SystemFragment`: durante a live, um job consulta o estado a cada 15 s (a
+  primeira após 8 s) e anexa à linha de status `Twitch: ao vivo · N espectadores`
+  ou `Twitch ainda não detectou a live`; falha de consulta mostra `Não foi
+  possível consultar a Twitch`. Job cancelado ao sair de LIVE e em
+  `onDestroyView`.
+- `RtmpsTunnel`: registra no Logcat (tag `RtmpsTunnel`) os bytes encaminhados a
+  cada 5 s e o total ao encerrar (sem expor a stream key).
+- Teste real no aparelho pendente.
+
 APK final (build 38, versão 2.7.1): `AlertOverlay-debug.apk`, 9047340 bytes,
 SHA-256
 `7cebd527ae96f91184571300ea03757f06e1d632c73106dfe2ccc1d769cfce24`
