@@ -87,6 +87,9 @@ e `twitch_status_twitch_unknown` em PT/EN/ES.
 - `RtmpsTunnel`: registra no Logcat (tag `RtmpsTunnel`) os bytes encaminhados a
   cada 5 s e o total ao encerrar (sem expor a stream key).
 - Teste real no aparelho pendente.
+- Release `v2.7.2` publicada no GitHub com o `AlertOverlay-debug.apk`
+  (9051436 bytes, digest `sha256:1073f662ed6c40abe3535a1f7c8cb5b10482fd47195873b95686968e08b4dc88`),
+  usada pela atualização obrigatória via `/releases/latest`.
 
 APK final (build 38, versão 2.7.1): `AlertOverlay-debug.apk`, 9047340 bytes,
 SHA-256
