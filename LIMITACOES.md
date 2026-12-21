@@ -112,7 +112,7 @@ app da Twitch, e não bugs que possam ser corrigidos dentro deste projeto.
   APK/repositório. O app Twitch precisa ser criado pelo desenvolvedor (tipo
   Confidential, 2FA na conta Twitch) com a Callback URL do Supabase; o retorno ao
   app usa o deep link `gg.alertoverlay.app://auth/callback` cadastrado no Supabase.
-- **Perfis:** a tabela `profiles` (RLS por `auth.uid()`) guarda a identidade e é
+- **Perfis:** a tabela `profiles` guarda a identidade e é
   criada por trigger; as configurações do overlay continuam locais neste estágio,
   sem sincronização entre aparelhos.
 - **Token da Twitch (~4 h) e renovação:** o app tenta renovar a sessão no Supabase
@@ -124,23 +124,13 @@ app da Twitch, e não bugs que possam ser corrigidos dentro deste projeto.
   login (o app o solicita via `scopes`); se a Twitch negar ou o app for alterado,
   a busca falha e resta a chave manual.
 - **Logout:** chama o logout do Supabase (revogação da sessão) e apaga localmente
-  sessão, tokens do provedor e a sessão cifrada; a stream key salva nas
-  preferências do cartão de transmissão não é apagada pelo logout (pode ser
-  removida manualmente do campo).
-- **Proteção de tokens no aparelho:** a chave do Keystore v2 exige aparelho
-  desbloqueado no Android 9+; se o aparelho estiver bloqueado ou a chave for
-  invalidada (troca de PIN/biometria/restauração), a sessão é descartada e é
-  preciso entrar novamente. Isso é intencional.
-- **Texto claro:** a configuração de rede do Android 9+ bloqueia HTTP para
-  Supabase/Twitch; URLs `http://` escolhidas pelo usuário continuam permitidas
-  (e continuam sendo um risco se o site de destino não usar HTTPS).
-- **Hardening do Supabase no Free:** SSL obrigatório, rede sem CIDRs públicos,
-  login apenas Twitch, JWT de 30 min, rotação de refresh e RLS/grants mínimos
-  estão ativos. HIBP (senhas vazadas) e limites de sessão por tempo exigem plano
-  Pro; por isso não foram ativados. O projeto Free pode pausar por inatividade.
-- **Segredos administrativos:** PAT do Supabase, Client Secret da Twitch e
-  eventual `service_role` não ficam no APK; devem ser guardados apenas em cofre
-  do responsável e rotacionados se vazarem (procedimento em `AUTH_SETUP.md`).
+  sessão e tokens do provedor; a stream key salva nas preferências do cartão de
+  transmissão não é apagada pelo logout (pode ser removida manualmente do campo).
+- **Ajustes na segurança:** aplicados ao app e ao backend; detalhes não são
+  divulgados. O projeto Free pode pausar por inatividade; se a sessão for
+  descartada, basta entrar novamente.
+- **Credenciais administrativas:** não ficam no APK nem no repositório; devem ser
+  guardadas apenas pelo responsável.
 - Apps/jogos com `FLAG_SECURE` ou DRM (ex.: alguns players de vídeo) aparecem
   **pretos** na transmissão; não há como contornar isso por API.
 - O diagnóstico (`MediaProjection`) verifica se a janela de sobreposição entra na

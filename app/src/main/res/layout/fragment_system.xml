@@ -265,12 +265,58 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp" />
 
+                <TextView
+                    style="@style/TextAppearance.LivePix.Label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/twitch_fps_label" />
+
+                <Spinner
+                    android:id="@+id/spinnerTwitchFps"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp" />
+
+                <TextView
+                    style="@style/TextAppearance.LivePix.Label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/twitch_audio_quality_label" />
+
+                <Spinner
+                    android:id="@+id/spinnerTwitchAudioRate"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp" />
+
+                <TextView
+                    style="@style/TextAppearance.LivePix.Label"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/twitch_countdown_label" />
+
+                <Spinner
+                    android:id="@+id/spinnerTwitchCountdown"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp" />
+
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/switchTwitchRemember"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="@string/twitch_remember" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchTwitchKeepScreenOn"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/twitch_keep_screen_on" />
 
                 <TextView
                     android:id="@+id/txtTwitchStreamStatus"

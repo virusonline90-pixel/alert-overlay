@@ -10,9 +10,12 @@ import android.net.Uri
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
+import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Spinner
 import android.widget.TextView
@@ -39,6 +42,9 @@ import gg.alertoverlay.app.capture.CaptureDiagnosticService
 import gg.alertoverlay.app.capture.CaptureReport
 import gg.alertoverlay.app.storage.SettingsJson
 import gg.alertoverlay.app.stream.TwitchAudio
+import gg.alertoverlay.app.stream.TwitchAudioRate
+import gg.alertoverlay.app.stream.TwitchCountdown
+import gg.alertoverlay.app.stream.TwitchFps
 import gg.alertoverlay.app.stream.TwitchQuality
 import gg.alertoverlay.app.stream.TwitchStreamController
 import gg.alertoverlay.app.stream.TwitchStreamService
@@ -47,7 +53,11 @@ import gg.alertoverlay.app.stream.TwitchStreamStatus
 import gg.alertoverlay.app.stream.TwitchStreamStore
 import gg.alertoverlay.app.util.Permissions
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 class SystemFragment : Fragment() {
 
@@ -56,13 +66,15 @@ class SystemFragment : Fragment() {
 
     private var pendingStreamStart = false
     private var pendingStreamSettings: TwitchStreamSettings? = null
+    private var countdownJob: Job? = null
+    private var liveTimerJob: Job? = null
 
     private val streamMicLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (pendingStreamStart) {
             pendingStreamStart = false
-            if (granted) launchStreamProjection()
+            if (granted) launchStreamProjectionWithCountdown()
             else toast(getString(R.string.twitch_permission_mic))
         }
     }
@@ -244,13 +256,18 @@ class SystemFragment : Fragment() {
         val editTwitchKey = view.findViewById<TextInputEditText>(R.id.editTwitchKey)
         val spinnerQuality = view.findViewById<Spinner>(R.id.spinnerTwitchQuality)
         val spinnerAudio = view.findViewById<Spinner>(R.id.spinnerTwitchAudio)
+        val spinnerFps = view.findViewById<Spinner>(R.id.spinnerTwitchFps)
+        val spinnerAudioRate = view.findViewById<Spinner>(R.id.spinnerTwitchAudioRate)
+        val spinnerCountdown = view.findViewById<Spinner>(R.id.spinnerTwitchCountdown)
         val switchRemember = view.findViewById<MaterialSwitch>(R.id.switchTwitchRemember)
+        val switchKeepScreenOn = view.findViewById<MaterialSwitch>(R.id.switchTwitchKeepScreenOn)
         val btnTwitchStart = view.findViewById<MaterialButton>(R.id.btnTwitchStart)
         val txtStreamStatus = view.findViewById<TextView>(R.id.txtTwitchStreamStatus)
 
         val stored = TwitchStreamStore.load(requireContext())
         editTwitchKey.setText(stored.streamKey)
         switchRemember.isChecked = stored.rememberKey
+        switchKeepScreenOn.isChecked = stored.keepScreenOn
 
         val qualityLabels = arrayOf(
             getString(R.string.twitch_quality_480),
@@ -263,25 +280,72 @@ class SystemFragment : Fragment() {
             getString(R.string.twitch_audio_internal),
             getString(R.string.twitch_audio_none)
         )
-        spinnerQuality.adapter = ArrayAdapter(
-            requireContext(), android.R.layout.simple_spinner_item, qualityLabels
-        ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
-        spinnerAudio.adapter = ArrayAdapter(
-            requireContext(), android.R.layout.simple_spinner_item, audioLabels
-        ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        val fpsLabels = TwitchFps.entries.map { getString(it.labelRes) }.toTypedArray()
+        val audioRateLabels = TwitchAudioRate.entries.map { getString(it.labelRes) }.toTypedArray()
+        val countdownLabels = TwitchCountdown.entries.map { getString(it.labelRes) }.toTypedArray()
+        fun bindSpinner(spinner: Spinner, labels: Array<String>) {
+            spinner.adapter = ArrayAdapter(
+                requireContext(), android.R.layout.simple_spinner_item, labels
+            ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        }
+        bindSpinner(spinnerQuality, qualityLabels)
+        bindSpinner(spinnerAudio, audioLabels)
+        bindSpinner(spinnerFps, fpsLabels)
+        bindSpinner(spinnerAudioRate, audioRateLabels)
+        bindSpinner(spinnerCountdown, countdownLabels)
         spinnerQuality.setSelection(stored.quality.ordinal.coerceIn(0, 2))
         spinnerAudio.setSelection(stored.audio.ordinal.coerceIn(0, 3))
+        spinnerFps.setSelection(stored.fps.ordinal.coerceIn(0, 1))
+        spinnerAudioRate.setSelection(stored.audioRate.ordinal.coerceIn(0, 2))
+        spinnerCountdown.setSelection(stored.countdown.ordinal.coerceIn(0, 3))
+
+        fun applyFpsAvailability() {
+            val quality = TwitchQuality.entries[spinnerQuality.selectedItemPosition.coerceIn(0, 2)]
+            val limited = quality == TwitchQuality.P480
+            if (limited && spinnerFps.selectedItemPosition != 0) spinnerFps.setSelection(0)
+            spinnerFps.isEnabled = !limited
+            spinnerFps.alpha = if (limited) 0.5f else 1f
+        }
+        applyFpsAvailability()
 
         fun currentStreamSettings(): TwitchStreamSettings = TwitchStreamSettings(
             streamKey = editTwitchKey.text?.toString().orEmpty().trim(),
             quality = TwitchQuality.entries[spinnerQuality.selectedItemPosition.coerceIn(0, 2)],
             audio = TwitchAudio.entries[spinnerAudio.selectedItemPosition.coerceIn(0, 3)],
-            rememberKey = switchRemember.isChecked
+            rememberKey = switchRemember.isChecked,
+            fps = TwitchFps.entries[spinnerFps.selectedItemPosition.coerceIn(0, 1)],
+            audioRate = TwitchAudioRate.entries[spinnerAudioRate.selectedItemPosition.coerceIn(0, 2)],
+            countdown = TwitchCountdown.entries[spinnerCountdown.selectedItemPosition.coerceIn(0, 3)],
+            keepScreenOn = switchKeepScreenOn.isChecked
         )
 
-        switchRemember.setOnCheckedChangeListener { _, _ ->
+        fun saveStreamSettingsQuietly() {
             runCatching { TwitchStreamStore.save(requireContext(), currentStreamSettings()) }
         }
+
+        switchRemember.setOnCheckedChangeListener { _, _ -> saveStreamSettingsQuietly() }
+        switchKeepScreenOn.setOnCheckedChangeListener { _, checked ->
+            saveStreamSettingsQuietly()
+            if (TwitchStreamController.state.value.status == TwitchStreamStatus.LIVE) {
+                if (checked) {
+                    requireActivity().window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                } else {
+                    requireActivity().window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                }
+            }
+        }
+        val streamOptionListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, v: View?, position: Int, id: Long) {
+                applyFpsAvailability()
+                saveStreamSettingsQuietly()
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+        spinnerQuality.onItemSelectedListener = streamOptionListener
+        spinnerAudio.onItemSelectedListener = streamOptionListener
+        spinnerFps.onItemSelectedListener = streamOptionListener
+        spinnerAudioRate.onItemSelectedListener = streamOptionListener
+        spinnerCountdown.onItemSelectedListener = streamOptionListener
 
         var fetchingTwitchKey = false
         fun fetchTwitchKeyIntoField(statusText: TextView?) {
@@ -340,11 +404,12 @@ class SystemFragment : Fragment() {
                 pendingStreamStart = true
                 streamMicLauncher.launch(Manifest.permission.RECORD_AUDIO)
             } else {
-                launchStreamProjection()
+                launchStreamProjectionWithCountdown()
             }
         }
 
         btnTwitchStart.setOnClickListener {
+            if (countdownJob?.isActive == true) return@setOnClickListener
             if (TwitchStreamController.state.value.active) {
                 TwitchStreamService.stop(requireContext())
                 return@setOnClickListener
@@ -381,12 +446,32 @@ class SystemFragment : Fragment() {
                     btnTwitchStart.text = getString(
                         if (st.active) R.string.twitch_stop else R.string.twitch_start
                     )
-                    txtStreamStatus.text = when (st.status) {
-                        TwitchStreamStatus.IDLE -> getString(R.string.twitch_status_idle)
-                        TwitchStreamStatus.PREPARING ->
+                    if (st.status != TwitchStreamStatus.LIVE) {
+                        liveTimerJob?.cancel()
+                        liveTimerJob = null
+                    }
+                    when (st.status) {
+                        TwitchStreamStatus.IDLE -> txtStreamStatus.text =
+                            getString(R.string.twitch_status_idle)
+                        TwitchStreamStatus.PREPARING -> txtStreamStatus.text =
                             st.message ?: getString(R.string.twitch_status_preparing)
-                        TwitchStreamStatus.LIVE -> getString(R.string.twitch_status_live)
-                        TwitchStreamStatus.ERROR ->
+                        TwitchStreamStatus.LIVE -> {
+                            if (liveTimerJob?.isActive != true) {
+                                liveTimerJob = launch {
+                                    val startedAt = SystemClock.elapsedRealtime()
+                                    while (isActive) {
+                                        val secs =
+                                            (SystemClock.elapsedRealtime() - startedAt) / 1000L
+                                        txtStreamStatus.text = getString(
+                                            R.string.twitch_status_live_elapsed_fmt,
+                                            formatElapsed(secs)
+                                        )
+                                        delay(1000L)
+                                    }
+                                }
+                            }
+                        }
+                        TwitchStreamStatus.ERROR -> txtStreamStatus.text =
                             getString(R.string.twitch_status_error_fmt, st.message.orEmpty())
                     }
                 }
@@ -427,6 +512,50 @@ class SystemFragment : Fragment() {
                     }
                 }
             }
+        }
+    }
+
+    override fun onDestroyView() {
+        countdownJob?.cancel()
+        liveTimerJob?.cancel()
+        countdownJob = null
+        liveTimerJob = null
+        super.onDestroyView()
+    }
+
+    private fun launchStreamProjectionWithCountdown() {
+        val seconds = pendingStreamSettings?.countdown?.seconds ?: 0
+        if (seconds <= 0) {
+            launchStreamProjection()
+            return
+        }
+        val root = view ?: return
+        val btn = root.findViewById<MaterialButton>(R.id.btnTwitchStart)
+        val txt = root.findViewById<TextView>(R.id.txtTwitchStreamStatus)
+        countdownJob?.cancel()
+        btn.isEnabled = false
+        countdownJob = viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                for (remaining in seconds downTo 1) {
+                    txt.text = getString(R.string.twitch_countdown_status_fmt, remaining)
+                    delay(1000L)
+                }
+            } finally {
+                btn.isEnabled = true
+            }
+            if (isAdded) launchStreamProjection()
+        }
+    }
+
+    private fun formatElapsed(totalSeconds: Long): String {
+        val secs = totalSeconds.coerceAtLeast(0)
+        val h = secs / 3600
+        val m = (secs % 3600) / 60
+        val s = secs % 60
+        return if (h > 0) {
+            String.format(Locale.US, "%d:%02d:%02d", h, m, s)
+        } else {
+            String.format(Locale.US, "%02d:%02d", m, s)
         }
     }
 

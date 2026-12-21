@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -20,6 +21,9 @@ import gg.alertoverlay.app.ui.GamingModeFragment
 import gg.alertoverlay.app.ui.HomeFragment
 import gg.alertoverlay.app.ui.SystemFragment
 import gg.alertoverlay.app.ui.WindowSettingsFragment
+import gg.alertoverlay.app.stream.TwitchStreamController
+import gg.alertoverlay.app.stream.TwitchStreamStatus
+import gg.alertoverlay.app.stream.TwitchStreamStore
 import gg.alertoverlay.app.update.UpdateManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -43,6 +47,18 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        lifecycleScope.launch {
+            TwitchStreamController.state.collect { st ->
+                val keepOn = st.status == TwitchStreamStatus.LIVE &&
+                    TwitchStreamStore.load(this@MainActivity).keepScreenOn
+                if (keepOn) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                }
+            }
+        }
 
         val nav = findViewById<BottomNavigationView>(R.id.bottomNav)
         if (savedInstanceState == null) {

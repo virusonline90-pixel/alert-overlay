@@ -15,8 +15,11 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import com.pedro.common.AudioCodec
+import com.pedro.common.VideoCodec
 import com.pedro.common.ConnectChecker
 import com.pedro.encoder.input.sources.audio.AudioSource
 import com.pedro.encoder.input.sources.audio.InternalAudioSource
@@ -29,6 +32,7 @@ import gg.alertoverlay.app.MainActivity
 import gg.alertoverlay.app.R
 import gg.alertoverlay.app.capture.CaptureDiagnosticService
 import gg.alertoverlay.app.util.locString
+import android.net.wifi.WifiManager
 
 /**
  * Transmite a tela do aparelho para a Twitch via RTMP usando RootEncoder.
@@ -49,6 +53,8 @@ class TwitchStreamService : Service(), ConnectChecker {
         private const val EXTRA_KEY = "stream_key"
         private const val EXTRA_QUALITY = "quality"
         private const val EXTRA_AUDIO = "audio"
+        private const val EXTRA_FPS = "fps"
+        private const val EXTRA_AUDIO_RATE = "audio_rate"
 
         fun start(
             context: Context,
@@ -63,6 +69,8 @@ class TwitchStreamService : Service(), ConnectChecker {
                 .putExtra(EXTRA_KEY, settings.streamKey.trim())
                 .putExtra(EXTRA_QUALITY, settings.quality.name)
                 .putExtra(EXTRA_AUDIO, settings.audio.name)
+                .putExtra(EXTRA_FPS, settings.fps.name)
+                .putExtra(EXTRA_AUDIO_RATE, settings.audioRate.name)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(i)
             } else {
@@ -93,6 +101,8 @@ class TwitchStreamService : Service(), ConnectChecker {
     private var firstFailureReason: String? = null
     private var streamKeyValue = ""
     private var streamQuality = TwitchQuality.P720
+    private var streamFps = TwitchFps.FPS30
+    private var streamAudioRate = TwitchAudioRate.B128
     private var streamRotation = 0
     private var endpointIndex = 0
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -104,6 +114,8 @@ class TwitchStreamService : Service(), ConnectChecker {
     )
 
     private val connectionTimeoutMs = 30_000L
+    private var wakeLock: PowerManager.WakeLock? = null
+    private var wifiLock: WifiManager.WifiLock? = null
     private val connectionTimeout = Runnable {
         if (!stopping && TwitchStreamController.state.value.status == TwitchStreamStatus.PREPARING) {
             handleConnectionFailure(getString(R.string.twitch_err_connect_timeout))
@@ -153,6 +165,8 @@ class TwitchStreamService : Service(), ConnectChecker {
         val key = intent.getStringExtra(EXTRA_KEY).orEmpty().trim()
         val quality = TwitchQuality.fromName(intent.getStringExtra(EXTRA_QUALITY))
         audioMode = TwitchAudio.fromName(intent.getStringExtra(EXTRA_AUDIO))
+        streamFps = TwitchFps.fromName(intent.getStringExtra(EXTRA_FPS))
+        streamAudioRate = TwitchAudioRate.fromName(intent.getStringExtra(EXTRA_AUDIO_RATE))
 
         // startForegroundService exige startForeground em poucos segundos,
         // mesmo que os extras estejam invalidos.
@@ -227,8 +241,9 @@ class TwitchStreamService : Service(), ConnectChecker {
         // falhava, entao a live nunca subia.
         var generic = GenericStream(this, this, ScreenSource(this, mp), buildAudioSource(mp))
         stream = generic
-        var prepared = runCatching { prepareStream(generic, streamQuality, streamRotation) }
-            .getOrDefault(false)
+        var prepared = runCatching {
+            prepareStream(generic, streamQuality, streamRotation, streamFps, streamAudioRate)
+        }.getOrDefault(false)
         if (!prepared && isInternalAudioMode() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             runCatching { generic.release() }
             TwitchStreamController.update(
@@ -237,8 +252,9 @@ class TwitchStreamService : Service(), ConnectChecker {
             )
             generic = GenericStream(this, this, ScreenSource(this, mp), MicrophoneSource())
             stream = generic
-            prepared = runCatching { prepareStream(generic, streamQuality, streamRotation) }
-                .getOrDefault(false)
+            prepared = runCatching {
+                prepareStream(generic, streamQuality, streamRotation, streamFps, streamAudioRate)
+            }.getOrDefault(false)
         }
         if (!prepared) {
             throw IllegalStateException(getString(R.string.twitch_err_prepare))
@@ -249,7 +265,12 @@ class TwitchStreamService : Service(), ConnectChecker {
                 getString(R.string.twitch_internal_audio_fallback)
             )
         }
+        // Twitch exige H.264/AAC; deixa explicito para nao depender do default
+        // do encoder do aparelho (que poderia escolher H.265 em alguns modelos).
+        generic.setVideoCodec(VideoCodec.H264)
+        generic.setAudioCodec(AudioCodec.AAC)
         generic.getGlInterface().setForceRender(true, 15)
+        acquireStreamLocks()
         mainHandler.removeCallbacks(connectionTimeout)
         TwitchStreamController.update(
             TwitchStreamStatus.PREPARING,
@@ -270,6 +291,28 @@ class TwitchStreamService : Service(), ConnectChecker {
         stopSelf()
     }
 
+    private fun acquireStreamLocks() {
+        if (wakeLock == null) {
+            val pm = getSystemService(POWER_SERVICE) as PowerManager
+            wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "AlertOverlay:TwitchStream")
+                .apply { setReferenceCounted(false) }
+        }
+        runCatching { wakeLock?.acquire() }
+        if (wifiLock == null) {
+            val wm = applicationContext.getSystemService(WIFI_SERVICE) as WifiManager
+            wifiLock = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "AlertOverlay:TwitchStream")
+                .apply { setReferenceCounted(false) }
+        }
+        runCatching { wifiLock?.acquire() }
+    }
+
+    private fun releaseStreamLocks() {
+        runCatching { if (wakeLock?.isHeld == true) wakeLock?.release() }
+        runCatching { if (wifiLock?.isHeld == true) wifiLock?.release() }
+        wakeLock = null
+        wifiLock = null
+    }
+
     private fun isInternalAudioMode(): Boolean =
         audioMode == TwitchAudio.INTERNAL || audioMode == TwitchAudio.MIX
 
@@ -287,15 +330,21 @@ class TwitchStreamService : Service(), ConnectChecker {
     private fun prepareStream(
         generic: GenericStream,
         quality: TwitchQuality,
-        rotation: Int
-    ): Boolean = generic.prepareVideo(
-        quality.width,
-        quality.height,
-        quality.bitrate,
-        30,
-        2,
-        rotation
-    ) && generic.prepareAudio(44_100, true, 128_000, true, true)
+        rotation: Int,
+        fps: TwitchFps,
+        audioRate: TwitchAudioRate
+    ): Boolean {
+        // 480p segue a recomendacao da Twitch com 30 fps.
+        val effectiveFps = if (quality == TwitchQuality.P480) 30 else fps.value
+        return generic.prepareVideo(
+            quality.width,
+            quality.height,
+            quality.bitrate,
+            effectiveFps,
+            2,
+            rotation
+        ) && generic.prepareAudio(44_100, true, audioRate.bitrate, true, true)
+    }
 
     private fun buildNotification(text: String): Notification {
         val open = PendingIntent.getActivity(
@@ -333,6 +382,7 @@ class TwitchStreamService : Service(), ConnectChecker {
         if (stopping) return
         stopping = true
         mainHandler.removeCallbacks(connectionTimeout)
+        releaseStreamLocks()
         runCatching {
             stream?.let { s ->
                 if (s.isStreaming) s.stopStream()

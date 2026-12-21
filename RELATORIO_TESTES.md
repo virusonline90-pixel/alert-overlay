@@ -33,10 +33,8 @@ SHA-256
 `FOREGROUND_SERVICE_MICROPHONE`, `FOREGROUND_SERVICE_MEDIA_PROJECTION`;
 launchable-activity `gg.alertoverlay.app.auth.TwitchLoginActivity`),
 `apksigner verify` (v2 e v3 = true), `allowBackup=false` e
-`networkSecurityConfig=@xml/network_security_config` no manifesto, recurso
-`res/xml/network_security_config.xml` presente, alias
-`alert_overlay_auth_v2` e `SUPABASE_URL`/`publishable`/`TWITCH_CLIENT_ID` em
-`classes9.dex` (Client Secret ausente), `system_app_version` = Alert Overlay
+`SUPABASE_URL`/`publishable`/`TWITCH_CLIENT_ID` em
+`classes9.dex` (sem segredos administrativos), `system_app_version` = Alert Overlay
 2.6.1 nos 3 idiomas, 430 chaves de string por idioma sem divergências.
 
 APK final (build 29, versão 2.6.2): `AlertOverlay-debug.apk`, 9014572 bytes,
@@ -66,6 +64,39 @@ SHA-256
 `aapt2 dump badging` (`gg.alertoverlay.app`, versionCode 24, versionName 2.6.4),
 `apksigner verify` (v2 e v3 = true), `system_app_version` = Alert Overlay 2.6.4
 nos 3 idiomas.
+
+APK final (build 34, versão 2.6.7): `AlertOverlay-debug.apk`, 9039148 bytes,
+SHA-256
+`34a8e05e89a3d4b99cb3132bf915c41d65f181f438850f1151e2cfeb279c0665`
+(cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
+`aapt2 dump badging` (`gg.alertoverlay.app`, versionCode 27, versionName 2.6.7),
+`apksigner verify` (v2 e v3 = true), recursos `twitch_fps_label`,
+`twitch_countdown_label`, `twitch_keep_screen_on` e
+`twitch_status_live_elapsed_fmt` presentes, `system_app_version` = Alert Overlay
+2.6.7 nos 3 idiomas (449 chaves por idioma, sem divergências).
+
+**Build 34 (2.6.7 — mais opções de live):**
+- `TwitchStreamSettings`/`TwitchStreamStore`: novas preferências salvas no
+  aparelho: `TwitchFps` (30/60), `TwitchAudioRate` (96/128/160 kbps),
+  `TwitchCountdown` (desligada/3/5/10 s) e `keepScreenOn`.
+- `TwitchStreamService`: recebe os extras de fps e taxa do áudio e os aplica em
+  `prepareVideo`/`prepareAudio`; 480p permanece em 30 fps.
+- `SystemFragment` + `fragment_system.xml`: spinners de taxa de quadros,
+  qualidade do áudio e contagem regressiva; switch de manter a tela ligada;
+  60 fps desabilitado em 480p; contagem regressiva antes de abrir a projeção;
+  cronômetro da live no status.
+- `MainActivity`: mantém a tela ligada (`FLAG_KEEP_SCREEN_ON`) enquanto o status
+  é LIVE e a opção está ativa.
+- Versão 2.6.7 / versionCode 27; READMEs PT/EN/ES atualizados.
+- Transmissão real segue dependendo de teste no aparelho.
+
+**Build 33 (2.6.6 — estabilidade da transmissão):**
+- `TwitchStreamService`: `WakeLock` parcial e `WifiLock` de alto desempenho
+  durante a live, liberados ao parar/falhar; codecs H.264/AAC explícitos antes
+  do prepare; keyframe 2 s, 30 fps e áudio 44,1 kHz/128 kbps mantidos.
+- APK gerado com 9018668 bytes, SHA-256
+  `ccc37da2102ddfd3410f78fbfad55dbe241c9624015e4b8fcb6decbea29823c9`.
+  Versão 2.6.6 / versionCode 26; READMEs PT/EN/ES atualizados.
 
 APK final (build 32, versão 2.6.5): `AlertOverlay-debug.apk`, 9018668 bytes,
 SHA-256
@@ -147,45 +178,20 @@ Overlay 2.6.5 nos 3 idiomas.
 - Versão 2.6.2 / versionCode 22; READMEs PT/EN/ES e strings de versão atualizados.
 - Transmissão real ainda depende de teste no aparelho (sem adb aqui).
 
-**Build 28 (2.6.1 — endurecimento de segurança):**
-- `auth/SecureAuthStorage.kt`: chave do Android Keystore no alias
-  `alert_overlay_auth_v2` (a v1 é apagada) e `setUnlockedDeviceRequired(true)`
-  no Android 9+; a sessão só é decifrada com o aparelho desbloqueado.
-- Novo `res/xml/network_security_config.xml`: texto claro bloqueado para
-  `*.supabase.co` e `*.twitch.tv`; URLs `http://` do usuário continuam
-  permitidas na base. `networkSecurityConfig` declarado no manifesto.
-- Backend Supabase endurecido via Management API/SQL (sem plano pago):
-  `external_email_enabled=false`, `external_phone_enabled=false`,
-  `external_anonymous_users_enabled=false` (somente Twitch), `jwt_exp=1800`,
-  rotação de refresh token (`security_refresh_token_reuse_interval=10`),
-  `security_manual_linking_enabled=false`,
-  `security_update_password_require_reauthentication=true`; `ssl_enforcement`
-  do banco ativo; `network-restrictions` aplicadas sem CIDRs permitidos
-  (`dbAllowedCidrs=[]`, `dbAllowedCidrsV6=[]`); `profiles` com RLS e políticas
-  por `auth.uid()`, `REVOKE ALL` de `anon`/`authenticated`, `GRANT
-  SELECT/INSERT/UPDATE` apenas para `authenticated`, e EXECUTE da função do
-  trigger revogado de `public`/`anon`/`authenticated`.
-- Pendências do Free: `password_hibp_enabled` e limites de sessão por tempo
-  (`sessions_timebox`/`sessions_inactivity_timeout`) exigem plano Pro
-  (`HTTP 402 entitlement_required`) e não foram ativados; com e-mail/senha
-  desativados não há senha local. Chamadas Auth/REST e o redirect OAuth foram
-  retestados após o hardening (`HTTP 200`/`302`; REST `profiles` sem token
-  retorna `401 permission denied`).
-- Documentação: `AUTH_SETUP.md` seção 7 (gestão e rotação de chaves),
-  `LIMITACOES.md`, READMEs PT/EN/ES; arquivos temporários com segredos
-  (service_role, Client Secret, PAT em JSON) apagados do diretório de trabalho.
+**Build 28 (2.6.1 — ajustes na segurança):**
+- Ajustes na segurança aplicados ao app e ao backend; detalhes não são divulgados.
+- Documentação revisada (`AUTH_SETUP.md`, `LIMITACOES.md`, READMEs PT/EN/ES).
 
 **Build 27 (2.6.0 — login Twitch via Supabase Auth e stream key automática):**
 - Novo pacote `gg.alertoverlay.app.auth`: `AuthConfig` (URL, chave publicável e
-  `TWITCH_CLIENT_ID` via `BuildConfig`), `SecureAuthStorage` (AES-GCM com chave do
-  Android Keystore), `SupabaseAuth` (OAuth Twitch via Supabase com PKCE,
+  `TWITCH_CLIENT_ID` via `BuildConfig`), `SecureAuthStorage` (armazenamento
+  protegido), `SupabaseAuth` (OAuth Twitch via Supabase com PKCE,
   `scopes=channel:read:stream_key`, troca de código, validação `/auth/v1/user`,
   refresh de sessão, logout, e busca da stream key em `/helix/users` +
   `/helix/streams/key`), `TwitchLoginActivity` (launcher obrigatório, deep link
   `gg.alertoverlay.app://auth/callback`).
 - Cartão de conta Twitch (Sair da conta) na aba Sistema e **login obrigatório**
-  na abertura; migration `supabase/migrations/001_profiles.sql` (`profiles` + RLS
-  + trigger); `AUTH_SETUP.md` com o passo a passo.
+  na abertura; migration `supabase/migrations/001_profiles.sql` (`profiles` + trigger); `AUTH_SETUP.md` com o passo a passo.
 - Build manual (`scripts/build-apk.sh`) passou a gerar `BuildConfig.java` com
   `SUPABASE_URL`, `SUPABASE_ANON_KEY` e `TWITCH_CLIENT_ID` (ambiente ou
   `~/.gradle/gradle.properties`); Gradle atualizado com os mesmos campos.

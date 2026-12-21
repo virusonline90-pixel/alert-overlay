@@ -10,6 +10,12 @@ URL predeterminada. Incluye un **Modo Juego** genérico (compatible con cualquie
 juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 `MediaProjection`.
 
+### Novedades de la versión 2.6.7
+- **2.6.7 (más opciones de directo):** la tarjeta **Transmisión a Twitch** incorpora nuevos ajustes: fotogramas por segundo **30/60 fps** (60 fps disponible en 720p/1080p; 480p sigue en 30 fps), calidad del audio (**96/128/160 kbps**), cuenta regresiva antes de iniciar (**desactivada, 3 s, 5 s o 10 s**), opción **mantener la pantalla encendida durante la transmisión** y contador de tiempo del directo en el estado. Las preferencias se guardan en el dispositivo.
+
+### Novedades de la versión 2.6.6
+- **2.6.6 (estabilidad de la transmisión):** `WakeLock` parcial y `WifiLock` (alto rendimiento) mantenidos mientras el directo está activo y liberados al detener/fallar, para que Android no suspenda el procesador ni la red con la pantalla apagada/en segundo plano. Códecs definidos explícitamente como **H.264 + AAC** antes de `prepare`, manteniendo keyframe cada **2 s**, 30 fps, audio 44,1 kHz/128 kbps y los bitrates 480p/720p/1080p existentes.
+
 ### Novedades de la versión 2.6.5
 - **2.6.5 (ingest oficial + timeout de conexión):** endpoints cambiados a los publicados por Twitch: RTMPS global `rtmps://ingest.global-contribute.live-video.net:443/app/` y fallback RTMP de São Paulo `rtmp://sae10.contribute.live-video.net:1935/app/`. Cada intento tiene timeout de **30 s** (cancelado al conectar, fallar o detener); si RootEncoder se queda en “Conectando”, la app pasa al fallback y, si es necesario, muestra error. El estado indica el protocolo en uso (`Conectando a Twitch (RTMPS/RTMP)…`). Corrección recibida en `alert-overlay-twitch-fix.zip`, con los mensajes nuevos traducidos en los 3 idiomas.
 
@@ -23,8 +29,8 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 - **2.6.2 (corrección de la transmisión):** las fuentes de captura (`ScreenSource` y audio) ahora se crean en el constructor de `GenericStream`, antes de `prepareVideo`/`prepareAudio`. Antes, cambiar la fuente después de `prepare` dejaba la captura de pantalla y el audio sin inicializar (ancho/alto 0), por lo que el directo nunca subía. El envío ahora usa el ingest oficial RTMPS (`rtmps://live-api-s.twitch.tv:443/app/`), con la stream key cifrada en tránsito.
 
 ### Novedades de la versión 2.6.1
-- **2.6.1 (seguridad):** clave del Keystore rotada (alias v2) y, en Android 9+, los tokens solo se descifran con el dispositivo desbloqueado; tráfico en texto claro bloqueado para Supabase y Twitch (las URLs `http://` elegidas por el usuario siguen permitidas); el logout/limpieza revoca la sesión y borra la clave antigua. Backend endurecido: inicio de sesión solo con Twitch (email/contraseña, teléfono y anónimo desactivados), JWT de 30 min, rotación de refresh token, SSL obligatorio en Postgres, red de la base sin CIDRs públicos y `profiles` con RLS y permisos mínimos. Detalles en [`AUTH_SETUP.md`](AUTH_SETUP.md).
-- **2.6.0:** inicio de sesión obligatorio con la cuenta de Twitch mediante **Supabase Auth** (OAuth 2.0 + PKCE) y perfiles aislados por usuario en Supabase (RLS). La sesión y los tokens quedan cifrados con AES-GCM y una clave del Android Keystore, fuera del backup/exportación. Con la cuenta conectada, la app obtiene la **stream key automáticamente** desde la API Helix de Twitch (ámbito `channel:read:stream_key`), sin pegar la clave; la entrada manual sigue disponible. Configuración del backend en [`AUTH_SETUP.md`](AUTH_SETUP.md).
+- **2.6.1:** ajustes en la seguridad.
+- **2.6.0:** inicio de sesión obligatorio con la cuenta de Twitch mediante **Supabase Auth** (OAuth 2.0 + PKCE) y perfiles de usuario en Supabase. La sesión y los tokens quedan fuera del backup/exportación. Con la cuenta conectada, la app obtiene la **stream key automáticamente** desde la API Helix de Twitch (ámbito `channel:read:stream_key`), sin pegar la clave; la entrada manual sigue disponible. Configuración del backend en [`AUTH_SETUP.md`](AUTH_SETUP.md).
 - **2.4.0:** transmisión propia a Twitch por RTMP en la pestaña Sistema (captura de pantalla con `MediaProjection` + codificador RootEncoder), con calidad 480p/720p/1080p y audio (micrófono, interno o ambos). La stream key queda solo en este dispositivo y no entra en el backup/exportación.
 - **2.3.0:** el Modo Juego ya no tiene un interruptor maestro. Posicionamiento seguro, mostrar solo durante alertas, modo pasivo, reducir animaciones, ocultar controles y duración mínima ahora son opciones independientes; activa solo las que quieras.
 - **Corrección 2.2.5:** el widget ahora usa el ancho y el alto útiles de la ventana (zoom proporcional), la franja de 34 px de los controles se quita en Modo Juego y la escala de alerta de 10% a 200% se aplica al contenido sin recorte en el tamaño normal.
@@ -37,12 +43,12 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 - **Rangos por importe** (pequeño/mediano/grande) con duración, tamaño de alerta y sonido propios; un importe ilegible usa el rango pequeño.
 - **Importar/exportar ajustes** en JSON, con validación antes de aplicar y sin contraseñas ni tokens.
 - **Actualización obligatoria** con aviso de 2 días antes del bloqueo, notas de la release en el diálogo y verificación SHA-256 obligatoria.
-- **Inicio de sesión con Twitch (Supabase Auth)**: pantalla inicial obligatoria con **Iniciar sesión con Twitch** (OAuth oficial + PKCE); perfiles en Supabase con RLS; sesión y tokens cifrados por el Android Keystore; botón **Cerrar sesión** en la tarjeta de la cuenta.
+- **Inicio de sesión con Twitch (Supabase Auth)**: pantalla inicial obligatoria con **Iniciar sesión con Twitch** (OAuth oficial + PKCE); perfiles en Supabase; sesión y tokens protegidos; botón **Cerrar sesión** en la tarjeta de la cuenta.
 - **Stream key automática**: con la cuenta conectada, la app obtiene la clave desde la API Helix (`GET /helix/streams/key`) y rellena el campo; botón **Obtener stream key de la cuenta** y búsqueda antes de iniciar la transmisión. El ámbito `channel:read:stream_key` se solicita al iniciar sesión.
 - **Transmisión propia a Twitch (RTMP)**: pestaña Sistema → tarjeta **Transmisión a Twitch**. Captura la pantalla del dispositivo (incluido el overlay) con `MediaProjection` y la envía a `rtmps://ingest.global-contribute.live-video.net:443/app/<stream key> (RTMPS/TLS; fallback `rtmp://sae10.contribute.live-video.net:1935/app/`)`, sin necesidad de la app de Twitch. Calidad 480p/720p/1080p y audio (micrófono, interno o ambos; el interno requiere Android 10+). La stream key queda en preferencias privadas y **no** entra en el backup/exportación.
 - **Wrapper de Gradle 8.9** incluido en el proyecto para compilar con `./gradlew assembleDebug`.
 
-- **Paquete:** `gg.alertoverlay.app` (versión 2.6.5 / versionCode 25; paquete
+- **Paquete:** `gg.alertoverlay.app` (versión 2.6.7 / versionCode 27; paquete
   nuevo, instálalo como app nueva — no actualiza sobre el antiguo
   `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
@@ -50,7 +56,7 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
   trae ninguna URL predeterminada
 - **Descargar el APK listo (no hace falta compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `68a20d6c81b76c05eb4a357ca256f4c42c8ad4296b21f892fe064e852b5398de`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `34a8e05e89a3d4b99cb3132bf915c41d65f181f438850f1151e2cfeb279c0665`)
 
 > Lee también [`LIMITACOES.md`](LIMITACOES.md) y
 > [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md) (por ahora en portugués). En
@@ -425,28 +431,10 @@ Consulta [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md) (en portugués). En resume
   releases, genera tu propio keystore y guárdalo fuera del repositorio.
 
 ## 8. Privacidad y seguridad
-- Sin recogida de datos, sin analytics, sin root/ADB/accesibilidad.
-- `allowBackup=false`; un SSL no válido se rechaza. El HTTP en texto claro se
-  permite solo porque el usuario puede configurar sus propias URLs http://;
-  prefiere https://.
-- Cada WebView solo navega por el dominio de la URL configurada; los enlaces
-  externos se abren en el navegador. El bridge JS solo recibe eventos de ese
-  dominio.
-- El bridge JS acepta solo texto sanitizado y de tamaño limitado (sin HTML).
-- El historial de alertas y las capturas de diagnóstico quedan en el `filesDir`
-  de la app.
-- **Cuenta y tokens:** el inicio de sesión usa Supabase Auth (PKCE) con el proveedor
-  Twitch; la contraseña nunca pasa por la app. La sesión, los tokens de Supabase y
-  los tokens del proveedor Twitch se cifran con AES-GCM con una clave del Android
-  Keystore, fuera del backup/exportación, y se borran al cerrar sesión (que también
-  llama al logout de Supabase). El APK contiene solo la URL del proyecto, la clave
-  `publishable`/`anon` y `TWITCH_CLIENT_ID` (públicos); el Client Secret queda solo
-  en Supabase.
-- **Stream key:** se usa solo para conectar al RTMP de Twitch, no entra en el
-  backup/exportación ni en logs, y solo se obtiene de la API oficial de Twitch.
-- **Protecciones 2.6.1:** el tráfico HTTP en texto claro se bloquea para
-  `*.supabase.co` y `*.twitch.tv` (`network_security_config.xml`); los tokens solo
-  se descifran con el dispositivo desbloqueado en Android 9+; la clave del
-  Keystore usa el alias v2 y la clave v1 se elimina. Ningún secreto (Client
-  Secret, PAT, `service_role`, contraseña de la base) se incluye en el APK ni en
-  el repositorio.
+
+- Se aplicaron ajustes en la seguridad a la app y al backend; no se divulgan detalles.
+- Sin recolección de datos, sin analytics, sin root/ADB/accesibilidad.
+- El historial de alertas y las capturas de diagnóstico quedan en el `filesDir` de la app.
+- **Cuenta:** el inicio de sesión usa Supabase Auth con el proveedor Twitch; la contraseña nunca pasa por la app. La sesión y los tokens quedan fuera del backup/exportación y se borran al cerrar sesión.
+- **Stream key:** no entra en el backup/exportación ni en logs.
+- **Importar/exportar:** el JSON de ajustes no incluye contraseñas, sesión, tokens ni stream key.
