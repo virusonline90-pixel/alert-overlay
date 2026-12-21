@@ -10,6 +10,9 @@ includes a generic **Game Mode** (compatible with any game, with no
 title-specific exclusivity) and a **capture diagnostic** based on
 `MediaProjection`.
 
+### What is new in 2.6.9
+- **2.6.9 (ingest probe):** before starting screen capture, the app tests DNS, TCP and TLS against Twitch ingest servers and picks the first one that responds; if none responds, the screen shows the reason (DNS, blocked port or TLS) instead of staying on “Connecting”. On Android 14+ the app no longer recreates the capture to try another ingest; below that the fallback remains. New `TwitchIngestProbe.kt` and new messages in PT/EN/ES.
+
 ### What is new in 2.6.8
 - **2.6.8 (stream diagnostics):** streaming to Twitch now writes diagnostic steps to Logcat (encoder preparation, connection start, ingest failure/fallback, disconnect and authentication error) to make device troubleshooting easier. ProGuard rules were also updated to preserve RootEncoder in release builds.
 
@@ -51,13 +54,13 @@ title-specific exclusivity) and a **capture diagnostic** based on
 - **Built-in Twitch streaming (RTMP)**: System tab → **Stream to Twitch** card. Captures the device screen (including the overlay) with `MediaProjection` and sends it to `rtmps://ingest.global-contribute.live-video.net:443/app/<stream key> (RTMPS/TLS; fallback `rtmp://sae10.contribute.live-video.net:1935/app/`)`, with no need for the Twitch app. Quality 480p/720p/1080p and audio (microphone, internal or both; internal requires Android 10+). The stream key stays in private preferences and is **not** included in backups/exports.
 - **Gradle 8.9 wrapper** included in the project, so `./gradlew assembleDebug` works.
 
-- **Package:** `gg.alertoverlay.app` (version 2.6.8 / versionCode 28; new package,
+- **Package:** `gg.alertoverlay.app` (version 2.6.9 / versionCode 29; new package,
   install it as a new app — it does not update over the old `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL:** set by the user for each window (**Windows** tab); the app ships with no default URL
 - **Download the ready-made APK (no build required):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (local build: `AlertOverlay-debug.apk`; SHA-256 `dc2b059069e5ac2277c78ce36d750113ea8b3b3907265706255d6ef6e21ab137`)
+  (local build: `AlertOverlay-debug.apk`; SHA-256 `2cac0d95ade377292ea283e4a090ef9283ed3a2a7334d597a58530bd93f091f6`)
 
 > Also read [`LIMITACOES.md`](LIMITACOES.md) and [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md)
 > (currently in Portuguese). In short: the APK was compiled and structurally

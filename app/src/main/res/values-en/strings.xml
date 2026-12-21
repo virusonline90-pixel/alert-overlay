@@ -170,6 +170,8 @@
     <string name="twitch_err_connect_timeout">Timed out connecting to Twitch (30 s). Check your internet connection and stream key.</string>
     <string name="twitch_fallback_ingest">RTMPS connection failed; trying fallback ingest…</string>
     <string name="twitch_err_all_endpoints">Connection failed: %1$s (fallback: %2$s)</string>
+    <string name="twitch_probing">Testing connection to Twitch…</string>
+    <string name="twitch_err_probe_fmt">Cannot reach Twitch servers: %1$s. Check internet, DNS, VPN/firewall and the device date/time.</string>
     <string name="twitch_err_auth">Invalid or unauthorized Twitch stream key.</string>
     <string name="twitch_internal_audio_fallback">Internal audio requires Android 10 or newer; using the microphone.</string>
     <string name="twitch_permission_mic">Allow the microphone to stream with audio.</string>
@@ -183,7 +185,7 @@
     <string name="twitch_notif_stop">Stop</string>
     <string name="system_perf_title">Resource saving</string>
     <string name="system_perf_desc">The overlay is one WebView per window loading the configured URL. To reduce resource usage: use fewer windows, enable Game Mode with \'Show overlay only during alerts\' and \'Reduce animations\', disable the overlay when not streaming and avoid very large widths. The overlay does not request location, camera, microphone, contacts or accessibility.</string>
-    <string name="system_app_version">Alert Overlay 2.6.8</string>
+    <string name="system_app_version">Alert Overlay 2.6.9</string>
     <string name="system_url_note">Each window loads the http/https URL you set in the Windows tab. There is no built-in default URL.</string>
     <string name="window_title">Floating windows</string>
     <string name="window_intro">Each window has its own URL, size, position and alert style. Up to 3 simultaneous windows. Below are the settings for the selected window.</string>

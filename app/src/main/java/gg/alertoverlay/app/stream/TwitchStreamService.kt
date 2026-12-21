@@ -105,6 +105,8 @@ class TwitchStreamService : Service(), ConnectChecker {
     private var streamFps = TwitchFps.FPS30
     private var streamAudioRate = TwitchAudioRate.B128
     private var streamRotation = 0
+    @Volatile
+    private var probeToken = 0
     private var endpointIndex = 0
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -233,9 +235,53 @@ class TwitchStreamService : Service(), ConnectChecker {
             firstFailureReason = null
             failureInProgress = false
             retryingEndpoint = false
-            startAttempt(mp)
+            probeAndStart(mp)
         } catch (t: Throwable) {
             failStream(t.message ?: getString(R.string.twitch_err_start))
+        }
+    }
+
+    /**
+     * Escolhe um ingest alcancavel ANTES de criar a captura. No Android 14+ o
+     * MediaProjection so' aceita uma VirtualDisplay; retentar depois de iniciar
+     * a captura lancaria SecurityException e esconderia o erro real.
+     */
+    private fun probeAndStart(mp: MediaProjection) {
+        TwitchStreamController.update(
+            TwitchStreamStatus.PREPARING,
+            getString(R.string.twitch_probing)
+        )
+        val token = ++probeToken
+        Thread {
+            val details = mutableListOf<String>()
+            var chosen = -1
+            for ((i, url) in endpoints.withIndex()) {
+                val r = TwitchIngestProbe.probe(url)
+                details += r.detail
+                if (r.reachable) {
+                    chosen = i
+                    break
+                }
+            }
+            mainHandler.post {
+                // Parou/cancelou enquanto o teste de rede rodava.
+                if (token != probeToken || projection == null) return@post
+                if (chosen < 0) {
+                    failStream(getString(R.string.twitch_err_probe_fmt, details.joinToString("; ")))
+                    return@post
+                }
+                endpointIndex = chosen
+                try {
+                    startAttempt(mp)
+                } catch (t: Throwable) {
+                    Log.e(TAG, "startAttempt falhou", t)
+                    failStream(safe(t.message).ifBlank { getString(R.string.twitch_err_start) })
+                }
+            }
+        }.apply {
+            name = "twitch-probe"
+            isDaemon = true
+            start()
         }
     }
 
@@ -392,6 +438,7 @@ class TwitchStreamService : Service(), ConnectChecker {
     private fun cleanup(resetState: Boolean) {
         if (stopping) return
         stopping = true
+        probeToken++
         mainHandler.removeCallbacks(connectionTimeout)
         releaseStreamLocks()
         runCatching {
@@ -447,7 +494,11 @@ class TwitchStreamService : Service(), ConnectChecker {
         if (firstFailureReason == null) firstFailureReason = reason
         val next = endpointIndex + 1
         val mp = projection
-        if (next < endpoints.size && mp != null) {
+        // Android 14+: MediaProjection so' pode criar uma VirtualDisplay; recriar a
+        // captura para outro ingest lancaria SecurityException. O ingest ja foi
+        // escolhido pelo probe de rede, entao aqui mostramos o erro real.
+        val canRetryEndpoint = Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+        if (canRetryEndpoint && next < endpoints.size && mp != null) {
             endpointIndex = next
             retryingEndpoint = true
             TwitchStreamController.update(

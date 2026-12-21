@@ -10,6 +10,9 @@ padrão embutida. Inclui
 **Modo Jogo** genérico (compatível com qualquer jogo, sem exclusividade de
 título) e **diagnóstico de captura** via `MediaProjection`.
 
+### Novidades da versão 2.6.9
+- **2.6.9 (sonda de ingest):** antes de iniciar a captura de tela, o app testa DNS, TCP e TLS dos servidores de ingest da Twitch e escolhe o primeiro que responde; se nenhum responder, a tela mostra o motivo (DNS, porta bloqueada ou TLS) em vez de ficar em “Conectando”. No Android 14+ o app não recria mais a captura para tentar outro ingest; abaixo disso o fallback continua. Arquivo `TwitchIngestProbe.kt` adicionado e mensagens novas em PT/EN/ES.
+
 ### Novidades da versão 2.6.8
 - **2.6.8 (diagnóstico da transmissão):** a transmissão para a Twitch agora registra etapas de diagnóstico no Logcat (preparação do encoder, início da conexão, falha/fallback de ingest, desconexão e erro de autenticação) para facilitar a identificação de problemas no aparelho. As regras do ProGuard também foram atualizadas para preservar o RootEncoder em builds release.
 
@@ -51,13 +54,13 @@ título) e **diagnóstico de captura** via `MediaProjection`.
 - **Transmissão própria para a Twitch (RTMP)**: aba Sistema → cartão **Transmissão para a Twitch**. Captura a tela do aparelho (incluindo o overlay) com `MediaProjection` e envia para `rtmps://ingest.global-contribute.live-video.net:443/app/<stream key> (RTMPS/TLS; fallback `rtmp://sae10.contribute.live-video.net:1935/app/`)`, sem precisar do app da Twitch. Qualidade 480p/720p/1080p e áudio (microfone, interno ou ambos; interno exige Android 10+). A stream key fica em preferências privadas e **não** entra no backup/exportação.
 - **Wrapper do Gradle 8.9** incluído no projeto para compilar com `./gradlew assembleDebug`.
 
-- **Pacote:** `gg.alertoverlay.app` (versão 2.6.8 / versionCode 28; pacote novo, instale
+- **Pacote:** `gg.alertoverlay.app` (versão 2.6.9 / versionCode 29; pacote novo, instale
   como app novo — não atualiza por cima do antigo `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL:** definida pelo usuário em cada janela (aba **Janelas**); o app não traz URL padrão embutida
 - **Baixar o APK pronto (não precisa compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `dc2b059069e5ac2277c78ce36d750113ea8b3b3907265706255d6ef6e21ab137`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `2cac0d95ade377292ea283e4a090ef9283ed3a2a7334d597a58530bd93f091f6`)
 
 > Leia também [`LIMITACOES.md`](LIMITACOES.md) e [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md).
 > Em resumo: o APK foi compilado e verificado estruturalmente neste ambiente, mas

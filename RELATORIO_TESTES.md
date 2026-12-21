@@ -65,6 +65,29 @@ SHA-256
 `apksigner verify` (v2 e v3 = true), `system_app_version` = Alert Overlay 2.6.4
 nos 3 idiomas.
 
+APK final (build 36, versão 2.6.9): `AlertOverlay-debug.apk`, 9039148 bytes,
+SHA-256
+`2cac0d95ade377292ea283e4a090ef9283ed3a2a7334d597a58530bd93f091f6`
+(cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
+`aapt2 dump badging` (`gg.alertoverlay.app`, versionCode 29, versionName 2.6.9),
+`apksigner verify` (v2 e v3 = true), `TwitchIngestProbe` e
+`twitch_err_probe_fmt` presentes no DEX, 451 chaves de string por idioma sem
+divergências, `system_app_version` = Alert Overlay 2.6.9 nos 3 idiomas.
+
+**Build 36 (2.6.9 — sonda de ingest e Android 14+):**
+- Aplicadas as mudanças do pacote
+  `/storage/emulated/0/Download/alert-overlay-main (4).zip` sobre a 2.6.8:
+  novo `stream/TwitchIngestProbe.kt` (teste de DNS, TCP e TLS de cada ingest,
+  timeout de 6 s, fora da main thread, sem receber a stream key);
+  `TwitchStreamService` testa os endpoints com `probeAndStart` antes de criar a
+  captura, escolhe o primeiro alcançável e mostra `twitch_err_probe_fmt` se
+  nenhum responder; no Android 14+ não recria a `MediaProjection` para trocar de
+  ingest (`canRetryEndpoint`), mantendo o fallback abaixo disso.
+- Strings novas `twitch_probing` e `twitch_err_probe_fmt` nos 3 idiomas (PT/EN/ES);
+  `CORRECAO_TWITCH_CONNECTING.md` atualizado com a seção 2.6.9. Versão 2.6.9 /
+  versionCode 29; READMEs PT/EN/ES atualizados.
+- Transmissão real segue dependendo de teste no aparelho.
+
 APK final (build 35, versão 2.6.8): `AlertOverlay-debug.apk`, 9035052 bytes,
 SHA-256
 `dc2b059069e5ac2277c78ce36d750113ea8b3b3907265706255d6ef6e21ab137`
