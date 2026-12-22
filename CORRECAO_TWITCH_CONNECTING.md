@@ -52,3 +52,12 @@ A correção foi integrada e compilada no Termux como versão 2.6.5 (versionCode
 - `ic_launcher_foreground.xml`/`ic_launcher_background.xml`: ícone na paleta Ocean.
 - `bg_list_item.xml` e `bg_preview.xml` passam a usar os tokens de cor.
 - Nenhuma mudança funcional. Versão 2.7.3 / versionCode 33.
+
+## 2.7.4 — redesign Neon (aplicado do clone ~/alert-overlay, com correções)
+
+- **Paleta unificada em `colors.xml`** (sem tokens duplicados): `lp_primary #22D3EE`, `lp_on_primary #0A0F2D`, `lp_accent #E879F9`, `lp_on_accent #0A0F2D` (contraste corrigido; antes `#8B5CF6` dava 1,72:1 sobre o magenta), `lp_primary_container #123E62`, `lp_on_primary_container #F2FAFF`; demais tokens mantidos.
+- **`themes.xml`**: tema usa os tokens existentes; cards com 28dp de raio, fundo `lp_surface_high` e contorno `lp_outline` sem elevação; botões em pílula (Filled/Outlined/Tonal) com contrastes corrigidos (tonal com texto `lp_on_surface`); tipografia 22/14/16sp; slider ciano/magenta.
+- **Home (`fragment_home.xml`)**: status em destaque no topo, padding 24dp; título duplicado removido (a toolbar já mostra "Alert Overlay"); `statusOverlay` com `layout_weight`, `maxLines=1` e `ellipsize=end`.
+- **Outras abas**: paddings 16/18dp uniformizados para 24dp em `fragment_alerts`, `fragment_gaming`, `fragment_system` e `fragment_window`.
+- **Ícone**: `ic_launcher_foreground.xml` atualizado para `#FF22D3EE`/`#FFE879F9` (fundo `#061321` já era o mesmo).
+- Versão 2.7.4 / versionCode 34.

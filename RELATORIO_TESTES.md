@@ -65,6 +65,26 @@ SHA-256
 `apksigner verify` (v2 e v3 = true), `system_app_version` = Alert Overlay 2.6.4
 nos 3 idiomas.
 
+APK final (build 41, versão 2.7.4): `AlertOverlay-debug.apk`, 9051436 bytes,
+SHA-256
+`b038bf41c03e1b60bbc69c7cb99f2dfd35860c88c68d2511101c098dd400209c`
+(cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
+`aapt2 dump badging` (`gg.alertoverlay.app`, versionCode 34, versionName 2.7.4),
+`apksigner verify` (v2 e v3 = true), 457 chaves de string por idioma sem
+divergências, `system_app_version` = Alert Overlay 2.7.4 nos 3 idiomas.
+
+**Build 41 (2.7.4 — redesign Neon):**
+- Aplicado o redesign do clone `~/alert-overlay` com correções: paleta neon
+  unificada nos tokens `lp_*` (sem duplicatas `*Neon`), `lp_on_accent`
+  `#0A0F2D` (contraste do botão/`colorOnSecondary` corrigido), botão tonal com
+  texto `lp_on_surface`, card outlined sem elevação e contorno `lp_outline`.
+- `fragment_home.xml`: título duplicado removido, status no topo com
+  `weight`/`maxLines`/`ellipsize`, padding 24dp.
+- Paddings 16/18dp → 24dp em `fragment_alerts`, `fragment_gaming`,
+  `fragment_system` e `fragment_window`.
+- Ícone (`ic_launcher_foreground.xml`) em `#FF22D3EE`/`#FFE879F9`.
+- Teste visual no aparelho (5 abas, PT/EN/ES, fonte grande) pendente.
+
 APK final (build 40, versão 2.7.3): `AlertOverlay-debug.apk`, 9051436 bytes,
 SHA-256
 `bfe0e83b0631509b5c07dcfa1ebca9aa66ac9120893e45cb60ffc484122df6cd`

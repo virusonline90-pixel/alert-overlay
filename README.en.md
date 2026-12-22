@@ -10,6 +10,9 @@ includes a generic **Game Mode** (compatible with any game, with no
 title-specific exclusivity) and a **capture diagnostic** based on
 `MediaProjection`.
 
+### What is new in 2.7.4
+- **2.7.4 (Neon redesign):** new visual identity across the app — neon palette (cyan `#22D3EE` as primary, magenta `#E879F9` as accent), 28dp card corners, pill buttons, larger typography (titles 22sp, body 16sp, labels 14sp) and uniform 24dp inner spacing on all five tabs. Home now highlights the status at the top, the launcher icon matches the new palette, and the `colorOnSecondary`/tonal button contrast issues were fixed. No functional changes.
+
 ### What is new in 2.7.3
 - **2.7.3 (Ocean Redesign theme):** new ocean-blue palette applied across the app and launcher icon (background `#061321`, surfaces `#0B2035`/`#123451`, primary `#087CCB`, accent `#20D7E8`); light status/navigation bar icons and `bg_list_item`/`bg_preview` using the shared color tokens. No functional changes.
 
@@ -66,13 +69,13 @@ title-specific exclusivity) and a **capture diagnostic** based on
 - **Built-in Twitch streaming (RTMP)**: System tab → **Stream to Twitch** card. Captures the device screen (including the overlay) with `MediaProjection` and sends it to `rtmps://ingest.global-contribute.live-video.net:443/app/<stream key> (RTMPS/TLS; fallback `rtmp://sae10.contribute.live-video.net:1935/app/`)`, with no need for the Twitch app. Quality 480p/720p/1080p and audio (microphone, internal or both; internal requires Android 10+). The stream key stays in private preferences and is **not** included in backups/exports.
 - **Gradle 8.9 wrapper** included in the project, so `./gradlew assembleDebug` works.
 
-- **Package:** `gg.alertoverlay.app` (version 2.7.3 / versionCode 33; new package,
+- **Package:** `gg.alertoverlay.app` (version 2.7.4 / versionCode 34; new package,
   install it as a new app — it does not update over the old `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL:** set by the user for each window (**Windows** tab); the app ships with no default URL
 - **Download the ready-made APK (no build required):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (local build: `AlertOverlay-debug.apk`; SHA-256 `bfe0e83b0631509b5c07dcfa1ebca9aa66ac9120893e45cb60ffc484122df6cd`)
+  (local build: `AlertOverlay-debug.apk`; SHA-256 `b038bf41c03e1b60bbc69c7cb99f2dfd35860c88c68d2511101c098dd400209c`)
 
 > Also read [`LIMITACOES.md`](LIMITACOES.md) and [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md)
 > (currently in Portuguese). In short: the APK was compiled and structurally

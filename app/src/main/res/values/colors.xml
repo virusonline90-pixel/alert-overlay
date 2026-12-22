@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Fixed Ocean palette. All screens reference these shared tokens. -->
+    <!-- Paleta Neon (tema escuro unico do app). Todos usam estes tokens. -->
     <color name="lp_bg">#061321</color>
     <color name="lp_surface">#0B2035</color>
     <color name="lp_surface_high">#123451</color>
-    <color name="lp_primary">#087CCB</color>
-    <color name="lp_on_primary">#FFFFFF</color>
+    <color name="lp_primary">#22D3EE</color>
+    <color name="lp_on_primary">#0A0F2D</color>
     <color name="lp_primary_container">#123E62</color>
-    <color name="lp_accent">#20D7E8</color>
-    <color name="lp_on_accent">#031A27</color>
+    <color name="lp_on_primary_container">#F2FAFF</color>
+    <color name="lp_accent">#E879F9</color>
+    <color name="lp_on_accent">#0A0F2D</color>
     <color name="lp_on_surface">#F2FAFF</color>
     <color name="lp_on_surface_variant">#A9C3D7</color>
     <color name="lp_outline">#205477</color>
