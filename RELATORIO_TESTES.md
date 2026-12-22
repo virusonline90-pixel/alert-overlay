@@ -65,6 +65,36 @@ SHA-256
 `apksigner verify` (v2 e v3 = true), `system_app_version` = Alert Overlay 2.6.4
 nos 3 idiomas.
 
+APK final (build 43, versão 2.7.6): `AlertOverlay-debug.apk`, 9059985 bytes,
+SHA-256
+`7b678cbefc5df72dcf464ac24c7b8ecec1860b5ae7558a32aa944df5c00ff328`
+(cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
+`aapt2 dump badging` (`gg.alertoverlay.app`, versionCode 36, versionName 2.7.6),
+`apksigner verify` (v2 e v3 = true), 459 chaves de string por idioma sem
+divergências, `system_app_version` = Alert Overlay 2.7.6 nos 3 idiomas.
+
+**Build 43 (2.7.6 — Retro Arcade):**
+- Paleta Retro Arcade em todos os tokens `lp_*`; `lp_on_primary` `#0D0D0D`
+  (6,9:1 sobre o coral), `lp_on_surface_variant` `#9E9E9E`; tokens `glass_*`
+  removidos.
+- Tema `Theme.LivePixOverlay`: cards e botões com cantos 0dp e borda 2dp;
+  `Widget.LivePix.Card` com parent `Widget.Material3.CardView.Outlined`
+  (o parent do clone, `Widget.Material3.CardView`, não existe no Material 1.12
+  e quebrava o build).
+- Home: banner de status + grade 2×2 de ações (`minHeight` 120dp,
+  `wrap_content`) + último alerta + atalhos; padding 24dp; banner com
+  `maxLines=2`/`ellipsize=end`.
+- `HomeFragment`: banner colorido por estado (azul ativo / laranja oculto /
+  cinza inativo) com texto de contraste (antes o texto era azul/laranja/cinza
+  sobre o coral fixo).
+- Drawer mantido da 2.7.5; item selecionado com seletor
+  `res/color/nav_item_text.xml` e `nav_item_icon.xml` (escuro sobre a pílula
+  amarela).
+- Ícone do app em `#FF6B6B`/`#FFD23F` com fundo `#0D0D0D`.
+- Teste visual no aparelho pendente.
+- Release `v2.7.6` publicada no GitHub com o `AlertOverlay-debug.apk`
+  (9059985 bytes, digest `sha256:7b678cbefc5df72dcf464ac24c7b8ecec1860b5ae7558a32aa944df5c00ff328`).
+
 APK final (build 42, versão 2.7.5): `AlertOverlay-debug.apk`, 9055743 bytes,
 SHA-256
 `17774465c864d5ebbbd9ee73e69e0dd8f705836f8cfd88af394d937bbe2a82f5`

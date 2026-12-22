@@ -17,7 +17,7 @@
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             android:layout_gravity="top"
-            android:background="@color/lp_bg"
+            android:background="@color/lp_surface"
             app:navigationContentDescription="@string/nav_open_menu"
             app:navigationIcon="@drawable/ic_menu"
             app:navigationIconTint="@color/lp_primary"
@@ -33,13 +33,13 @@
 
     <com.google.android.material.navigation.NavigationView
         android:id="@+id/nav_view"
-        android:layout_width="284dp"
+        android:layout_width="280dp"
         android:layout_height="match_parent"
         android:layout_gravity="start"
-        android:background="@color/lp_surface"
+        android:background="@color/lp_surface_high"
         app:headerLayout="@layout/nav_header"
-        app:itemIconTint="@color/lp_primary"
-        app:itemTextColor="@color/lp_on_surface"
+        app:itemIconTint="@color/nav_item_icon"
+        app:itemTextColor="@color/nav_item_text"
         app:menu="@menu/drawer_menu" />
 
 </androidx.drawerlayout.widget.DrawerLayout>

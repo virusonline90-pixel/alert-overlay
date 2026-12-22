@@ -13,7 +13,7 @@
         android:padding="24dp">
 
         <com.google.android.material.card.MaterialCardView
-            style="@style/GlassCardView"
+            style="@style/Widget.LivePix.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp">
@@ -49,7 +49,7 @@
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
-            style="@style/GlassCardView"
+            style="@style/Widget.LivePix.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
@@ -131,7 +131,7 @@
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
-            style="@style/GlassCardView"
+            style="@style/Widget.LivePix.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp">
@@ -190,7 +190,7 @@
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
-            style="@style/GlassCardView"
+            style="@style/Widget.LivePix.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp">
@@ -354,7 +354,7 @@
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
-            style="@style/GlassCardView"
+            style="@style/Widget.LivePix.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp">
@@ -397,7 +397,7 @@
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
-            style="@style/GlassCardView"
+            style="@style/Widget.LivePix.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp">

@@ -1,25 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Paleta Neon (tema escuro unico do app). Todos usam estes tokens. -->
-    <color name="lp_bg">#061321</color>
-    <color name="lp_surface">#0B2035</color>
-    <color name="lp_surface_high">#123451</color>
-    <color name="lp_primary">#22D3EE</color>
-    <color name="lp_on_primary">#0A0F2D</color>
-    <color name="lp_primary_container">#123E62</color>
-    <color name="lp_on_primary_container">#F2FAFF</color>
-    <color name="lp_accent">#E879F9</color>
-    <color name="lp_on_accent">#0A0F2D</color>
-    <color name="lp_on_surface">#F2FAFF</color>
-    <color name="lp_on_surface_variant">#A9C3D7</color>
-    <color name="lp_outline">#205477</color>
-    <color name="lp_success">#35D39A</color>
-    <color name="lp_error">#FF6B78</color>
-    <color name="lp_warning">#FFC857</color>
-
-    <!-- Vidro (superficies semi-transparentes sobre fundo opaco) -->
-    <color name="glass_bg">#F20B2035</color>
-    <color name="glass_bg_light">#14FFFFFF</color>
-    <color name="glass_border">#4022D3EE</color>
+    <!-- Paleta Retro Arcade (tema escuro unico do app). -->
+    <color name="lp_bg">#0D0D0D</color>
+    <color name="lp_surface">#1A1A1A</color>
+    <color name="lp_surface_high">#2A2A2A</color>
+    <color name="lp_primary">#FF6B6B</color>
+    <color name="lp_on_primary">#0D0D0D</color>
+    <color name="lp_primary_container">#FFD23F</color>
+    <color name="lp_on_primary_container">#000000</color>
+    <color name="lp_accent">#38BDF8</color>
+    <color name="lp_on_accent">#000000</color>
+    <color name="lp_on_surface">#F0F0F0</color>
+    <color name="lp_on_surface_variant">#9E9E9E</color>
+    <color name="lp_outline">#555555</color>
+    <color name="lp_success">#38BDF8</color>
+    <color name="lp_error">#FF6B6B</color>
+    <color name="lp_warning">#FDAE3E</color>
 </resources>
-

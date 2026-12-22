@@ -10,6 +10,9 @@ includes a generic **Game Mode** (compatible with any game, with no
 title-specific exclusivity) and a **capture diagnostic** based on
 `MediaProjection`.
 
+### What is new in 2.7.6
+- **2.7.6 (Retro Arcade):** new visual identity across the app — neutral dark base with coral `#FF6B6B`, yellow `#FFD23F` and blue `#38BDF8`, square corners and 2dp outlines on cards and buttons. Home is reorganized: a large **status banner** at the top (colour follows the state: blue live, orange hidden, grey inactive), a **2×2 action grid** (enable overlay, test alert, hide, reload), the last alert card and shortcuts to Game and Diagnostics. The side menu stays, with a readable highlighted current item, and the launcher icon follows the new palette. No functional changes.
+
 ### What is new in 2.7.5
 - **2.7.5 (side menu + glass):** navigation moved to a **side menu** opened from the icon at the top, with a header, icons and the current tab highlighted; back closes the menu. Cards on all five tabs got a **glass** surface (translucent fill over an opaque base, cyan outline, 24dp corners), keeping the neon palette and 22/14/16sp typography. The duplicated Home title is gone (the toolbar already shows the name) and inner spacing stays at 24dp. All five tabs keep the same content.
 
@@ -72,13 +75,13 @@ title-specific exclusivity) and a **capture diagnostic** based on
 - **Built-in Twitch streaming (RTMP)**: System tab → **Stream to Twitch** card. Captures the device screen (including the overlay) with `MediaProjection` and sends it to `rtmps://ingest.global-contribute.live-video.net:443/app/<stream key> (RTMPS/TLS; fallback `rtmp://sae10.contribute.live-video.net:1935/app/`)`, with no need for the Twitch app. Quality 480p/720p/1080p and audio (microphone, internal or both; internal requires Android 10+). The stream key stays in private preferences and is **not** included in backups/exports.
 - **Gradle 8.9 wrapper** included in the project, so `./gradlew assembleDebug` works.
 
-- **Package:** `gg.alertoverlay.app` (version 2.7.5 / versionCode 35; new package,
+- **Package:** `gg.alertoverlay.app` (version 2.7.6 / versionCode 36; new package,
   install it as a new app — it does not update over the old `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
 - **URL:** set by the user for each window (**Windows** tab); the app ships with no default URL
 - **Download the ready-made APK (no build required):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (local build: `AlertOverlay-debug.apk`; SHA-256 `17774465c864d5ebbbd9ee73e69e0dd8f705836f8cfd88af394d937bbe2a82f5`)
+  (local build: `AlertOverlay-debug.apk`; SHA-256 `7b678cbefc5df72dcf464ac24c7b8ecec1860b5ae7558a32aa944df5c00ff328`)
 
 > Also read [`LIMITACOES.md`](LIMITACOES.md) and [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md)
 > (currently in Portuguese). In short: the APK was compiled and structurally

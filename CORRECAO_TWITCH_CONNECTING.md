@@ -73,3 +73,14 @@ A correção foi integrada e compilada no Termux como versão 2.6.5 (versionCode
 - As 21 `MaterialCardView` das abas Alertas, Jogo, Sistema e Janelas usam `GlassCardView`; paddings externos seguem 24dp.
 - Versão 2.7.5 / versionCode 35.
 
+## 2.7.6 — Retro Arcade (clone ~/alert-overlay, com correções)
+
+- **Paleta (`colors.xml`):** base `#0D0D0D`/`#1A1A1A`/`#2A2A2A`, primária coral `#FF6B6B`, container amarelo `#FFD23F`, acento azul `#38BDF8`. `lp_on_primary` corrigido para `#0D0D0D` (o clone usava branco sobre coral = 2,78:1; agora 6,9:1); `lp_on_surface_variant` subiu para `#9E9E9E` (5,4:1 sobre `lp_surface_high`).
+- **Tema (`Theme.LivePixOverlay`):** cards/botões com cantos 0dp e bordas 2dp, tema opaco, sem tokens `glass_*`.
+- **Banner de status (`fragment_home.xml` + `HomeFragment.kt`):** o clone pintava o banner de coral mas o código forçava texto azul/laranja/cinza sobre ele. Agora o fundo e o texto mudam juntos por estado: ativo → `lp_success` com texto `lp_on_accent`; oculto → `lp_warning` com texto `lp_on_accent`; inativo → `lp_surface_high` com texto `lp_on_surface`. `maxLines=2`/`ellipsize=end` no banner.
+- **Home:** banner + grade 2×2 de ações (120dp de altura mínima, `wrap_content` para não cortar com fonte grande), card de último alerta e atalhos Jogo/Diagnóstico; padding externo e dos cards em 24dp.
+- **Menu lateral:** mantido o drawer da 2.7.5 (hambúrguer `ic_menu`, strings localizadas, voltar fecha). Item selecionado usa `res/color/nav_item_text.xml` e `nav_item_icon.xml`: texto/ícone escuros sobre a pílula amarela (antes texto claro sobre amarelo).
+- **Ícone:** `ic_launcher_foreground.xml` em `#FFFF6B6B`/`#FFFFD23F`, fundo `#0D0D0D`.
+- Dependência `androidx.drawerlayout:drawerlayout:1.2.0` declarada explicitamente. 459 chaves de string nos 3 idiomas.
+- Versão 2.7.6 / versionCode 36.
+
