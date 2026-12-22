@@ -65,6 +65,34 @@ SHA-256
 `apksigner verify` (v2 e v3 = true), `system_app_version` = Alert Overlay 2.6.4
 nos 3 idiomas.
 
+APK final (build 44, versão 2.7.7): `AlertOverlay-debug.apk`, 9064229 bytes,
+SHA-256
+`a4c18fb32218f2503409592223bb9a94957a828c49601d913cc3ab5412651bf8`
+(cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
+`aapt2 dump badging` (`gg.alertoverlay.app`, versionCode 37, versionName 2.7.7),
+`apksigner verify` (v2 e v3 = true), 462 chaves de string por idioma sem
+divergências, `system_app_version` = Alert Overlay 2.7.7 nos 3 idiomas.
+
+**Build 44 (2.7.7 — Gaming HUD):**
+- Paleta HUD: ciano `#00F0FF`, verde `#39FF14`, base `#05070D`; `lp_on_primary`
+  `#001018`; contrastes de botão/tonal/banner conferidos.
+- Tema com cards 20dp de borda ciano 1dp (`Widget.LivePix.Card` parent
+  `Widget.Material3.CardView.Outlined`), botões em pílula em caixa alta,
+  títulos 20sp em caixa alta.
+- Home: rótulo HUD localizado (`home_hud_label`), banner `bg_hud_banner` com
+  `maxLines=2`/`ellipsize=end`; no `HomeFragment` o fundo HUD é mantido e só a
+  cor do texto muda por estado (verde/âmbar/azul-acinzentado).
+- Aba Jogo: cabeçalho HUD `// MODO JOGO / CONTROLE DE OVERLAY` localizado
+  (`gaming_hud_label`, `gaming_hud_title`), padding 24dp mantido.
+- Login: botão de entrar com ícone da Twitch **e** texto (o clone tinha
+  deixado só o ícone).
+- Menu lateral: cabeçalho HUD com `@string/app_name` e `nav_header_subtitle`
+  `// GAMING HUD` nos 3 idiomas; item selecionado mantém seletor de cor.
+- Ícone do app em `#FF00F0FF`/`#FF39FF14` com fundo `#05070D`.
+- Teste visual no aparelho pendente.
+- Release `v2.7.7` publicada no GitHub com o `AlertOverlay-debug.apk`
+  (9064229 bytes, digest `sha256:a4c18fb32218f2503409592223bb9a94957a828c49601d913cc3ab5412651bf8`).
+
 APK final (build 43, versão 2.7.6): `AlertOverlay-debug.apk`, 9059985 bytes,
 SHA-256
 `7b678cbefc5df72dcf464ac24c7b8ecec1860b5ae7558a32aa944df5c00ff328`

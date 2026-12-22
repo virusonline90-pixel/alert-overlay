@@ -10,6 +10,9 @@ URL predeterminada. Incluye un **Modo Juego** genérico (compatible con cualquie
 juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 `MediaProjection`.
 
+### Novedades de la versión 2.7.7
+- **2.7.7 (Gaming HUD):** nuevo aspecto en toda la app — fondo casi negro `#05070D`, cian neón `#00F0FF` como color principal, verde `#39FF14` como acento, tarjetas redondeadas (20dp) con borde cian de 1dp, botones en píldora con texto en mayúsculas y espaciado de letras. La Home tiene una cabecera estilo HUD (`// ALERT OVERLAY`) y el banner de estado pasó a ser un panel HUD redondeado; el color del texto del banner cambia según el estado (verde en vivo, ámbar oculto, azul grisáceo inactivo). La pestaña Juego incorporó la cabecera `// MODO JUEGO / CONTROL DE OVERLAY`. El icono de la app pasó a cian/verde y la pantalla de inicio de sesión muestra el icono de Twitch en el botón de entrar. Sin cambios funcionales.
+
 ### Novedades de la versión 2.7.6
 - **2.7.6 (Retro Arcade):** nueva identidad visual en toda la app — base oscura neutra con coral `#FF6B6B`, amarillo `#FFD23F` y azul `#38BDF8`, esquinas rectas y bordes de 2dp en tarjetas y botones. La Home se reorganizó: **banner de estado** grande arriba (cambia de color según el estado: azul en vivo, naranja oculto, gris inactivo), **cuadrícula 2×2 de acciones** (activar overlay, probar alerta, ocultar, recargar), tarjeta del último alerta y accesos a Juego y Diagnóstico. El menú lateral se mantiene, con el ítem actual resaltado de forma legible, y el icono de la app usa la nueva paleta. Sin cambios funcionales.
 
@@ -75,7 +78,7 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 - **Transmisión propia a Twitch (RTMP)**: pestaña Sistema → tarjeta **Transmisión a Twitch**. Captura la pantalla del dispositivo (incluido el overlay) con `MediaProjection` y la envía a `rtmps://ingest.global-contribute.live-video.net:443/app/<stream key> (RTMPS/TLS; fallback `rtmp://sae10.contribute.live-video.net:1935/app/`)`, sin necesidad de la app de Twitch. Calidad 480p/720p/1080p y audio (micrófono, interno o ambos; el interno requiere Android 10+). La stream key queda en preferencias privadas y **no** entra en el backup/exportación.
 - **Wrapper de Gradle 8.9** incluido en el proyecto para compilar con `./gradlew assembleDebug`.
 
-- **Paquete:** `gg.alertoverlay.app` (versión 2.7.6 / versionCode 36; paquete
+- **Paquete:** `gg.alertoverlay.app` (versión 2.7.7 / versionCode 37; paquete
   nuevo, instálalo como app nueva — no actualiza sobre el antiguo
   `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
@@ -83,7 +86,7 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
   trae ninguna URL predeterminada
 - **Descargar el APK listo (no hace falta compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `7b678cbefc5df72dcf464ac24c7b8ecec1860b5ae7558a32aa944df5c00ff328`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `a4c18fb32218f2503409592223bb9a94957a828c49601d913cc3ab5412651bf8`)
 
 > Lee también [`LIMITACOES.md`](LIMITACOES.md) y
 > [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md) (por ahora en portugués). En

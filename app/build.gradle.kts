@@ -11,8 +11,8 @@ android {
         applicationId = "gg.alertoverlay.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 36
-        versionName = "2.7.6"
+        versionCode = 37
+        versionName = "2.7.7"
         vectorDrawables {
             useSupportLibrary = false
         }

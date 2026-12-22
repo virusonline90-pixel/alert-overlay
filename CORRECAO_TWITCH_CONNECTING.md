@@ -84,3 +84,15 @@ A correção foi integrada e compilada no Termux como versão 2.6.5 (versionCode
 - Dependência `androidx.drawerlayout:drawerlayout:1.2.0` declarada explicitamente. 459 chaves de string nos 3 idiomas.
 - Versão 2.7.6 / versionCode 36.
 
+## 2.7.7 — Gaming HUD (clone ~/alert-overlay, com correções)
+
+- **Paleta (`colors.xml`):** fundo `#05070D`, superfícies `#0A0F18`/`#101A28`, primária ciano `#00F0FF` com `lp_on_primary` `#001018`, destaque verde `#39FF14`, contorno `#1F6F7A`, erro `#FF3B5C`, aviso `#FFB000`. Contrastes verificados: botão preenchido ~14:1, tonal ~10,7:1, banner verde/âmbar/cinza sobre `#0A2A33` ~10,7:1 / ~8:1 / ~5,8:1.
+- **Tema (`Theme.LivePixOverlay`):** cards 20dp com borda ciano de 1dp (`Widget.LivePix.Card` com parent `Widget.Material3.CardView.Outlined` — o clone voltou a usar `Widget.Material3.CardView`, que não existe no Material 1.12), botões em pílula em caixa alta com `letterSpacing`, títulos 20sp em caixa alta.
+- **Home:** cabeçalho `// ALERT OVERLAY` vindo de string localizada (`home_hud_label`), banner com `bg_hud_banner` (painel arredondado de 20dp com borda ciano), `maxLines=2`/`ellipsize=end`, grade 2×2 com `minHeight` 120dp/`wrap_content`, padding 24dp.
+- **`HomeFragment`:** o fundo HUD é mantido e só a **cor do texto** muda por estado (verde ativo, âmbar oculto, azul-acinzentado inativo); removido o `setBackgroundColor` que apagava o painel.
+- **Aba Jogo (`fragment_gaming.xml`):** cabeçalho HUD `// MODO JOGO / CONTROLE DE OVERLAY` com strings localizadas (`gaming_hud_label`, `gaming_hud_title`), primeiro card com margem de 16dp, padding 24dp mantido; newline no fim do arquivo.
+- **Login (`TwitchLoginActivity`):** botão de entrar com ícone `ic_twitch` + texto `auth_login_button` + `iconPadding`; o clone tinha deixado só o ícone, sem rótulo visível.
+- **Menu lateral:** cabeçalho HUD com `@string/app_name` em caixa alta e `nav_header_subtitle` agora `// GAMING HUD` nos 3 idiomas (sem strings fixas no layout); item selecionado continua com seletor de cor (ciano escuro/`lp_on_primary_container` sobre `lp_primary_container`).
+- **Ícone:** `ic_launcher_foreground.xml` em `#FF00F0FF`/`#FF39FF14` com fundo `#05070D`. 462 chaves de string nos 3 idiomas.
+- Versão 2.7.7 / versionCode 37.
+

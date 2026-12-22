@@ -120,17 +120,17 @@ class HomeFragment : Fragment() {
                             st.serviceRunning -> getString(R.string.notif_state_hidden)
                             else -> getString(R.string.home_inactive)
                         }
-                        val bannerBg = when {
-                            active -> R.color.lp_success
-                            st.serviceRunning -> R.color.lp_warning
-                            else -> R.color.lp_surface_high
-                        }
-                        val bannerFg = when {
-                            active || st.serviceRunning -> R.color.lp_on_accent
-                            else -> R.color.lp_on_surface
-                        }
-                        statusOverlay.setBackgroundColor(ContextCompat.getColor(requireContext(), bannerBg))
-                        statusOverlay.setTextColor(ContextCompat.getColor(requireContext(), bannerFg))
+                        // Fundo HUD fixo (bg_hud_banner); a cor do texto indica o estado.
+                        statusOverlay.setTextColor(
+                            ContextCompat.getColor(
+                                requireContext(),
+                                when {
+                                    active -> R.color.lp_success
+                                    st.serviceRunning -> R.color.lp_warning
+                                    else -> R.color.lp_on_surface_variant
+                                }
+                            )
+                        )
                         btnToggle.text = if (st.serviceRunning) getString(R.string.home_disable_overlay) else getString(R.string.home_enable_overlay)
                         btnShowHide.text = if (st.windowVisible) getString(R.string.home_hide) else getString(R.string.home_show)
 

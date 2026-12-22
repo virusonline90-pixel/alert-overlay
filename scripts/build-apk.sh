@@ -87,7 +87,7 @@ aapt2 link -o "$BUILD/apk/base.apk" \
   --custom-package gg.alertoverlay.app \
   --extra-packages "$EXTRA_PKGS" \
   --min-sdk-version 26 --target-sdk-version 34 \
-  --version-code 36 --version-name 2.7.6 \
+  --version-code 37 --version-name 2.7.7 \
   --auto-add-overlay
 
 step "Gerando BuildConfig.java"

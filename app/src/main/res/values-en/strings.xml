@@ -42,6 +42,8 @@
     <string name="alert_clear_queue">Clear queue</string>
     <string name="alert_clear_history">Clear history</string>
     <string name="alerts_history_empty">No alerts in history.</string>
+    <string name="gaming_hud_label">// GAME MODE</string>
+    <string name="gaming_hud_title">OVERLAY CONTROL</string>
     <string name="gaming_title">Game Mode</string>
     <string name="gaming_intro">Independent options to use the overlay in any game. Enable only what you want; each option works on its own and can be combined. Window size, position and style remain in the Windows tab.</string>
     <string name="gaming_safe_placement_enable">Safe in-game placement</string>
@@ -61,6 +63,7 @@
     <string name="gaming_forbidden_desc">Used only when safe placement is enabled. Enable only the areas that match the controls of the game you are using.</string>
     <string name="gaming_tune_title">Window settings in Game Mode</string>
     <string name="gaming_tune_desc">The options on this screen are independent. Adjust each window\'s width, height, opacity, corners and URL in the Windows tab.</string>
+    <string name="home_hud_label">// ALERT OVERLAY</string>
     <string name="home_status_label">OVERLAY STATUS</string>
     <string name="home_inactive">Disabled</string>
     <string name="home_widget_placeholder">Widget: —</string>
@@ -192,7 +195,7 @@
     <string name="twitch_notif_stop">Stop</string>
     <string name="system_perf_title">Resource saving</string>
     <string name="system_perf_desc">The overlay is one WebView per window loading the configured URL. To reduce resource usage: use fewer windows, enable Game Mode with \'Show overlay only during alerts\' and \'Reduce animations\', disable the overlay when not streaming and avoid very large widths. The overlay does not request location, camera, microphone, contacts or accessibility.</string>
-    <string name="system_app_version">Alert Overlay 2.7.6</string>
+    <string name="system_app_version">Alert Overlay 2.7.7</string>
     <string name="system_url_note">Each window loads the http/https URL you set in the Windows tab. There is no built-in default URL.</string>
     <string name="window_title">Floating windows</string>
     <string name="window_intro">Each window has its own URL, size, position and alert style. Up to 3 simultaneous windows. Below are the settings for the selected window.</string>
@@ -417,7 +420,7 @@
     <string name="capture_err_reread_frames">Failed to re-read the saved frames.</string>
     <string name="capture_err_failed_fmt">Capture test failed: %1$s</string>
     <string name="nav_open_menu">Open menu</string>
-    <string name="nav_header_subtitle">Alert overlay</string>
+    <string name="nav_header_subtitle">// GAMING HUD</string>
     <string name="nav_home">Home</string>
     <string name="nav_window">Windows</string>
     <string name="nav_alerts">Alerts</string>

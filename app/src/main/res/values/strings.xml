@@ -42,6 +42,8 @@
     <string name="alert_clear_queue">Limpar fila</string>
     <string name="alert_clear_history">Limpar histórico</string>
     <string name="alerts_history_empty">Nenhum alerta no histórico.</string>
+    <string name="gaming_hud_label">// MODO JOGO</string>
+    <string name="gaming_hud_title">CONTROLE DE OVERLAY</string>
     <string name="gaming_title">Modo Jogo</string>
     <string name="gaming_intro">Opções independentes para usar o overlay em qualquer jogo. Ative somente o que quiser; cada opção funciona sozinha e pode ser combinada. Tamanho, posição e estilo de cada janela continuam na aba Janelas.</string>
     <string name="gaming_safe_placement_enable">Posicionamento seguro no jogo</string>
@@ -61,6 +63,7 @@
     <string name="gaming_forbidden_desc">Usado somente quando o posicionamento seguro está ativo. Ative apenas as áreas que correspondem aos controles do jogo em uso.</string>
     <string name="gaming_tune_title">Ajustes das janelas no Modo Jogo</string>
     <string name="gaming_tune_desc">As opções desta tela são independentes. Ajuste largura, altura, opacidade, cantos e URL de cada janela na aba Janelas.</string>
+    <string name="home_hud_label">// ALERT OVERLAY</string>
     <string name="home_status_label">STATUS DO OVERLAY</string>
     <string name="home_inactive">Desativado</string>
     <string name="home_widget_placeholder">Widget: —</string>
@@ -192,7 +195,7 @@
     <string name="twitch_notif_stop">Parar</string>
     <string name="system_perf_title">Economia de recursos</string>
     <string name="system_perf_desc">O overlay é uma WebView por janela carregando a URL configurada. Para reduzir consumo: use menos janelas, ative o Modo Jogo com \'Mostrar somente durante alertas\' e \'Reduzir animações\', desative o overlay quando não estiver transmitindo e evite larguras muito grandes. O overlay não solicita localização, câmera, microfone, contatos ou acessibilidade.</string>
-    <string name="system_app_version">Alert Overlay 2.7.6</string>
+    <string name="system_app_version">Alert Overlay 2.7.7</string>
     <string name="system_url_note">Cada janela carrega a URL http/https que você definir na aba Janelas. Não há URL padrão embutida.</string>
     <string name="window_title">Janelas flutuantes</string>
     <string name="window_intro">Cada janela tem URL, tamanho, posição e estilo de alerta próprios. Até 3 janelas simultâneas. A seguir estão as configurações da janela selecionada.</string>
@@ -417,7 +420,7 @@
     <string name="capture_err_reread_frames">Falha ao reler os quadros salvos.</string>
     <string name="capture_err_failed_fmt">Falha no teste de captura: %1$s</string>
     <string name="nav_open_menu">Abrir menu</string>
-    <string name="nav_header_subtitle">Overlay de alertas</string>
+    <string name="nav_header_subtitle">// GAMING HUD</string>
     <string name="nav_home">Início</string>
     <string name="nav_window">Janelas</string>
     <string name="nav_alerts">Alertas</string>

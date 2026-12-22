@@ -12,18 +12,31 @@
         android:orientation="vertical"
         android:padding="24dp">
 
+        <!-- Rotulo HUD (o nome do app ja aparece na toolbar) -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="monospace"
+            android:letterSpacing="0.2"
+            android:text="@string/home_hud_label"
+            android:textColor="@color/lp_on_surface_variant"
+            android:textSize="12sp" />
+
         <!-- ===== BANNER DE STATUS ===== -->
         <TextView
             android:id="@+id/statusOverlay"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/lp_primary"
+            android:background="@drawable/bg_hud_banner"
             android:ellipsize="end"
+            android:fontFamily="monospace"
             android:gravity="center"
+            android:letterSpacing="0.1"
             android:maxLines="2"
             android:padding="20dp"
             android:text="@string/home_inactive"
-            android:textColor="@color/lp_on_primary"
+            android:textColor="@color/lp_primary"
             android:textSize="24sp"
             android:textStyle="bold" />
 

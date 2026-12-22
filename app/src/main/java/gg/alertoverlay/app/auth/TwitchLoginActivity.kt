@@ -1,6 +1,7 @@
 package gg.alertoverlay.app.auth
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
@@ -75,10 +76,17 @@ class TwitchLoginActivity : AppCompatActivity() {
                 login = MaterialButton(this@TwitchLoginActivity).apply {
                     text = getString(R.string.auth_login_button)
                     isEnabled = enabled
+                    setIconResource(R.drawable.ic_twitch)
+                    iconGravity = MaterialButton.ICON_GRAVITY_TEXT_START
+                    iconPadding = (10 * resources.displayMetrics.density).toInt()
+                    iconTint = ColorStateList.valueOf(getColor(R.color.lp_on_primary))
+                    gravity = Gravity.CENTER
+                    setPadding((20 * resources.displayMetrics.density).toInt(), paddingTop, (20 * resources.displayMetrics.density).toInt(), paddingBottom)
                     setOnClickListener { beginLogin() }
                 }
-                addView(login, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                addView(login, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                     topMargin = (22 * resources.displayMetrics.density).toInt()
+                    gravity = Gravity.CENTER_HORIZONTAL
                 })
                 addView(TextView(this@TwitchLoginActivity).apply {
                     text = getString(R.string.auth_disclaimer)
