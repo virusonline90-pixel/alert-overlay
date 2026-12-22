@@ -84,6 +84,9 @@ divergências, `system_app_version` = Alert Overlay 2.7.4 nos 3 idiomas.
   `fragment_system` e `fragment_window`.
 - Ícone (`ic_launcher_foreground.xml`) em `#FF22D3EE`/`#FFE879F9`.
 - Teste visual no aparelho (5 abas, PT/EN/ES, fonte grande) pendente.
+- Release `v2.7.4` publicada no GitHub com o `AlertOverlay-debug.apk`
+  (9051436 bytes, digest `sha256:b038bf41c03e1b60bbc69c7cb99f2dfd35860c88c68d2511101c098dd400209c`),
+  usada pela atualização obrigatória via `/releases/latest`.
 
 APK final (build 40, versão 2.7.3): `AlertOverlay-debug.apk`, 9051436 bytes,
 SHA-256
