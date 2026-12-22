@@ -65,6 +65,29 @@ SHA-256
 `apksigner verify` (v2 e v3 = true), `system_app_version` = Alert Overlay 2.6.4
 nos 3 idiomas.
 
+APK final (build 42, versão 2.7.5): `AlertOverlay-debug.apk`, 9055743 bytes,
+SHA-256
+`17774465c864d5ebbbd9ee73e69e0dd8f705836f8cfd88af394d937bbe2a82f5`
+(cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
+`aapt2 dump badging` (`gg.alertoverlay.app`, versionCode 35, versionName 2.7.5),
+`apksigner verify` (v2 e v3 = true), 459 chaves de string por idioma sem
+divergências, `system_app_version` = Alert Overlay 2.7.5 nos 3 idiomas.
+
+**Build 42 (2.7.5 — menu lateral + vidro):**
+- Navegação por `DrawerLayout` + `NavigationView` (menu lateral com cabeçalho,
+  ícones e item atual marcado); `BottomNavigationView` removida.
+- `MainActivity`: listener do menu, `navigateTo()` reescrito, botão do menu
+  abre a gaveta e o voltar fecha antes de sair.
+- `Theme.GlassOverlay` com fundo opaco (sem `windowIsTranslucent`, sem
+  `windowContentOverlay`) e `GlassCardView` translúcido nos 21 cards.
+- `ic_menu.xml` como ícone do menu (o clone usava `ic_home`); textos do
+  cabeçalho vindos de strings localizadas (`nav_header_subtitle`).
+- Paleta unificada da 2.7.4 mantida; `colorOnSecondary` `#0A0F2D` e botão tonal
+  com `lp_on_surface`.
+- Teste visual no aparelho (drawer, 5 abas, PT/EN/ES, fonte grande) pendente.
+- Release `v2.7.5` publicada no GitHub com o `AlertOverlay-debug.apk`
+  (9055743 bytes, digest `sha256:17774465c864d5ebbbd9ee73e69e0dd8f705836f8cfd88af394d937bbe2a82f5`).
+
 APK final (build 41, versão 2.7.4): `AlertOverlay-debug.apk`, 9051436 bytes,
 SHA-256
 `b038bf41c03e1b60bbc69c7cb99f2dfd35860c88c68d2511101c098dd400209c`

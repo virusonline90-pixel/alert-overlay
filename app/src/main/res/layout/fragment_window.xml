@@ -13,7 +13,7 @@
         android:padding="24dp">
 
         <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.LivePix.Card"
+            style="@style/GlassCardView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
@@ -108,7 +108,7 @@
             android:layout_height="14dp" />
 
         <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.LivePix.Card"
+            style="@style/GlassCardView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
@@ -163,7 +163,7 @@
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.LivePix.Card"
+            style="@style/GlassCardView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp">
@@ -273,7 +273,7 @@
         </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.LivePix.Card"
+            style="@style/GlassCardView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp">

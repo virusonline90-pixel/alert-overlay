@@ -16,4 +16,10 @@
     <color name="lp_success">#35D39A</color>
     <color name="lp_error">#FF6B78</color>
     <color name="lp_warning">#FFC857</color>
+
+    <!-- Vidro (superficies semi-transparentes sobre fundo opaco) -->
+    <color name="glass_bg">#F20B2035</color>
+    <color name="glass_bg_light">#14FFFFFF</color>
+    <color name="glass_border">#4022D3EE</color>
 </resources>
+

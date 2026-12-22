@@ -61,3 +61,15 @@ A correção foi integrada e compilada no Termux como versão 2.6.5 (versionCode
 - **Outras abas**: paddings 16/18dp uniformizados para 24dp em `fragment_alerts`, `fragment_gaming`, `fragment_system` e `fragment_window`.
 - **Ícone**: `ic_launcher_foreground.xml` atualizado para `#FF22D3EE`/`#FFE879F9` (fundo `#061321` já era o mesmo).
 - Versão 2.7.4 / versionCode 34.
+
+## 2.7.5 — menu lateral + superficies de vidro (clone ~/alert-overlay, com correções)
+
+- **Navegação:** `activity_main.xml` virou `DrawerLayout` com `MaterialToolbar` + `NavigationView` (284dp) e `drawer_menu.xml`; a `BottomNavigationView` foi removida. `MainActivity` usa `setNavigationItemSelectedListener`, `toolbar.setNavigationOnClickListener`, `navigateTo()` reescrito (troca de fragmento + `closeDrawers()`) e um `OnBackPressedCallback` que fecha o menu antes de sair.
+- **Ícone do menu:** `ic_menu.xml` (hambúrguer) em `app:navigationIcon` com `navigationIconTint` ciano — o clone usava `ic_home` como ícone de menu.
+- **Tema:** `Theme.GlassOverlay` **sem janela translúcida** (o clone usava `windowIsTranslucent=true`, `windowBackground=transparent` e `colorBackground=#00000033`, o que deixava o app vazando o papel de parede). Fundo opaco `lp_bg`, `windowContentOverlay` removido.
+- **Vidro contido nos cards:** `GlassCardView` com `glass_bg_light` `#14FFFFFF`, contorno `glass_border` `#4022D3EE` e raio 24dp; a paleta continua a unificada da 2.7.4 (ciano `#22D3EE` / magenta `#E879F9`), sem os tokens `*Neon` duplicados. `colorOnSecondary` fica `#0A0F2D` (o clone voltou para `#8B5CF6`, 1,72:1) e o botão tonal usa `lp_on_surface`.
+- **Home:** mesmo layout da 2.7.4 (status no topo, sem título duplicado, `maxLines`/`ellipsize`), cards agora em `GlassCardView`.
+- **Textos:** `nav_header` sem strings fixas — usa `@string/app_name` e a nova chave `nav_header_subtitle`; nova chave `nav_open_menu`. 459 chaves em `values`, `values-en` e `values-es`.
+- As 21 `MaterialCardView` das abas Alertas, Jogo, Sistema e Janelas usam `GlassCardView`; paddings externos seguem 24dp.
+- Versão 2.7.5 / versionCode 35.
+

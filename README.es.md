@@ -10,6 +10,9 @@ URL predeterminada. Incluye un **Modo Juego** genérico (compatible con cualquie
 juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 `MediaProjection`.
 
+### Novedades de la versión 2.7.5
+- **2.7.5 (menú lateral + vidrio):** la navegación pasó a un **menú lateral** que se abre desde el icono superior, con cabecera, iconos y la pestaña actual marcada; atrás cierra el menú. Las tarjetas de las cinco pestañas recibieron una superficie de **vidrio** (fondo translúcido sobre base opaca, contorno cian y esquinas de 24dp), manteniendo la paleta neón y la tipografía de 22/14/16sp. El título duplicado de la Home se eliminó (la toolbar ya muestra el nombre) y el espaciado interno sigue en 24dp. Las cinco pestañas mantienen el mismo contenido.
+
 ### Novedades de la versión 2.7.4
 - **2.7.4 (rediseño Neon):** nueva identidad visual en toda la app — paleta neón (cian `#22D3EE` como primaria y magenta `#E879F9` como acento), tarjetas con esquinas de 28dp, botones en píldora, tipografía mayor (títulos 22sp, textos 16sp, etiquetas 14sp) y espaciado interno uniforme de 24dp en las cinco pestañas. La Home destaca el estado en la parte superior, el icono de la app usa la nueva paleta y se corrigieron los contrastes de `colorOnSecondary` y del botón tonal. Sin cambios funcionales.
 
@@ -69,7 +72,7 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
 - **Transmisión propia a Twitch (RTMP)**: pestaña Sistema → tarjeta **Transmisión a Twitch**. Captura la pantalla del dispositivo (incluido el overlay) con `MediaProjection` y la envía a `rtmps://ingest.global-contribute.live-video.net:443/app/<stream key> (RTMPS/TLS; fallback `rtmp://sae10.contribute.live-video.net:1935/app/`)`, sin necesidad de la app de Twitch. Calidad 480p/720p/1080p y audio (micrófono, interno o ambos; el interno requiere Android 10+). La stream key queda en preferencias privadas y **no** entra en el backup/exportación.
 - **Wrapper de Gradle 8.9** incluido en el proyecto para compilar con `./gradlew assembleDebug`.
 
-- **Paquete:** `gg.alertoverlay.app` (versión 2.7.4 / versionCode 34; paquete
+- **Paquete:** `gg.alertoverlay.app` (versión 2.7.5 / versionCode 35; paquete
   nuevo, instálalo como app nueva — no actualiza sobre el antiguo
   `gg.livepix.overlay`)
 - **minSdk:** 26 (Android 8) · **targetSdk / compileSdk:** 34 / 35
@@ -77,7 +80,7 @@ juego, sin exclusividad de título) y un **diagnóstico de captura** mediante
   trae ninguna URL predeterminada
 - **Descargar el APK listo (no hace falta compilar):**
   [GitHub Releases — AlertOverlay-debug.apk](https://github.com/virusonline90-pixel/alert-overlay/releases/latest)
-  (build local: `AlertOverlay-debug.apk`; SHA-256 `b038bf41c03e1b60bbc69c7cb99f2dfd35860c88c68d2511101c098dd400209c`)
+  (build local: `AlertOverlay-debug.apk`; SHA-256 `17774465c864d5ebbbd9ee73e69e0dd8f705836f8cfd88af394d937bbe2a82f5`)
 
 > Lee también [`LIMITACOES.md`](LIMITACOES.md) y
 > [`RELATORIO_TESTES.md`](RELATORIO_TESTES.md) (por ahora en portugués). En

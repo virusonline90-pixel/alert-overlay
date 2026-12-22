@@ -43,7 +43,7 @@
 
         <!-- Card principal do status -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.LivePix.Card"
+            style="@style/GlassCardView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp">
@@ -137,7 +137,7 @@
 
         <!-- Card de alertas recentes -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.LivePix.Card"
+            style="@style/GlassCardView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp">
@@ -182,7 +182,7 @@
 
         <!-- Card da Twitch -->
         <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.LivePix.Card"
+            style="@style/GlassCardView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp">

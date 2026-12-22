@@ -10,11 +10,14 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.GravityCompat
+import androidx.drawerlayout.widget.DrawerLayout
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.navigation.NavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import gg.alertoverlay.app.ui.AlertSettingsFragment
 import gg.alertoverlay.app.ui.GamingModeFragment
@@ -60,27 +63,44 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        val nav = findViewById<BottomNavigationView>(R.id.bottomNav)
+        val drawer = findViewById<DrawerLayout>(R.id.drawer_layout)
+        val nav = findViewById<NavigationView>(R.id.nav_view)
         if (savedInstanceState == null) {
             supportFragmentManager.beginTransaction()
-                .replace(R.id.fragmentContainer, HomeFragment())
+                .replace(R.id.fragment_container, HomeFragment())
                 .commit()
         }
-        nav.setOnItemSelectedListener { item ->
+        nav.setNavigationItemSelectedListener { item ->
             val fragment: Fragment = when (item.itemId) {
                 R.id.nav_home -> HomeFragment()
                 R.id.nav_window -> WindowSettingsFragment()
                 R.id.nav_alerts -> AlertSettingsFragment()
                 R.id.nav_gaming -> GamingModeFragment()
                 R.id.nav_system -> SystemFragment()
-                else -> return@setOnItemSelectedListener false
+                else -> return@setNavigationItemSelectedListener false
             }
             supportFragmentManager.beginTransaction()
                 .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
-                .replace(R.id.fragmentContainer, fragment)
+                .replace(R.id.fragment_container, fragment)
                 .commit()
+            drawer.closeDrawer(GravityCompat.START)
             true
         }
+
+        findViewById<com.google.android.material.appbar.MaterialToolbar>(R.id.toolbar)
+            ?.setNavigationOnClickListener { drawer.openDrawer(GravityCompat.START) }
+
+        // Voltar fecha o menu lateral antes de sair da tela.
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (drawer.isDrawerOpen(GravityCompat.START)) {
+                    drawer.closeDrawer(GravityCompat.START)
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
     }
 
     override fun onResume() {
@@ -308,10 +328,20 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun navigateTo(itemId: Int) {
-        val nav = findViewById<BottomNavigationView>(R.id.bottomNav)
-        if (nav.selectedItemId != itemId) {
-            nav.selectedItemId = itemId
+        val fragment: Fragment = when (itemId) {
+            R.id.nav_home -> HomeFragment()
+            R.id.nav_window -> WindowSettingsFragment()
+            R.id.nav_alerts -> AlertSettingsFragment()
+            R.id.nav_gaming -> GamingModeFragment()
+            R.id.nav_system -> SystemFragment()
+            else -> return
         }
+        findViewById<NavigationView>(R.id.nav_view)?.setCheckedItem(itemId)
+        supportFragmentManager.beginTransaction()
+            .setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
+            .replace(R.id.fragment_container, fragment)
+            .commit()
+        findViewById<DrawerLayout>(R.id.drawer_layout)?.closeDrawers()
     }
 
     private companion object {
