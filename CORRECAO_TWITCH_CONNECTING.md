@@ -96,3 +96,13 @@ A correção foi integrada e compilada no Termux como versão 2.6.5 (versionCode
 - **Ícone:** `ic_launcher_foreground.xml` em `#FF00F0FF`/`#FF39FF14` com fundo `#05070D`. 462 chaves de string nos 3 idiomas.
 - Versão 2.7.7 / versionCode 37.
 
+## 2.7.8 — Ocean Gaming (zip AlertOverlay-Gaming-Redesign.zip, com correções)
+
+- **Paleta (`colors.xml`):** fundo `#070B16`, superfícies `#0D1426`/`#141F38`, primária `#18C8FF` (texto `#001321`), container `#102D50` (texto `#B9EDFF`), destaque violeta `#9B5CFF` (texto `#17052F`), sucesso `#35E58A`, erro `#FF5578`, aviso `#FFC45C`. `lp_outline` passou de `#31517D` para `#3B6599` (contraste ~3:1 sobre `lp_surface`).
+- **Tema:** `Widget.LivePix.Card` 22dp, borda `lp_outline` de 1dp e elevação 1dp; botões em pílula sem caixa alta (`letterSpacing` 0.02); títulos 20sp em ciano; slider com halo `#3318C8FF`.
+- **Gradientes:** `bg_hud_banner` (painel do hero), `bg_preview` (cartão de status) e `bg_toolbar` (barra superior) novos.
+- **Home (`fragment_home.xml`):** rótulo `home_stream_label`, painel hero com `home_hero_title`/`home_hero_subtitle` e o `statusOverlay` dentro dele, seção `home_quick_controls`, grade 2×2 (minHeight 76/76/64/64) e atalhos; `ellipsize=end` no `statusOverlay`. Os 4 textos que estavam fixos no layout foram para os 3 idiomas.
+- **`HomeFragment`:** sem mudança de lógica — o `statusOverlay` continua com fundo `bg_preview` e texto verde/âmbar/azul-acinzentado por estado (contrastes ~9:1 / ~9:1 / ~7:1).
+- **Ícone:** `ic_launcher_foreground.xml` em `#FF18C8FF`/`#FF9B5CFF` com fundo `#070B16`. 466 chaves de string nos 3 idiomas.
+- Versão 2.7.8 / versionCode 38.
+

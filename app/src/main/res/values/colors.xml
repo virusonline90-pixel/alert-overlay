@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Paleta Gaming HUD (tema escuro unico do app). -->
-    <color name="lp_bg">#05070D</color>
-    <color name="lp_surface">#0A0F18</color>
-    <color name="lp_surface_high">#101A28</color>
-    <color name="lp_primary">#00F0FF</color>
-    <color name="lp_on_primary">#001018</color>
-    <color name="lp_primary_container">#0A2A33</color>
-    <color name="lp_on_primary_container">#00F0FF</color>
-    <color name="lp_accent">#39FF14</color>
-    <color name="lp_on_accent">#001A00</color>
-    <color name="lp_on_surface">#E6F7FF</color>
-    <color name="lp_on_surface_variant">#7FA6B8</color>
-    <color name="lp_outline">#1F6F7A</color>
-    <color name="lp_success">#39FF14</color>
-    <color name="lp_error">#FF3B5C</color>
-    <color name="lp_warning">#FFB000</color>
+    <!-- Paleta Ocean Gaming: azul profundo, ciano e violeta. -->
+    <color name="lp_bg">#070B16</color>
+    <color name="lp_surface">#0D1426</color>
+    <color name="lp_surface_high">#141F38</color>
+    <color name="lp_primary">#18C8FF</color>
+    <color name="lp_on_primary">#001321</color>
+    <color name="lp_primary_container">#102D50</color>
+    <color name="lp_on_primary_container">#B9EDFF</color>
+    <color name="lp_accent">#9B5CFF</color>
+    <color name="lp_on_accent">#17052F</color>
+    <color name="lp_on_surface">#F1F6FF</color>
+    <color name="lp_on_surface_variant">#9AAAC8</color>
+    <color name="lp_outline">#3B6599</color>
+    <color name="lp_success">#35E58A</color>
+    <color name="lp_error">#FF5578</color>
+    <color name="lp_warning">#FFC45C</color>
 </resources>

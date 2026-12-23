@@ -63,6 +63,10 @@
     <string name="gaming_forbidden_desc">Se usa solo cuando el posicionamiento seguro está activo. Activa únicamente las áreas que correspondan a los controles del juego.</string>
     <string name="gaming_tune_title">Ajustes de las ventanas en Modo Juego</string>
     <string name="gaming_tune_desc">Las opciones de esta pantalla son independientes. Ajusta el ancho, alto, opacidad, esquinas y URL de cada ventana en la pestaña Ventanas.</string>
+    <string name="home_stream_label">CENTRO DE CONTROL DEL STREAM  /  01</string>
+    <string name="home_hero_title">ALERT OVERLAY</string>
+    <string name="home_hero_subtitle">Tu overlay. Tu ritmo. Tu gameplay.</string>
+    <string name="home_quick_controls">CONTROLES RÁPIDOS</string>
     <string name="home_hud_label">// ALERT OVERLAY</string>
     <string name="home_status_label">ESTADO DEL OVERLAY</string>
     <string name="home_inactive">Desactivado</string>
@@ -195,7 +199,7 @@
     <string name="twitch_notif_stop">Detener</string>
     <string name="system_perf_title">Ahorro de recursos</string>
     <string name="system_perf_desc">El overlay es un WebView por ventana que carga la URL configurada. Para reducir el consumo: usa menos ventanas, activa el Modo Juego con \'Mostrar overlay solo durante alertas\' y \'Reducir animaciones\', desactiva el overlay cuando no estés transmitiendo y evita anchos muy grandes. El overlay no solicita ubicación, cámara, micrófono, contactos ni accesibilidad.</string>
-    <string name="system_app_version">Alert Overlay 2.7.7</string>
+    <string name="system_app_version">Alert Overlay 2.7.8</string>
     <string name="system_url_note">Cada ventana carga la URL http/https que definas en la pestaña Ventanas. No hay URL predeterminada integrada.</string>
     <string name="window_title">Ventanas flotantes</string>
     <string name="window_intro">Cada ventana tiene su propia URL, tamaño, posición y estilo de alerta. Hasta 3 ventanas simultáneas. A continuación están los ajustes de la ventana seleccionada.</string>

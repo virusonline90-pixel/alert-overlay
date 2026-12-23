@@ -65,6 +65,32 @@ SHA-256
 `apksigner verify` (v2 e v3 = true), `system_app_version` = Alert Overlay 2.6.4
 nos 3 idiomas.
 
+APK final (build 45, versão 2.7.8): `AlertOverlay-debug.apk`, 9068398 bytes,
+SHA-256
+`fec1b526f9c32fc7e028d36f78cf1f1525f739a423915631f15f28a5329e472a`
+(cópia em `/storage/emulated/0/Download/AlertOverlay-debug.apk`). Verificado:
+`aapt2 dump badging` (`gg.alertoverlay.app`, versionCode 38, versionName 2.7.8),
+`apksigner verify` (v2 e v3 = true), 466 chaves de string por idioma sem
+divergências, `system_app_version` = Alert Overlay 2.7.8 nos 3 idiomas.
+
+**Build 45 (2.7.8 — Ocean Gaming):**
+- Zip `AlertOverlay-Gaming-Redesign.zip`: paleta azul profundo/ciano `#18C8FF`/
+  violeta `#9B5CFF`; `bg_hud_banner`, `bg_preview` e `bg_toolbar` com gradiente;
+  cards 22dp com borda `lp_outline` e elevação 1dp; botões sem caixa alta.
+- Home nova: painel hero com título/subtítulo/status, rótulo "Controles
+  rápidos", grade 2×2 (minHeight 76/76/64/64) e atalhos.
+- Textos fixos do layout (`STREAM CONTROL CENTER / 01`, `ALERT OVERLAY`,
+  subtítulo e `CONTROLES RÁPIDOS`) migrados para strings nos 3 idiomas
+  (`home_stream_label`, `home_hero_title`, `home_hero_subtitle`,
+  `home_quick_controls`); `ellipsize=end` no `statusOverlay`.
+- `lp_outline` ajustado de `#31517D` para `#3B6599` (contraste ~3:1 sobre
+  `lp_surface`); halo do slider `#3318C8FF`.
+- Ícone do app em `#FF18C8FF`/`#FF9B5CFF` com fundo `#070B16`.
+- Contrastes da paleta conferidos: botão ~9,5:1, tonal ~10,9:1, textos ~7:1.
+- Teste visual no aparelho pendente.
+- Release `v2.7.8` publicada no GitHub com o `AlertOverlay-debug.apk`
+  (9068398 bytes, digest `sha256:fec1b526f9c32fc7e028d36f78cf1f1525f739a423915631f15f28a5329e472a`).
+
 APK final (build 44, versão 2.7.7): `AlertOverlay-debug.apk`, 9064229 bytes,
 SHA-256
 `a4c18fb32218f2503409592223bb9a94957a828c49601d913cc3ab5412651bf8`
